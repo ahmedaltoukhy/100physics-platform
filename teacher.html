@@ -65,6 +65,13 @@
       <div class="field" style="margin-top:12px"><label for="kPaste">أو الصق النص هنا بدل الملف</label><textarea id="kPaste" rows="3" dir="ltr" spellcheck="false" style="width:100%;font-family:'IBM Plex Mono',monospace;font-size:.8rem"></textarea></div>
       <p class="msgline" id="kMsg"></p>
     </section>
+
+    <section class="card" id="pdfup">
+      <h3>مذكرات PDF</h3>
+      <p style="color:var(--muted);margin-bottom:12px">المذكرات بتتحفظ جوه قاعدة البيانات، ومحدش يقدر يحمّلها غير طالب داخل بحسابه وحسابه متفعّل. اختار ملف <span class="num">100physics-final.zip</span> اللي عندك على الجهاز (أو ملفات PDF)، والصفحة هتاخد نسخ الطالب بس وترفعها. نسخ المدرس والحلول مش بتترفع.</p>
+      <div class="row"><input type="file" id="fZip" accept=".zip,.pdf,application/zip,application/pdf" multiple><button class="btn btn-main" id="fUp" type="button">ارفع المذكرات</button></div>
+      <p class="msgline" id="fMsg"></p>
+    </section>
   </div>
 </main>
 </div>
@@ -184,6 +191,36 @@
     if(bad.length){$('vMsg').className='msgline err';$('vMsg').textContent='السطر ده مفيهوش لينك يوتيوب صحيح: '+bad[0];return}
     db.collection('videos').doc(lid).set({items:items}).then(function(){$('vMsg').className='msgline ok';$('vMsg').textContent='اتحفظ: '+items.length+' فيديو لدرس '+lid+'.';$('vInfo').textContent='محفوظ من اللوحة'})
       .catch(function(e){$('vMsg').className='msgline err';$('vMsg').textContent=e.message});
+  };
+  $('fUp').onclick=function(){
+    var fs=[].slice.call($('fZip').files),m=$('fMsg'),btn=this;
+    if(!fs.length){m.className='msgline err';m.textContent='اختار ملف الـ zip أو ملفات الـ PDF الأول.';return}
+    btn.disabled=true;m.className='msgline';m.textContent='جاري تجهيز الملفات...';
+    var SRC={},needZip=fs.some(function(f){return /\.zip$/i.test(f.name)});
+    function lib(){return window.JSZip?Promise.resolve():new Promise(function(ok,no){var sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';sc.onload=ok;sc.onerror=function(){no(new Error('تعذر تحميل أداة فك الـ zip'))};document.head.appendChild(sc)})}
+    (needZip?lib():Promise.resolve()).then(function(){
+      return Promise.all(fs.map(function(f){
+        if(!/\.zip$/i.test(f.name)){SRC[f.name]=function(){return f.arrayBuffer()};return}
+        return JSZip.loadAsync(f).then(function(z){z.forEach(function(path,e){var b=path.split('/').pop();if(!e.dir&&/\.pdf$/i.test(b)&&!SRC[b])SRC[b]=function(){return e.async('arraybuffer')}})});
+      }));
+    }).then(function(){return P100.getJSON('data/pdfs.json')}).then(function(P){
+      var all=[];Object.keys(P).forEach(function(k){P[k].forEach(function(x){all.push(x)})});
+      var todo=all.filter(function(x){return SRC[x.f]}),up=0,skip=0,miss=all.length-todo.length,CH=700000;
+      if(!todo.length)throw new Error('مالقيتش ولا مذكرة من نسخ الطالب في الملفات دي.');
+      return todo.reduce(function(pr,x,i){return pr.then(function(){
+        m.textContent='جاري الرفع '+(i+1)+' من '+todo.length+'...';
+        return SRC[x.f]().then(function(buf){
+          var u=new Uint8Array(buf),ref=db.collection('files').doc(x.id);
+          return ref.get().then(function(d){
+            if(d.exists&&d.data().size===u.length){skip++;return}
+            var n=Math.max(1,Math.ceil(u.length/CH)),w=[];
+            for(var k=0;k<n;k++)w.push(ref.collection('parts').doc(String(k)).set({d:firebase.firestore.Blob.fromUint8Array(u.subarray(k*CH,(k+1)*CH))}));
+            return Promise.all(w).then(function(){return ref.set({t:x.t,f:x.f,size:u.length,parts:n,at:firebase.firestore.FieldValue.serverTimestamp()})}).then(function(){up++});
+          });
+        })})},Promise.resolve()).then(function(){
+          m.className='msgline ok';m.textContent='تمام: اترفع '+up+' ملف'+(skip?'، و'+skip+' كانوا مرفوعين قبل كده':'')+(miss?'. ناقص '+miss+' ملف مش موجودين في اللي اخترته.':'.');
+        });
+    }).catch(function(e){m.className='msgline err';m.textContent='حصل خطأ: '+(e.message||e)}).then(function(){btn.disabled=false});
   };
   $('kUp').onclick=function(){
     var f=$('kFile').files[0],m=$('kMsg'),pasted=$('kPaste').value.trim();if(!f&&!pasted){m.className='msgline err';m.textContent='اختار ملف answer-keys.json أو الصق النص الأول.';return}

@@ -88,7 +88,7 @@
     });
     P100.getJSON('data/pdfs.json').then(function(p){var l=p[LID]||[];if(!l.length)return;
       document.getElementById('pdfbox').hidden=false;
-      document.getElementById('pdfs').innerHTML=l.map(function(x){return '<a class="file" href="'+encodeURI(x.f)+'" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span><b>'+E(x.t)+'</b><br><small>PDF · نسخة الطالب</small></span><span class="btn btn-line">تحميل</span></a>'}).join('');
+      P100.pdfList(document.getElementById('pdfs'),l);
     }).catch(function(){});
 
     var lab='';

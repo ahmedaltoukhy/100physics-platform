@@ -55,9 +55,12 @@
     var ul = document.getElementById('navlinks');
     if (!ul) return;
     var here = location.pathname.split('/').pop() || 'index.html';
+    // روابط خاصة بالصفحة (زي الدرس السابق/التالي) بتفضل موجودة
+    var keep = [].map.call(ul.querySelectorAll('li'), function (li) { return li.querySelector('[id]') ? li : null; }).filter(Boolean);
     ul.innerHTML = NAV.map(function (n) {
       return '<li' + (n[0] === 'board.html' ? ' data-board hidden' : '') + '><a href="' + n[0] + '"' + (n[0] === here ? ' aria-current="page" style="color:var(--navy)"' : '') + '>' + n[1] + '</a></li>';
     }).join('');
+    keep.forEach(function (li) { ul.appendChild(li); });
     // السبورة بتتبني في مكان تاني؛ الرابط يظهر أول ما الصفحة تبقى موجودة
     fetch('board.html', { method: 'HEAD' }).then(function (r) { if (r.ok) [].forEach.call(document.querySelectorAll('[data-board]'), function (e) { e.hidden = false; }); }).catch(function () {});
   }
@@ -137,8 +140,43 @@
     return s;
   }
 
+  // مذكرات PDF محمية: محفوظة في قاعدة البيانات، والتحميل للطلاب المتفعّلين بس
+  function pdfGet(id) {
+    var ref = db.collection('files').doc(id);
+    return ref.get().then(function (d) {
+      if (!d.exists) throw { code: 'not-found' };
+      var meta = d.data(), n = meta.parts || 1, jobs = [];
+      for (var i = 0; i < n; i++) jobs.push(ref.collection('parts').doc(String(i)).get());
+      return Promise.all(jobs).then(function (ps) {
+        var chunks = ps.map(function (p) { return p.data().d.toUint8Array(); });
+        return new Blob(chunks, { type: 'application/pdf' });
+      });
+    });
+  }
+  function pdfList(box, items) {
+    box.innerHTML = items.map(function (x, i) {
+      return '<div class="file"><span><b>' + esc(x.t) + '</b><br><small>PDF · نسخة الطالب · <span class="num">' + x.kb + ' KB</span></small></span>' +
+        '<button type="button" class="btn btn-line" data-pdf="' + i + '">تحميل</button></div>';
+    }).join('');
+    [].forEach.call(box.querySelectorAll('[data-pdf]'), function (b) {
+      b.onclick = function () {
+        var x = items[+b.getAttribute('data-pdf')], old = b.textContent;
+        if (!ready || !auth.currentUser) { location.href = 'login.html?next=' + encodeURIComponent(location.pathname.split('/').pop() + location.search); return; }
+        b.disabled = true; b.textContent = 'جاري التحميل...';
+        pdfGet(x.id).then(function (blob) {
+          var url = URL.createObjectURL(blob), a = document.createElement('a');
+          a.href = url; a.download = x.f; document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+          b.textContent = 'اتحمّلت ✓';
+        }).catch(function (e) {
+          b.textContent = e && e.code === 'permission-denied' ? 'حسابك مش متفعّل' : (e && e.code === 'not-found' ? 'لسه مارفعتش' : 'جرّب تاني');
+        }).then(function () { b.disabled = false; setTimeout(function () { b.textContent = old; }, 4000); });
+      };
+    });
+  }
+
   window.P100 = {
-    install: install, nav: nav, ytId: ytId, videos: videos, syncReport: syncReport, token: token,
+    install: install, nav: nav, pdfGet: pdfGet, pdfList: pdfList, ytId: ytId, videos: videos, syncReport: syncReport, token: token,
     ready: ready, auth: auth, db: db, config: C,
     sha256: sha256, digits: digits, phoneEmail: phoneEmail, esc: esc, isTeacher: isTeacher,
     getJSON: getJSON, onUser: onUser, header: header, SETS: SETS, MOCKSET: MOCKSET, setOf: setOf,

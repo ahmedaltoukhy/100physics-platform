@@ -24,7 +24,7 @@
 <div class="seg" role="group" style="max-width:420px"><button type="button" id="tOne" aria-pressed="true">ورقة واحدة (وشّين)</button><button type="button" id="tFull" aria-pressed="false">النسخة المفصلة (7 صفحات)</button></div>
 <div id="one"><img class="sheet" src="img/formulas/one-1.jpg" alt="ملخص القوانين، الوجه الأول" loading="lazy"><img class="sheet" src="img/formulas/one-2.jpg" alt="ملخص القوانين، الوجه التاني" loading="lazy"></div>
 <div id="full" hidden></div>
-<div class="tbox k-orange" style="margin-top:20px"><span class="t">مراجعة ليلة الامتحان</span><p>لكل فصل ورقة مراجعة لليلة الامتحان، وهتتضاف هنا مع مذكرات الـ PDF.</p></div>
+<section id="downloads" style="margin-top:28px"><div class="sec-head"><h2>ملفات PDF للتحميل</h2><p>ورقة القوانين وخطة المذاكرة، ولكل فصل مراجعة ليلة الامتحان وبنك أسئلة. التحميل لطلاب الأستاذ بعد تسجيل الدخول.</p></div><div id="dl"><p class="empty">جاري التحميل...</p></div></section>
 
 </main>
 <footer><div class="wrap foot"><span>إعداد الأستاذ/ أحمد الطوخي · <span class="num">100% PHYSICS</span></span><span><a href="https://www.youtube.com/@100FZX">يوتيوب</a> · <a href="https://www.facebook.com/share/1DSS9dBS4S/">فيسبوك</a></span></div></footer>
@@ -41,6 +41,12 @@
   $('full').innerHTML=[1,2,3,4,5,6,7].map(function(i){return '<img class="sheet" src="img/formulas/full-'+i+'.jpg" alt="ملخص القوانين المفصل صفحة '+i+'" loading="lazy">'}).join('');
   function t(full){$('tOne').setAttribute('aria-pressed',!full);$('tFull').setAttribute('aria-pressed',full);$('one').hidden=full;$('full').hidden=!full}
   $('tOne').onclick=function(){t(false)};$('tFull').onclick=function(){t(true)};
+  Promise.all([P100.getJSON('data/pdfs.json'),P100.getJSON('data/lessons.json')]).then(function(r){
+    var p=r[0],ch=r[1].chapters,g=[{k:'general',h:'ملفات عامة'}];
+    Object.keys(ch).forEach(function(n){g.push({k:'ch'+n,h:ch[n]})});
+    $('dl').innerHTML=g.filter(function(x){return (p[x.k]||[]).length}).map(function(x){return '<div class="tbox k-orange" style="margin-top:14px"><span class="t">'+P100.esc(x.h)+'</span><div class="filelist" data-k="'+x.k+'" style="font-family:var(--f-body);font-size:.95rem"></div></div>'}).join('');
+    [].forEach.call(document.querySelectorAll('#dl [data-k]'),function(b){P100.pdfList(b,p[b.getAttribute('data-k')])});
+  }).catch(function(){$('dl').innerHTML=''});
 })();
 
 </script>

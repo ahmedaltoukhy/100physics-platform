@@ -34,6 +34,16 @@ service cloud.firestore {
         && groupOpen(request.resource.data.group);
     }
 
+    // مذكرات PDF: الطالب المتفعّل يحمّلها، والمدرس بس يرفعها
+    match /files/{fid} {
+      allow get: if isTeacher() || active();
+      allow list, write: if isTeacher();
+      match /parts/{part} {
+        allow get: if isTeacher() || active();
+        allow list, write: if isTeacher();
+      }
+    }
+
     // خطة المذاكرة: كل طالب يحفظ علاماته، والمدرس يشوفها
     match /plans/{uid} {
       allow get: if isTeacher() || (signed() && request.auth.uid == uid);
