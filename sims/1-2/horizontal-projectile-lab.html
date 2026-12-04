@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>معمل المقذوف الأفقي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Reem+Kufi:wght@600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* محاكاة الدرس 1-2 — 100% PHYSICS. ملف واحد بيفتح في أي متصفح، ولرفعه على بلوجر استخدم blog/blogger-post.html */
+:root{--bg:#F4F7FB;--panel:#FFFFFF;--ink:#0F1E46;--muted:#55657E;--line:#D5DEEA;
+  --navy:#1E3A8A;--teal:#0D9488;--orange:#D97706;--red:#C0392B;--purple:#7C3AED;--grid:#E3EAF3;--stage:#FAFCFF;
+  --f-display:"Reem Kufi","IBM Plex Sans Arabic",Tahoma,sans-serif;
+  --f-body:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;--f-num:"IBM Plex Mono",ui-monospace,Consolas,monospace;}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0B1226;--panel:#121B36;--ink:#E6ECF8;--muted:#9AA9C4;--line:#24325A;
+  --navy:#7EA2FF;--teal:#2DD4BF;--orange:#F5A524;--red:#FF6B5B;--purple:#A78BFA;--grid:#1C2850;--stage:#0E1630;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B1226;--panel:#121B36;--ink:#E6ECF8;--muted:#9AA9C4;--line:#24325A;
+  --navy:#7EA2FF;--teal:#2DD4BF;--orange:#F5A524;--red:#FF6B5B;--purple:#A78BFA;--grid:#1C2850;--stage:#0E1630;color-scheme:dark}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55}
+.wrap{max-width:1180px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 28px max(16px,env(safe-area-inset-left,0px));display:grid;gap:14px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px;border-bottom:2px solid var(--navy);padding-bottom:10px}
+h1{margin:0;font-family:var(--f-display);font-size:clamp(22px,3.4vw,32px);color:var(--navy);text-wrap:balance}
+.brand{display:flex;gap:10px;align-items:baseline;color:var(--muted);font-size:13px}
+.brand b{font-family:var(--f-num);color:var(--navy);letter-spacing:.06em;direction:ltr}
+.lesson{color:var(--muted);font-size:14px;margin:2px 0 0}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);padding-top:10px}
+footer span:last-child{direction:ltr;font-family:var(--f-num)}
+/* مكونات مشتركة لكل محاكيات 100% PHYSICS — محصورة جوه .p100sim */
+.p100sim{display:grid;gap:14px;color:var(--ink);font-family:var(--f-body)}
+.p100sim *,.p100sim *::before,.p100sim *::after{box-sizing:border-box}
+.p100sim h2,.p100sim h3,.p100sim p{margin:0}
+.p100sim .bench{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}
+.p100sim .card{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.p100sim .stage{padding:10px;min-width:0;display:grid;gap:8px;grid-template-rows:1fr auto auto}
+.p100sim .cvwrap{position:relative;min-height:clamp(260px,34vw,360px)}
+.p100sim .cvwrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:8px;background:var(--stage)}
+.p100sim .hint{font-size:13px;color:var(--muted)}
+.p100sim .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.p100sim button,.p100sim .seg label{font:600 14px var(--f-body);border-radius:8px;border:1px solid var(--line);
+  background:var(--panel);color:var(--ink);padding:7px 12px;cursor:pointer;margin:0}
+.p100sim button:hover,.p100sim .seg label:hover{border-color:var(--navy)}
+.p100sim button:focus-visible,.p100sim input:focus-visible+label,.p100sim input[type=range]:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.p100sim button.primary{background:var(--navy);color:var(--panel);border-color:var(--navy)}
+.p100sim .seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.p100sim .seg input{position:absolute;opacity:0;pointer-events:none}
+.p100sim .seg label{border:0;border-radius:0}
+.p100sim .seg input:checked+label{background:var(--teal);color:var(--panel)}
+.p100sim .controls{padding:14px;display:grid;gap:14px;align-content:start}
+.p100sim .ctl{display:grid;gap:4px}
+.p100sim .ctl .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.p100sim .ctl .name{font-weight:700}
+.p100sim .ctl .val{font-family:var(--f-num);color:var(--navy);direction:ltr;font-variant-numeric:tabular-nums}
+.p100sim .ctl small{color:var(--muted);font-size:12px}
+.p100sim input[type=range]{width:100%;accent-color:var(--teal);margin:0}
+.p100sim .law{border:1.5px solid var(--navy);border-radius:10px;padding:10px 12px;background:color-mix(in srgb,var(--navy) 6%,var(--panel))}
+.p100sim .law .eq{font-family:var(--f-num);direction:ltr;text-align:center;font-size:15.5px;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.7}
+.p100sim .law .eq em{font-style:normal;color:var(--teal)}
+.p100sim .law .eq strong{color:var(--orange)}
+.p100sim .law p{margin:4px 0 0;font-size:13px;color:var(--muted);text-align:center}
+.p100sim .checks{display:grid;gap:6px;font-size:14px}
+.p100sim .checks label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.p100sim .checks input{accent-color:var(--teal);width:16px;height:16px;margin:0}
+.p100sim .note{border-inline-start:4px solid var(--orange);background:color-mix(in srgb,var(--orange) 9%,var(--panel));
+  padding:10px 12px;border-radius:8px;font-size:14px;min-height:3.2em}
+.p100sim .note b{color:var(--orange)}
+.p100sim .graphs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.p100sim .graph{padding:10px 12px;min-width:0;display:grid;gap:6px;align-content:start}
+.p100sim .graph h3{font-size:16px;font-family:var(--f-display);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;color:var(--ink)}
+.p100sim .graph h3 .tag{font-family:var(--f-num);direction:ltr;font-size:13px;padding:1px 8px;border-radius:999px;color:var(--panel);background:var(--navy)}
+.p100sim .graph h3 .tag.t{background:var(--teal)}
+.p100sim .graph p{font-size:13px;color:var(--muted)}
+.p100sim .graph canvas{width:100%;height:220px;display:block}
+.p100sim .readout{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;align-items:baseline}
+.p100sim .readout dt{color:var(--muted)}
+.p100sim .readout dd{margin:0;white-space:nowrap;font-size:13px;font-family:var(--f-num);direction:ltr;text-align:left;font-variant-numeric:tabular-nums;color:var(--ink)}
+.p100sim .readout dd.hi{color:var(--orange);font-weight:600}
+.p100sim .readout dd[dir=rtl]{direction:rtl;font-family:inherit;text-align:left}
+.p100sim select{font:600 14px var(--f-body);border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--panel);color:var(--ink);width:100%}
+.p100sim .bad{color:var(--red)!important}
+.p100sim .good{color:var(--teal)!important}
+.p100sim:fullscreen{background:var(--bg);padding:16px;overflow:auto}
+@media (max-width:860px){.p100sim .bench{grid-template-columns:1fr}.p100sim .graphs{grid-template-columns:1fr}}
+
+.p100sim .val,.p100sim .tag,.p100sim .eq,.p100sim dd,.p100sim bdi{unicode-bidi:isolate}
+.p100sim .note bdi,.p100sim dt bdi{direction:ltr;font-family:var(--f-num);font-size:.95em}
+.p100sim .graphs.one{grid-template-columns:1fr}
+.p100sim .tog{display:flex;flex-wrap:wrap;gap:6px}
+.p100sim [hidden]{display:none!important}
+
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>معمل المقذوف الأفقي</h1>
+      <p class="lesson">الدرس <bdi dir="ltr">1-2</bdi> — جسم بيتقذف أفقيًا من فوق سطح وجنبه عملة بتقع رأسي: غيّر السرعة والارتفاع وشوف الزمن والمدى ومركبتين السرعة.</p>
+    </div>
+    <div class="brand"><span>إعداد الأستاذ/ أحمد الطوخي</span><b>100% PHYSICS</b></div>
+  </header>
+<div class="p100sim" id="hp-sim">
+  <section class="bench">
+    <div class="card stage">
+      <div class="cvwrap"><canvas id="hp-stage" aria-label="جسم مقذوف أفقيًا من فوق سطح"></canvas></div>
+      <div class="toolbar">
+        <button id="hp-go" class="primary" type="button">اقذف</button>
+        <span class="seg" role="radiogroup" aria-label="سرعة العرض">
+          <input type="radio" name="hp-sp" id="hp-s1" value="1" checked><label for="hp-s1">حقيقي</label>
+          <input type="radio" name="hp-sp" id="hp-s4" value="0.25"><label for="hp-s4">بطيء ×¼</label>
+        </span>
+        <button id="hp-full" type="button">ملء الشاشة</button>
+      </div>
+      <div class="toolbar">
+        <button id="hp-p0" type="button">أنا أحل</button>
+        <button id="hp-p1" type="button">نحل سوا</button>
+        <button id="hp-p2" type="button">إنت تحل</button>
+        <button id="hp-p3" type="button">ماذا لو؟ (2v₀)</button>
+      </div>
+      <p class="hint">النقط = مكان الجسم كل فترة زمنية متساوية. لاحظ: المسافات الأفقية متساوية، والرأسية بتكبر.</p>
+    </div>
+    <aside class="card controls">
+      <div class="ctl"><div class="top"><span class="name">سرعة القذف الأفقية v₀</span><span class="val" id="hp-vv"></span></div>
+        <input type="range" id="hp-v" min="0" max="30" step="0.1" value="14.7" aria-label="سرعة القذف"></div>
+      <div class="ctl"><div class="top"><span class="name">الارتفاع y</span><span class="val" id="hp-vy"></span></div>
+        <input type="range" id="hp-y" min="1" max="60" step="0.1" value="19.6" aria-label="الارتفاع"></div>
+      <div class="ctl"><div class="top"><span class="name">عجلة الجاذبية g</span></div>
+        <select id="hp-gs" aria-label="عجلة الجاذبية"><option value="9.8" selected>g = 9.8 m/s²</option><option value="10">g = 10 m/s²</option></select></div>
+      <div class="checks">
+        <label><input type="checkbox" id="hp-drop" checked> <span>عملة تانية بتقع رأسي في نفس اللحظة</span></label>
+        <label><input type="checkbox" id="hp-dbl"> <span>قارن بسرعة الضعف</span></label>
+        <label><input type="checkbox" id="hp-vec" checked> <span>أسهم مركبات السرعة</span></label>
+      </div>
+      <div class="law"><div class="eq" id="hp-eq"></div><p id="hp-eqT"></p></div>
+      <dl class="readout" id="hp-read"></dl>
+      <div class="note" id="hp-note"><b>سؤال الدرس:</b> عملة اتقذفت أفقيًا وعملة وقعت رأسي في نفس اللحظة. اضغط «اقذف»: مين توصل الأول؟</div>
+    </aside>
+  </section>
+  <section class="graphs one">
+    <div class="card graph">
+      <h3>مركبتين السرعة مع الزمن <span class="tag">v<sub>x</sub> , v<sub>y</sub> – t</span></h3>
+      <p>الأفقية خط أفقي (ثابتة)، والرأسية خط مستقيم ميله g (سقوط حر).</p>
+      <canvas id="hp-g" aria-label="رسم بياني لمركبتي السرعة مع الزمن"></canvas>
+    </div>
+  </section>
+</div>
+
+  <footer><span>محاكاة تعليمية لسلسلة مذكرات الدرس <bdi dir="ltr">1-2</bdi>: المقذوفات الأفقية</span><span>mrahmedeltoukhy.blogspot.com</span></footer>
+</div>
+<script>
+(()=>{
+/* معمل المقذوف الأفقي — الدرس 1-2 */
+const $=id=>document.getElementById('hp-'+id);
+const root=$('sim');
+const fmt=(n,d=2)=>Number(n).toFixed(d);
+function sup(p){const s='⁰¹²³⁴⁵⁶⁷⁸⁹';return (p<0?'⁻':'')+String(Math.abs(p)).split('').map(d=>s[d]).join('');}
+const sci=(x,d=1)=>{if(!x)return '0';const p=Math.floor(Math.log10(Math.abs(x)));let m=x/Math.pow(10,p),q=p;if(+Math.abs(m).toFixed(d)>=10){m/=10;q++;}return q===0?m.toFixed(d):m.toFixed(d)+'×10'+sup(q);};
+const N=x=>'<bdi dir="ltr">'+x+'</bdi>';
+let colors={};
+function readColors(){const c=getComputedStyle(root);
+  ['ink','muted','line','navy','teal','orange','red','purple','grid','stage','panel'].forEach(k=>colors[k]=c.getPropertyValue('--'+k).trim());}
+readColors();
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readColors);
+  new MutationObserver(readColors).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});}catch(_){}
+function fit(cv){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;
+  if(cv.width!==Math.round(r.width*d)||cv.height!==Math.round(r.height*d)){cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);}
+  const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);return [g,r.width,r.height];}
+function text(g,s,x,y,col,align='center',font='600 13px "IBM Plex Mono",monospace'){g.fillStyle=col;g.direction=/[؀-ۿ]/.test(String(s))?'rtl':'ltr';g.font=font;g.textAlign=align;g.textBaseline='middle';g.fillText(s,x,y);}
+const AR='600 12px "IBM Plex Sans Arabic",sans-serif', MO='600 12px "IBM Plex Mono",monospace', SM='500 10px "IBM Plex Mono",monospace';
+function mix(g,ar,num,x,y,col,align='right'){g.font=AR;const wa=g.measureText(ar).width;g.font=MO;const wn=g.measureText(num).width;
+  const R=align==='right'?x:align==='center'?x+(wa+6+wn)/2:x+wa+6+wn;text(g,ar,R,y,col,'right',AR);text(g,num,R-wa-6,y,col,'right',MO);}
+function arrow(g,x1,y1,x2,y2,col,w=2,hd=8){g.strokeStyle=col;g.fillStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();
+  const a=Math.atan2(y2-y1,x2-x1);g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-hd*Math.cos(a-0.45),y2-hd*Math.sin(a-0.45));g.lineTo(x2-hd*Math.cos(a+0.45),y2-hd*Math.sin(a+0.45));g.closePath();g.fill();}
+function dotSym(g,x,y,r,col,out){g.strokeStyle=col;g.lineWidth=1.6;g.beginPath();g.arc(x,y,r,0,7);g.stroke();
+  if(out){g.fillStyle=col;g.beginPath();g.arc(x,y,r*0.28,0,7);g.fill();}else{const k=r*0.6;g.beginPath();g.moveTo(x-k,y-k);g.lineTo(x+k,y+k);g.moveTo(x+k,y-k);g.lineTo(x-k,y+k);g.stroke();}}
+// رسم بياني عام: axes(g,W,H,{x0,x1,y0,y1,xl,yl,xs,ys}) بيرجّع دوال التحويل
+function axes(g,W,H,o){const l=o.l||44,r=W-14,t=14,b=H-26,X=x=>l+(r-l)*(x-o.x0)/(o.x1-o.x0),Y=y=>b-(b-t)*(y-o.y0)/(o.y1-o.y0);
+  g.strokeStyle=colors.grid;g.lineWidth=1;
+  for(let x=o.x0;x<=o.x1+1e-9;x+=o.xs){g.beginPath();g.moveTo(X(x),t);g.lineTo(X(x),b);g.stroke();text(g,o.xf?o.xf(x):+x.toFixed(3),X(x),b+12,colors.muted,'center',SM);}
+  for(let y=o.y0;y<=o.y1+1e-9;y+=o.ys){g.beginPath();g.moveTo(l,Y(y));g.lineTo(r,Y(y));g.stroke();text(g,o.yf?o.yf(y):+y.toFixed(3),l-6,Y(y),colors.muted,'right',SM);}
+  g.strokeStyle=colors.muted;g.lineWidth=1.4;g.beginPath();g.moveTo(l,Y(Math.max(o.y0,Math.min(o.y1,0))));g.lineTo(r,Y(Math.max(o.y0,Math.min(o.y1,0))));g.moveTo(l,t);g.lineTo(l,b);g.stroke();
+  text(g,o.xl,r,b-10,colors.muted,'right','500 11px "IBM Plex Mono",monospace');text(g,o.yl,l+4,t+4,colors.muted,'left','500 11px "IBM Plex Mono",monospace');
+  return {X,Y,l,r,t,b};}
+function clip(g,a){g.save();g.beginPath();g.rect(a.l,a.t-2,a.r-a.l,a.b-a.t+4);g.clip();}
+let visible=true;try{new IntersectionObserver(e=>{visible=e[0].isIntersecting;}).observe(root);}catch(_){}
+function fullBtn(b){b.addEventListener('click',()=>{try{(document.fullscreenElement?document.exitFullscreen():root.requestFullscreen()).catch(()=>{});}catch(_){}});}
+function nice(x){if(x<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(x))),m=x/p;return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p;}
+function needle(g,x,y,tx,ty,len,a){g.globalAlpha=a;g.fillStyle=colors.red;g.beginPath();g.moveTo(x+tx*len,y+ty*len);g.lineTo(x-ty*2.5,y+tx*2.5);g.lineTo(x+ty*2.5,y-tx*2.5);g.closePath();g.fill();
+  g.fillStyle=colors.muted;g.beginPath();g.moveTo(x-tx*len,y-ty*len);g.lineTo(x-ty*2.5,y+tx*2.5);g.lineTo(x+ty*2.5,y-tx*2.5);g.closePath();g.fill();g.globalAlpha=1;}
+
+const S={v:14.7,y:19.6,g:9.8,drop:true,dbl:false,vec:true,sp:1};let tt=0,run=false,last=performance.now();
+const cv=$('stage');
+const TF=()=>Math.sqrt(2*S.y/S.g),RX=()=>S.v*TF();
+function drawStage(){const [g,W,H]=fit(cv);g.clearRect(0,0,W,H);const nar=W<520,T=TF(),R=RX(),xm=Math.max((S.dbl?2:1)*R,S.y*0.6,4),
+  left=nar?46:70,top=40,bot=H-30,s=Math.min((W-left-30)/xm,(bot-top)/S.y),X=x=>left+x*s,Y=y=>bot-y*s;
+  // الأرض والسطح
+  g.fillStyle='rgba(120,150,90,0.25)';g.fillRect(0,bot,W,H-bot);g.strokeStyle=colors.muted;g.lineWidth=1.5;g.beginPath();g.moveTo(0,bot);g.lineTo(W,bot);g.stroke();
+  g.fillStyle='rgba(148,163,184,0.35)';g.fillRect(left-(nar?36:56),Y(S.y),(nar?36:56),bot-Y(S.y));g.strokeStyle=colors.muted;g.strokeRect(left-(nar?36:56),Y(S.y),(nar?36:56),bot-Y(S.y));
+  g.save();g.translate(left-(nar?42:62),(Y(S.y)+bot)/2);g.rotate(-Math.PI/2);text(g,'y = '+fmt(S.y,1)+' m',0,0,colors.ink,'center',MO);g.restore();
+  // نقط الاستروب
+  const dt=T<2.5?0.2:0.5;const pos=(t,v)=>[X(v*t),Y(S.y-0.5*S.g*t*t)];
+  const strobe=(v,col,lab)=>{for(let t=0;t<=Math.min(tt,T)+1e-9;t+=dt){const [px,py]=pos(t,v);g.fillStyle=col;g.globalAlpha=0.35;g.beginPath();g.arc(px,py,4,0,7);g.fill();g.globalAlpha=1;}
+    g.setLineDash([4,4]);g.strokeStyle=col;g.lineWidth=1.3;g.globalAlpha=0.6;g.beginPath();for(let t=0;t<=T+1e-9;t+=T/80){const [px,py]=pos(t,v);t?g.lineTo(px,py):g.moveTo(px,py);}g.stroke();g.setLineDash([]);g.globalAlpha=1;};
+  if(S.dbl)strobe(2*S.v,colors.purple||colors.teal);strobe(S.v,colors.orange);
+  if(S.drop)for(let t=0;t<=Math.min(tt,T)+1e-9;t+=dt){const [,py]=pos(t,0);g.strokeStyle=colors.line;g.lineWidth=1;g.setLineDash([2,4]);const [px]=pos(t,S.v);g.beginPath();g.moveTo(X(0)+6,py);g.lineTo(px,py);g.stroke();g.setLineDash([]);}
+  // المدى
+  const yb=bot+14;arrow(g,(X(0)+X(R))/2,yb,X(0),yb,colors.muted,1.2,6);arrow(g,(X(0)+X(R))/2,yb,X(R),yb,colors.muted,1.2,6);
+  const lab='x = '+fmt(R,1)+' m';g.font=MO;const tw=g.measureText(lab).width;g.fillStyle=colors.stage;g.fillRect((X(0)+X(R))/2-tw/2-3,yb-8,tw+6,16);text(g,lab,(X(0)+X(R))/2,yb,colors.ink,'center',MO);
+  if(S.dbl){text(g,'2v₀ ← '+fmt(2*R,1)+' m',X(2*R),bot-10,colors.purple||colors.teal,'right',SM);}
+  // الأجسام
+  const t=Math.min(tt,T),[bx,by]=pos(t,S.v);
+  if(S.drop){const [dx,dy]=pos(t,0);g.fillStyle=colors.muted;g.beginPath();g.arc(dx+6,dy,7,0,7);g.fill();}
+  if(S.dbl){const [qx,qy]=pos(t,2*S.v);g.fillStyle=colors.purple||colors.teal;g.beginPath();g.arc(qx,qy,7,0,7);g.fill();}
+  g.fillStyle=colors.orange;g.beginPath();g.arc(bx,by,8,0,7);g.fill();g.strokeStyle=colors.panel;g.lineWidth=1.5;g.stroke();
+  if(S.vec&&S.v+S.g*t>0){const k=Math.min(4,(nar?34:52)/Math.max(S.v,S.g*T,1)),vx=S.v,vy=S.g*t;
+    if(vx>0.01)arrow(g,bx,by,bx+vx*k,by,colors.teal,2.4,8);if(vy>0.01)arrow(g,bx,by,bx,by+vy*k,colors.orange,2.4,8);if(vx>0.01&&vy>0.01)arrow(g,bx,by,bx+vx*k,by+vy*k,colors.navy,2.4,8);
+    if(vx>0.01)text(g,'vx',bx+vx*k+4,by-8,colors.teal,'left',SM);if(vy>0.01)text(g,'vy',bx-6,by+vy*k,colors.orange,'right',SM);}
+  mix(g,'الزمن','t = '+fmt(t,2)+' s',W-10,16,colors.ink,'right');
+  if(tt>=T)text(g,S.drop?'وصلوا الأرض مع بعض ✓':'وصل الأرض',nar?12:W/2,16,colors.teal,nar?'left':'center',AR);
+  if(!nar)text(g,'كل نقطة = '+dt+' s',12,16,colors.muted,'left',AR);}
+function drawG(){const [g,W,H]=fit($('g'));g.clearRect(0,0,W,H);const T=TF(),vm=Math.max(S.v,S.g*T),ts=nice(T/5),vs=nice(vm/4);
+  const a=axes(g,W,H,{x0:0,x1:Math.ceil(T*1.05/ts)*ts,xs:ts,y0:0,y1:Math.ceil(vm*1.1/vs)*vs,ys:vs,xl:'t (s)',yl:'v (m/s)'});clip(g,a);
+  g.lineWidth=2.3;g.strokeStyle=colors.teal;g.beginPath();g.moveTo(a.X(0),a.Y(S.v));g.lineTo(a.X(T),a.Y(S.v));g.stroke();
+  g.strokeStyle=colors.orange;g.beginPath();g.moveTo(a.X(0),a.Y(0));g.lineTo(a.X(T),a.Y(S.g*T));g.stroke();
+  const t=Math.min(tt,T);[[S.v,colors.teal],[S.g*t,colors.orange]].forEach(([y,c])=>{g.fillStyle=c;g.beginPath();g.arc(a.X(t),a.Y(y),6,0,7);g.fill();});g.restore();
+  text(g,'vx',a.X(T)+4,a.Y(S.v)-10,colors.teal,'left',MO);text(g,'vy',a.X(T)-4,a.Y(S.g*T)+12,colors.orange,'right',MO);}
+function readouts(){const T=TF(),R=RX(),vy=S.g*T,v=Math.hypot(S.v,vy),th=Math.atan2(vy,S.v)*180/Math.PI;
+  $('vv').textContent=fmt(S.v,1)+' m/s';$('vy').textContent=fmt(S.y,1)+' m';
+  $('eq').innerHTML=N('t = √(2y/g) = √(2 × '+fmt(S.y,1)+' / '+S.g+') = <strong>'+fmt(T,2)+' s</strong>')+'<br>'+N('x = v₀ t = '+fmt(S.v,1)+' × '+fmt(T,2)+' = <strong>'+fmt(R,1)+' m</strong>');
+  $('eqT').innerHTML='الزمن من الارتفاع بس، و '+N('v<sub>x</sub> = v₀')+' ثابتة، و '+N('v<sub>y</sub> = g t')+'.';
+  $('read').innerHTML='<dt>زمن الطيران t</dt><dd class="hi">'+fmt(T,2)+' s</dd><dt>المدى الأفقي x</dt><dd class="hi">'+fmt(R,1)+' m</dd><dt>المركبة الرأسية قبل الارتطام vy</dt><dd>'+fmt(vy,1)+' m/s</dd><dt>السرعة قبل الارتطام v</dt><dd>'+fmt(v,1)+' m/s</dd><dt>الزاوية تحت الأفقي θ</dt><dd>'+fmt(th,0)+'°</dd>';}
+function setNote(x){$('note').innerHTML=x;}
+function launch(){tt=0;run=true;}
+$('v').addEventListener('input',()=>{S.v=+$('v').value;readouts();tt=TF();});$('y').addEventListener('input',()=>{S.y=+$('y').value;readouts();tt=TF();});
+$('gs').addEventListener('change',()=>{S.g=+$('gs').value;readouts();launch();});
+['drop','dbl','vec'].forEach(k=>$(k).addEventListener('change',()=>{S[k]=$(k).checked;if(k==='dbl'&&S.dbl)setNote('<b>ضعف السرعة:</b> اضغط «اقذف»: الاتنين بيوصلوا في <b>نفس اللحظة</b>، والمدى بس اتضاعف.');}));
+document.querySelectorAll('input[name=hp-sp]').forEach(el=>el.addEventListener('change',()=>{S.sp=+el.value;}));
+$('go').addEventListener('click',launch);
+function preset(v,y,o,msg){S.v=v;S.y=y;S.g=9.8;$('gs').value='9.8';$('v').value=v;$('y').value=y;S.dbl=!!o.dbl;$('dbl').checked=S.dbl;readouts();setNote(msg);launch();}
+$('p0').addEventListener('click',()=>preset(14.7,19.6,{},'<b>أنا أحل:</b> '+N('19.6 = 4.9 t² → t = 2.0 s')+' ، '+N('x = 14.7 × 2.0 = 29.4 m')+' ، '+N('v = √(14.7² + 19.6²) = 24.5 m/s')+' بزاوية '+N('53°')+' تحت الأفقي.'));
+$('p1').addEventListener('click',()=>preset(5,4.9,{},'<b>نحل سوا:</b> '+N('t = 1.0 s')+' ، '+N('x = 5.0 × 1.0 = 5.0 m')+' ، '+N('v<sub>y</sub> = 9.8 m/s')+'.'));
+$('p2').addEventListener('click',()=>preset(12,44.1,{},'<b>إنت تحل:</b> '+N('44.1 = 4.9 t² → t = 3.0 s')+' ، '+N('v₀ = 36 / 3.0 = 12 m/s')+'. المعمل: نزلت على '+N('36 m')+' ✓'));
+$('p3').addEventListener('click',()=>preset(5,4.9,{dbl:true},'<b>ماذا لو؟</b> ضاعفنا '+N('v₀')+': الزمن <b>هو هو</b> '+N('(1.0 s)')+' والمدى اتضاعف. ولو الارتفاع بقى 4 أضعاف؟ جرّب '+N('y = 19.6 m')+': الزمن والمدى يتضاعفوا.'));
+fullBtn($('full'));
+function frame(now){const d=Math.min(0.05,(now-last)/1000);last=now;if(run){tt+=d*S.sp;if(tt>=TF()){tt=TF();run=false;}}if(visible){drawStage();drawG();}requestAnimationFrame(frame);}
+readouts();tt=TF();requestAnimationFrame(frame);
+})();
+
+</script>
+</body>
+</html>

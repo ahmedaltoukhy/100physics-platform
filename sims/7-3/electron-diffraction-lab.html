@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>معمل حيود الإلكترونات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Reem+Kufi:wght@600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* محاكاة الدرس 7-3 — 100% PHYSICS. ملف واحد بيفتح في أي متصفح، ولرفعه على بلوجر استخدم blog/blogger-post.html */
+:root{--bg:#F4F7FB;--panel:#FFFFFF;--ink:#0F1E46;--muted:#55657E;--line:#D5DEEA;
+  --navy:#1E3A8A;--teal:#0D9488;--orange:#D97706;--red:#C0392B;--purple:#7C3AED;--grid:#E3EAF3;--stage:#FAFCFF;
+  --f-display:"Reem Kufi","IBM Plex Sans Arabic",Tahoma,sans-serif;
+  --f-body:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;--f-num:"IBM Plex Mono",ui-monospace,Consolas,monospace;}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0B1226;--panel:#121B36;--ink:#E6ECF8;--muted:#9AA9C4;--line:#24325A;
+  --navy:#7EA2FF;--teal:#2DD4BF;--orange:#F5A524;--red:#FF6B5B;--purple:#A78BFA;--grid:#1C2850;--stage:#0E1630;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B1226;--panel:#121B36;--ink:#E6ECF8;--muted:#9AA9C4;--line:#24325A;
+  --navy:#7EA2FF;--teal:#2DD4BF;--orange:#F5A524;--red:#FF6B5B;--purple:#A78BFA;--grid:#1C2850;--stage:#0E1630;color-scheme:dark}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55}
+.wrap{max-width:1180px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 28px max(16px,env(safe-area-inset-left,0px));display:grid;gap:14px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px;border-bottom:2px solid var(--navy);padding-bottom:10px}
+h1{margin:0;font-family:var(--f-display);font-size:clamp(22px,3.4vw,32px);color:var(--navy);text-wrap:balance}
+.brand{display:flex;gap:10px;align-items:baseline;color:var(--muted);font-size:13px}
+.brand b{font-family:var(--f-num);color:var(--navy);letter-spacing:.06em;direction:ltr}
+.lesson{color:var(--muted);font-size:14px;margin:2px 0 0}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);padding-top:10px}
+footer span:last-child{direction:ltr;font-family:var(--f-num)}
+/* مكونات مشتركة لكل محاكيات 100% PHYSICS — محصورة جوه .p100sim */
+.p100sim{display:grid;gap:14px;color:var(--ink);font-family:var(--f-body)}
+.p100sim *,.p100sim *::before,.p100sim *::after{box-sizing:border-box}
+.p100sim h2,.p100sim h3,.p100sim p{margin:0}
+.p100sim .bench{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}
+.p100sim .card{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.p100sim .stage{padding:10px;min-width:0;display:grid;gap:8px;grid-template-rows:1fr auto auto}
+.p100sim .cvwrap{position:relative;min-height:clamp(260px,34vw,360px)}
+.p100sim .cvwrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:8px;background:var(--stage)}
+.p100sim .hint{font-size:13px;color:var(--muted)}
+.p100sim .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.p100sim button,.p100sim .seg label{font:600 14px var(--f-body);border-radius:8px;border:1px solid var(--line);
+  background:var(--panel);color:var(--ink);padding:7px 12px;cursor:pointer;margin:0}
+.p100sim button:hover,.p100sim .seg label:hover{border-color:var(--navy)}
+.p100sim button:focus-visible,.p100sim input:focus-visible+label,.p100sim input[type=range]:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.p100sim button.primary{background:var(--navy);color:var(--panel);border-color:var(--navy)}
+.p100sim .seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.p100sim .seg input{position:absolute;opacity:0;pointer-events:none}
+.p100sim .seg label{border:0;border-radius:0}
+.p100sim .seg input:checked+label{background:var(--teal);color:var(--panel)}
+.p100sim .controls{padding:14px;display:grid;gap:14px;align-content:start}
+.p100sim .ctl{display:grid;gap:4px}
+.p100sim .ctl .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.p100sim .ctl .name{font-weight:700}
+.p100sim .ctl .val{font-family:var(--f-num);color:var(--navy);direction:ltr;font-variant-numeric:tabular-nums}
+.p100sim .ctl small{color:var(--muted);font-size:12px}
+.p100sim input[type=range]{width:100%;accent-color:var(--teal);margin:0}
+.p100sim .law{border:1.5px solid var(--navy);border-radius:10px;padding:10px 12px;background:color-mix(in srgb,var(--navy) 6%,var(--panel))}
+.p100sim .law .eq{font-family:var(--f-num);direction:ltr;text-align:center;font-size:15.5px;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.7}
+.p100sim .law .eq em{font-style:normal;color:var(--teal)}
+.p100sim .law .eq strong{color:var(--orange)}
+.p100sim .law p{margin:4px 0 0;font-size:13px;color:var(--muted);text-align:center}
+.p100sim .checks{display:grid;gap:6px;font-size:14px}
+.p100sim .checks label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.p100sim .checks input{accent-color:var(--teal);width:16px;height:16px;margin:0}
+.p100sim .note{border-inline-start:4px solid var(--orange);background:color-mix(in srgb,var(--orange) 9%,var(--panel));
+  padding:10px 12px;border-radius:8px;font-size:14px;min-height:3.2em}
+.p100sim .note b{color:var(--orange)}
+.p100sim .graphs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.p100sim .graph{padding:10px 12px;min-width:0;display:grid;gap:6px;align-content:start}
+.p100sim .graph h3{font-size:16px;font-family:var(--f-display);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;color:var(--ink)}
+.p100sim .graph h3 .tag{font-family:var(--f-num);direction:ltr;font-size:13px;padding:1px 8px;border-radius:999px;color:var(--panel);background:var(--navy)}
+.p100sim .graph h3 .tag.t{background:var(--teal)}
+.p100sim .graph p{font-size:13px;color:var(--muted)}
+.p100sim .graph canvas{width:100%;height:220px;display:block}
+.p100sim .readout{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;align-items:baseline}
+.p100sim .readout dt{color:var(--muted)}
+.p100sim .readout dd{margin:0;white-space:nowrap;font-size:13px;font-family:var(--f-num);direction:ltr;text-align:left;font-variant-numeric:tabular-nums;color:var(--ink)}
+.p100sim .readout dd.hi{color:var(--orange);font-weight:600}
+.p100sim select{font:600 14px var(--f-body);border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--panel);color:var(--ink);width:100%}
+.p100sim .bad{color:var(--red)!important}
+.p100sim .good{color:var(--teal)!important}
+.p100sim:fullscreen{background:var(--bg);padding:16px;overflow:auto}
+@media (max-width:860px){.p100sim .bench{grid-template-columns:1fr}.p100sim .graphs{grid-template-columns:1fr}}
+
+.p100sim .val,.p100sim .tag,.p100sim .eq,.p100sim dd,.p100sim bdi{unicode-bidi:isolate}
+.p100sim .note bdi,.p100sim dt bdi{direction:ltr;font-family:var(--f-num);font-size:.95em}
+.p100sim .graphs.one{grid-template-columns:1fr}
+.p100sim .tog{display:flex;flex-wrap:wrap;gap:6px}
+.p100sim [hidden]{display:none!important}
+
+@media (max-width:560px){#mw-sim .cvwrap{min-height:440px}}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>معمل حيود الإلكترونات</h1>
+      <p class="lesson">الدرس <bdi dir="ltr">7-3</bdi> — شعاع إلكترونات بيعدّي في جرافيت ويعمل حلقات. غيّر الجهد وقيس الحلقات، وجرّب تحسب الطول الموجي لكورة تنس.</p>
+    </div>
+    <div class="brand"><span>إعداد الأستاذ/ أحمد الطوخي</span><b>100% PHYSICS</b></div>
+  </header>
+<div class="p100sim" id="mw-sim">
+  <section class="bench">
+    <div class="card stage">
+      <div class="cvwrap"><canvas id="mw-stage" aria-label="أنبوبة حيود الإلكترونات: مدفع وشريحة جرافيت وشاشة عليها حلقات"></canvas></div>
+      <div class="toolbar">
+        <button id="mw-play" class="primary" type="button">إيقاف مؤقت</button>
+        <button id="mw-rec" type="button">سجّل قراءة في الجدول</button>
+        <button id="mw-clear" type="button">امسح الجدول</button>
+        <button id="mw-full" type="button">ملء الشاشة</button>
+      </div>
+      <p class="hint">الرسمة فيها الأنبوبة من الجنب، والشاشة من قدّام. المسطرة البرتقاني بتقيس قطر الحلقة الجوّانية D. الموجة المرسومة على الشعاع مكبّرة جدًا عشان تبان، لكن طولها بيتغير بنفس النسبة.</p>
+    </div>
+
+    <aside class="card controls">
+      <div class="ctl">
+        <div class="top"><span class="name">الجسيم</span></div>
+        <span class="seg" role="radiogroup" aria-label="نوع الجسيم">
+          <input type="radio" name="mw-p" id="mw-pe" value="e" checked><label for="mw-pe">إلكترون</label>
+          <input type="radio" name="mw-p" id="mw-pp" value="p"><label for="mw-pp">بروتون</label>
+        </span>
+        <small>نفس الشحنة ونفس الجهد... بس الكتلة أكبر 1800 مرة</small>
+      </div>
+      <div class="ctl">
+        <div class="top"><span class="name">جهد التعجيل V</span><span class="val" id="mw-vV"></span></div>
+        <input type="range" id="mw-V" min="500" max="5000" step="50" value="3000" aria-label="جهد التعجيل بالفولت">
+        <small>من السكون: <bdi dir="ltr">½mv² = eV</bdi></small>
+      </div>
+      <div class="law">
+        <div class="eq" id="mw-eq"></div>
+        <p id="mw-eqT"></p>
+      </div>
+      <dl class="readout" id="mw-read"></dl>
+      <div class="checks">
+        <label><input type="checkbox" id="mw-cW" checked> ورّيني الموجة المصاحبة على الشعاع</label>
+        <label><input type="checkbox" id="mw-cR" checked> ورّيني مسطرة القطر D</label>
+      </div>
+      <div class="note" id="mw-note"><b>جرّب:</b> علّي الجهد وراقب الحلقات: بتوسع ولا بتتلم؟ وبعدين سجّل 3 قراءات واحسب D × √V.</div>
+    </aside>
+  </section>
+
+  <section class="graphs">
+    <div class="card graph">
+      <h3>جدول القراءات <span class="tag">D × √V</span></h3>
+      <p>زي جدول الاستكشاف في المذكرة: لو الحاصل ثابت، يبقى D ∝ 1/√V ∝ λ، يعني الحلقات بتتبع الطول الموجي.</p>
+      <canvas id="mw-g" aria-label="جدول قراءات الجهد وقطر الحلقة"></canvas>
+    </div>
+    <div class="card graph">
+      <h3>حاسبة دي بروي <span class="tag t">λ = h / mv</span></h3>
+      <p>اختار أي حاجة وسرعتها، وشوف طولها الموجي فين على مسطرة الأحجام.</p>
+      <div class="toolbar">
+        <select id="mw-obj" aria-label="اختار الجسم" style="width:auto">
+          <option value="0">إلكترون</option>
+          <option value="1">بروتون</option>
+          <option value="2">ذرة هيليوم</option>
+          <option value="3">حبة تراب (1 ميكروجرام)</option>
+          <option value="4" selected>كورة تنس (58 جرام)</option>
+          <option value="5">عربية (1000 kg)</option>
+        </select>
+        <span class="val" id="mw-vS" style="font-family:var(--f-num);direction:ltr;unicode-bidi:isolate"></span>
+      </div>
+      <input type="range" id="mw-S" min="0" max="8" step="0.05" value="2.5" aria-label="السرعة (مقياس لوغاريتمي)">
+      <canvas id="mw-g2" aria-label="مسطرة الأطوال من 10 أس سالب 36 لحد 10 أس سالب 4 متر"></canvas>
+      <p id="mw-calc" style="color:var(--ink)"></p>
+    </div>
+  </section>
+</div>
+
+  <footer><span>محاكاة تعليمية لسلسلة مذكرات الدرس <bdi dir="ltr">7-3</bdi>: موجات المادة</span><span>mrahmedeltoukhy.blogspot.com</span></footer>
+</div>
+<script>
+(()=>{
+/* معمل حيود الإلكترونات + حاسبة دي بروي — الدرس 7-3
+   الثوابت زي المذكرة: h = 6.6×10⁻³⁴ ، e = 1.6×10⁻¹⁹ ، mₑ = 9.1×10⁻³¹ ، mₚ = 1.67×10⁻²⁷
+   الحلقات: جرافيت (d₁ = 0.213 nm ، d₂ = 0.123 nm) وشاشة على بعد L = 13.5 cm زي أنبوبة المعمل المدرسي */
+const $=id=>document.getElementById('mw-'+id);
+const root=$('sim');
+const h=6.6e-34,e=1.6e-19,ME=9.1e-31,MP=1.67e-27,D1=2.13e-10,D2=1.23e-10,LS=0.135,SCR=0.05; // نص قطر الشاشة 5 cm
+const OBJ=[{n:'إلكترون',m:ME},{n:'بروتون',m:MP},{n:'ذرة هيليوم',m:6.64e-27},{n:'حبة تراب',m:1e-9},{n:'كورة تنس',m:0.058},{n:'عربية',m:1000}];
+const S={V:3000,p:'e',running:true,ph:0,rec:[],dots:[]};
+let colors={};
+function readColors(){const c=getComputedStyle(root);
+  ['ink','muted','line','navy','teal','orange','red','purple','grid','stage','panel'].forEach(k=>colors[k]=c.getPropertyValue('--'+k).trim());}
+readColors();
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readColors);
+  new MutationObserver(readColors).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});}catch(_){}
+
+const fmt=(n,d=2)=>Number(n).toFixed(d);
+function sup(p){const s='⁰¹²³⁴⁵⁶⁷⁸⁹';return (p<0?'⁻':'')+String(Math.abs(p)).split('').map(d=>s[d]).join('');}
+const sci=(x,d=1)=>{const p=Math.floor(Math.log10(Math.abs(x)));let m=x/Math.pow(10,p),q=p;if(+m.toFixed(d)>=10){m/=10;q++;}return m.toFixed(d)+'×10'+sup(q);};
+const N=x=>'<bdi dir="ltr">'+x+'</bdi>';
+const mass=()=>S.p==='e'?ME:MP;
+const mom=()=>Math.sqrt(2*mass()*e*S.V);
+const lam=()=>h/mom();
+function ringR(d){const s=lam()/(2*d);if(s>=1)return Infinity;const th=Math.asin(s);return LS*Math.tan(2*th);} // بالمتر
+
+// ---------- canvas helpers ----------
+function fit(cv){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;
+  if(cv.width!==Math.round(r.width*d)||cv.height!==Math.round(r.height*d)){cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);}
+  const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);return [g,r.width,r.height];}
+function text(g,s,x,y,col,align='center',font='600 13px "IBM Plex Mono",monospace'){g.fillStyle=col;g.direction=/[؀-ۿ]/.test(String(s))?'rtl':'ltr';g.font=font;g.textAlign=align;g.textBaseline='middle';g.fillText(s,x,y);}
+const AR='600 12px "IBM Plex Sans Arabic",sans-serif', MO='600 12px "IBM Plex Mono",monospace';
+function mix(g,ar,num,x,y,col,align='right'){g.font=AR;const wa=g.measureText(ar).width;g.font=MO;const wn=g.measureText(num).width;
+  const R=align==='right'?x:x+wa+6+wn;text(g,ar,R,y,col,'right',AR);text(g,num,R-wa-6,y,col,'right',MO);}
+
+// ---------- المسرح ----------
+const cv=$('stage');
+function drawStage(dt){const [g,W,H]=fit(cv);g.clearRect(0,0,W,H);
+  const narrow=W<560;
+  // screen face (right on wide, bottom on narrow)
+  const sr=narrow?Math.min(W*0.27,H*0.22):Math.min(H*0.38,W*0.2);
+  const scx=narrow?W*0.5:W-sr-20, scy=narrow?H-sr-22:H*0.5;
+  // side view
+  const top=narrow?H*0.08:H*0.5-H*0.22, sideH=narrow?H*0.42:H*0.44, cy=top+sideH/2;
+  const x0=18, x1=narrow?W-18:scx-sr-40, gx=x0+(x1-x0)*0.42;
+  g.strokeStyle=colors.muted;g.lineWidth=1.5;g.beginPath();
+  g.moveTo(x0+40,cy-sideH*0.18);g.lineTo(gx,cy-sideH*0.18);g.quadraticCurveTo(x1-10,cy-sideH*0.5,x1,cy-sideH*0.5);
+  g.lineTo(x1,cy+sideH*0.5);g.quadraticCurveTo(x1-10,cy+sideH*0.5,gx,cy+sideH*0.18);g.lineTo(x0+40,cy+sideH*0.18);g.stroke();
+  // gun
+  g.fillStyle=colors.navy;g.fillRect(x0,cy-14,40,28);text(g,'مدفع',x0+20,cy+26,colors.ink,'center',AR);
+  mix(g,'جهد التعجيل',S.V+' V',x0+150,top-4,colors.orange,'left');
+  // graphite foil
+  g.fillStyle=colors.muted;g.fillRect(gx-3,cy-12,6,24);text(g,'جرافيت',gx,narrow?cy+26:cy-24,colors.ink,'center',AR);
+  // beam
+  g.strokeStyle=colors.teal;g.lineWidth=2;g.globalAlpha=0.5;g.beginPath();g.moveTo(x0+40,cy);g.lineTo(gx,cy);g.stroke();g.globalAlpha=1;
+  // matter wave drawn on the beam (exaggerated: displayed λ ∝ real λ)
+  if($('cW').checked){const lp=Math.max(3,lam()/2.23e-11*16);S.ph+=dt*6*Math.sqrt(S.V/3000);
+    g.strokeStyle=colors.purple;g.lineWidth=2;g.beginPath();
+    for(let x=x0+42;x<=gx-4;x+=1){const y=cy-9*Math.sin(2*Math.PI*(x-x0)/lp-S.ph);x===x0+42?g.moveTo(x,y):g.lineTo(x,y);}g.stroke();
+    text(g,S.p==='e'?'الموجة الإلكترونية (مكبّرة)':'موجة البروتون (مكبّرة)',(x0+gx)/2,narrow?cy-22:cy+24,colors.purple,'center','600 11px "IBM Plex Sans Arabic",sans-serif');}
+  // diffracted cones on side view
+  const scale=(sideH*0.5)/SCR;
+  [D1,D2].forEach((d,i)=>{const r=ringR(d);if(!isFinite(r))return;const ry=Math.min(sideH*0.5,r*scale);
+    g.strokeStyle=colors.teal;g.globalAlpha=i?0.25:0.45;g.lineWidth=1.2;g.beginPath();g.moveTo(gx,cy);g.lineTo(x1,cy-ry);g.moveTo(gx,cy);g.lineTo(x1,cy+ry);g.stroke();g.globalAlpha=1;});
+  g.fillStyle=colors.teal;g.fillRect(x1-3,cy-sideH*0.5,4,sideH);text(g,'الشاشة',x1,cy+sideH*0.5+12,colors.ink,'center',AR);
+  // screen face
+  g.fillStyle='#0b1a12';g.beginPath();g.arc(scx,scy,sr,0,7);g.fill();
+  g.save();g.beginPath();g.arc(scx,scy,sr,0,7);g.clip();
+  const k=sr/SCR;
+  const glow=(rr,w,a)=>{const grd=g.createRadialGradient(scx,scy,Math.max(0,rr-w),scx,scy,rr+w);
+    grd.addColorStop(0,'rgba(80,255,150,0)');grd.addColorStop(0.5,`rgba(110,255,170,${a})`);grd.addColorStop(1,'rgba(80,255,150,0)');
+    g.fillStyle=grd;g.beginPath();g.arc(scx,scy,rr+w,0,7);g.fill();};
+  glow(0,10,0.95);
+  [[D1,0.8],[D2,0.5]].forEach(([d,a])=>{const r=ringR(d);if(isFinite(r)&&r*k<sr+8)glow(r*k,Math.max(2.5,sr*0.035),a);});
+  g.restore();
+  g.strokeStyle=colors.muted;g.lineWidth=1.5;g.beginPath();g.arc(scx,scy,sr,0,7);g.stroke();
+  text(g,'الشاشة من قدّام',scx,scy-sr-12,colors.ink,'center',AR);
+  // ruler for inner ring diameter
+  const r1=ringR(D1);
+  if($('cR').checked&&isFinite(r1)){const rp=r1*k;if(rp>4&&rp<sr){g.strokeStyle=colors.orange;g.fillStyle=colors.orange;g.lineWidth=1.8;
+      g.beginPath();g.moveTo(scx-rp,scy+sr+10);g.lineTo(scx+rp,scy+sr+10);g.moveTo(scx-rp,scy+sr+4);g.lineTo(scx-rp,scy+sr+16);g.moveTo(scx+rp,scy+sr+4);g.lineTo(scx+rp,scy+sr+16);g.stroke();
+      g.setLineDash([2,3]);g.beginPath();g.moveTo(scx-rp,scy);g.lineTo(scx-rp,scy+sr+8);g.moveTo(scx+rp,scy);g.lineTo(scx+rp,scy+sr+8);g.stroke();g.setLineDash([]);
+      if(narrow)text(g,'mm',scx+sr+8,scy+15,colors.orange,'left','600 11px "IBM Plex Mono",monospace');
+      text(g,'D = '+fmt(2*r1*1000,1)+(narrow?'':' mm'),narrow?scx+sr+8:scx,narrow?scy:scy+sr+28,colors.orange,narrow?'left':'center',narrow?'600 11px "IBM Plex Mono",monospace':MO);}
+    else if(rp<=4) text(g,'الحلقات اتلمّت في نقطة!',scx,scy+sr+14,colors.red,'center',AR);}
+}
+
+// ---------- جدول القراءات ----------
+function drawTable(){const [g,W,H]=fit($('g'));g.clearRect(0,0,W,H);
+  const cols=[['V (V)',0.86],['√V',0.62],['D (mm)',0.38],['D × √V',0.13]];
+  const rowH=Math.min(30,(H-36)/6);
+  g.fillStyle=colors.grid;g.fillRect(0,0,W,32);
+  cols.forEach(([c,f])=>text(g,c,W*f,16,colors.ink,'center','600 13px "IBM Plex Mono",monospace'));
+  const rows=S.rec.slice(-5);
+  rows.forEach((r,i)=>{const y=32+rowH*(i+0.5);
+    if(i%2){g.fillStyle=colors.grid;g.globalAlpha=0.4;g.fillRect(0,32+rowH*i,W,rowH);g.globalAlpha=1;}
+    [r.V,fmt(Math.sqrt(r.V),1),fmt(r.D,1),fmt(r.D*Math.sqrt(r.V),0)].forEach((v,j)=>text(g,v,W*cols[j][1],y,j===3?colors.orange:colors.ink,'center','500 13px "IBM Plex Mono",monospace'));});
+  if(!rows.length) text(g,'اضغط «سجّل قراءة» عند 3 جهود مختلفة',W/2,H/2,colors.muted,'center',AR);
+  else if(rows.length>=2){const vals=rows.map(r=>r.D*Math.sqrt(r.V)),mx=Math.max(...vals),mn=Math.min(...vals);
+    text(g,(mx-mn)/mx<0.03?'الحاصل ثابت تقريبًا ✓ يعني D ∝ λ':'لاحظ الحاصل في العمود الأخير',W/2,H-12,(mx-mn)/mx<0.03?colors.teal:colors.muted,'center',AR);}
+}
+
+// ---------- حاسبة دي بروي ----------
+const MARKS=[[-35,'كورة تنس؟'],[-15,'نواة'],[-10,'ذرة'],[-7,'ضوء أخضر'],[-4,'شعرة']];
+function speed(){return Math.pow(10,+$('S').value-1);}            // من 0.1 لـ 10⁷ m/s
+function drawCalc(){const [g,W,H]=fit($('g2'));g.clearRect(0,0,W,H);
+  const o=OBJ[+$('obj').value],v=speed(),L=h/(o.m*v),lg=Math.log10(L);
+  const lo=-38,hi=-2,l=16,r=W-16,y=H*0.55,X=p=>l+(r-l)*(p-lo)/(hi-lo);
+  // band: measurable via diffraction ~ 1e-12 .. 1e-6
+  g.fillStyle=colors.teal;g.globalAlpha=0.12;g.fillRect(X(-12),y-22,X(-5)-X(-12),44);g.globalAlpha=1;
+  text(g,'منطقة الحيود اللي ممكن تتقاس',(X(-12)+X(-5))/2,y-30,colors.teal,'center','600 11px "IBM Plex Sans Arabic",sans-serif');
+  g.strokeStyle=colors.muted;g.lineWidth=1.5;g.beginPath();g.moveTo(l,y);g.lineTo(r,y);g.stroke();
+  for(let p=lo;p<=hi;p+=2){g.beginPath();g.moveTo(X(p),y-4);g.lineTo(X(p),y+4);g.stroke();
+    if((p-lo)%4===2)text(g,'10'+sup(p),X(p),y+16,colors.muted,'center','500 10px "IBM Plex Mono",monospace');}
+  MARKS.slice(1).forEach(([p,n])=>{g.fillStyle=colors.navy;g.beginPath();g.arc(X(p),y,3.5,0,7);g.fill();text(g,n,X(p),y+32,colors.navy,'center','600 11px "IBM Plex Sans Arabic",sans-serif');});
+  const x=X(Math.max(lo,Math.min(hi,lg)));g.fillStyle=colors.orange;g.beginPath();g.moveTo(x,y-6);g.lineTo(x-7,y-20);g.lineTo(x+7,y-20);g.closePath();g.fill();
+  text(g,'λ',x,y-28,colors.orange,'center','700 13px "IBM Plex Mono",monospace');
+  text(g,'m',r,y+16,colors.muted,'right','500 10px "IBM Plex Mono",monospace');
+  $('vS').textContent='v = '+sci(v,1)+' m/s';
+  const p=o.m*v;
+  $('calc').innerHTML=o.n+': '+N('p = '+sci(p,1)+' kg·m/s')+' ← '+N('λ = '+sci(L,1)+' m')+'. '+
+    (lg<-15?'أصغر من النواة نفسها: مفيش فتحة في الكون تحرفها، فالسلوك الموجي مستخبي تمامًا.':lg<-12?'صغير جدًا، محتاج أدوات خاصة.':lg<=-5?'<b>في منطقة الحيود:</b> قدّ المسافات بين الذرات أو أكبر، فممكن يتحاد ويعمل حلقات.':'أطول من الضوء نفسه!')+
+    (o.m>1e-3&&v>400?' (سرعة غير واقعية للجسم ده)':'');
+}
+
+// ---------- UI ----------
+function readouts(){const p=mom(),m=mass(),L=lam(),v=p/m,r1=ringR(D1);
+  $('vV').textContent=S.V+' V';
+  $('eq').innerHTML='<em>λ</em> = h / √(2meV)<br>= 6.6×10⁻³⁴ / '+sci(p,2)+'<br>= <strong>'+sci(L,2)+' m</strong>';
+  $('eqT').textContent=L>4e-12?'قدّ المسافات بين الذرات تقريبًا: يتحاد في البلورة':'أصغر بكتير من المسافات بين الذرات: الحلقات بتتلم';
+  const rows=[['الطاقة الحركية eV',sci(e*S.V,2)+' J'],['كمية التحرك √(2meV)',sci(p,2)+' kg·m/s'],['السرعة p/m',sci(v,2)+' m/s'],
+    ['الطول الموجي h/p',sci(L,2)+' m'],['قطر الحلقة الجوّانية D',isFinite(r1)?fmt(2*r1*1000,1)+' mm':'—'],['D × √V',isFinite(r1)?fmt(2*r1*1000*Math.sqrt(S.V),0):'—']];
+  $('read').innerHTML=rows.map(([a,b],i)=>'<dt>'+a.replace(/([A-Za-z√(][^؀-ۿ]*)$/,m=>N(m))+'</dt><dd'+(i===3?' class="hi"':'')+'>'+b+'</dd>').join('');}
+function setNote(x){$('note').innerHTML=x;}
+let prevV=S.V;
+$('V').addEventListener('input',()=>{S.V=+$('V').value;const up=S.V>prevV;
+  setNote('<b>الجهد '+(up?'زاد':'قلّ')+':</b> كمية التحرك '+(up?'كبرت':'صغرت')+' ← الطول الموجي '+(up?'قصر':'طال')+' لـ '+N(sci(lam(),2)+' m')+' ← الحلقات <b>'+(up?'اتلمّت':'وسعت')+'</b>. '+
+    (S.p==='e'?'الجهد ×4 ← λ للنص.':''));prevV=S.V;readouts();});
+document.querySelectorAll('input[name=mw-p]').forEach(r=>r.addEventListener('change',()=>{S.p=r.value;
+  setNote(S.p==='p'?'<b>بروتون بنفس الجهد:</b> نفس الطاقة eV، لكن الكتلة أكبر حوالي 1800 مرة ← كمية التحرك أكبر حوالي 43 مرة ← الطول الموجي '+N(sci(lam(),1)+' m')+'، والحلقات اتلمّت في نقطة.'
+    :'<b>رجعنا للإلكترون:</b> كتلته صغيرة، فطوله الموجي قدّ المسافات بين ذرات الجرافيت، والحلقات واضحة.');readouts();}));
+$('rec').addEventListener('click',()=>{const r1=ringR(D1);if(!isFinite(r1)||S.p!=='e'){setNote('<b>سجّل القراءات بالإلكترون</b>: مع البروتون الحلقات أصغر من إنها تتقاس.');return;}
+  S.rec.push({V:S.V,D:2*r1*1000});setNote('<b>اتسجلت:</b> '+N('V = '+S.V+' V , D = '+fmt(2*r1*1000,1)+' mm')+'. غيّر الجهد وسجّل تاني، وقارن العمود الأخير.');});
+$('clear').addEventListener('click',()=>{S.rec=[];});
+$('obj').addEventListener('change',drawCalc);$('S').addEventListener('input',drawCalc);
+$('play').addEventListener('click',()=>{S.running=!S.running;$('play').textContent=S.running?'إيقاف مؤقت':'تشغيل';});
+$('full').addEventListener('click',()=>{try{(document.fullscreenElement?document.exitFullscreen():root.requestFullscreen()).catch(()=>{});}catch(_){}});
+
+let last=performance.now(),visible=true;
+try{new IntersectionObserver(en=>{visible=en[0].isIntersecting;}).observe(root);}catch(_){}
+function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
+  if(visible){drawStage(S.running?dt:0);drawTable();drawCalc();}
+  requestAnimationFrame(frame);}
+readouts();requestAnimationFrame(frame);
+})();
+
+</script>
+</body>
+</html>

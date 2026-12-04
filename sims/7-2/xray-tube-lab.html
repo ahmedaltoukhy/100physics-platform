@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>معمل أنبوبة الأشعة السينية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Reem+Kufi:wght@600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* محاكاة الدرس 7-2 — 100% PHYSICS. ملف واحد بيفتح في أي متصفح، ولرفعه على بلوجر استخدم blog/blogger-post.html */
+:root{--bg:#F4F7FB;--panel:#FFFFFF;--ink:#0F1E46;--muted:#55657E;--line:#D5DEEA;
+  --navy:#1E3A8A;--teal:#0D9488;--orange:#D97706;--red:#C0392B;--purple:#7C3AED;--grid:#E3EAF3;--stage:#FAFCFF;
+  --f-display:"Reem Kufi","IBM Plex Sans Arabic",Tahoma,sans-serif;
+  --f-body:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;--f-num:"IBM Plex Mono",ui-monospace,Consolas,monospace;}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0B1226;--panel:#121B36;--ink:#E6ECF8;--muted:#9AA9C4;--line:#24325A;
+  --navy:#7EA2FF;--teal:#2DD4BF;--orange:#F5A524;--red:#FF6B5B;--purple:#A78BFA;--grid:#1C2850;--stage:#0E1630;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B1226;--panel:#121B36;--ink:#E6ECF8;--muted:#9AA9C4;--line:#24325A;
+  --navy:#7EA2FF;--teal:#2DD4BF;--orange:#F5A524;--red:#FF6B5B;--purple:#A78BFA;--grid:#1C2850;--stage:#0E1630;color-scheme:dark}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55}
+.wrap{max-width:1180px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 28px max(16px,env(safe-area-inset-left,0px));display:grid;gap:14px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px;border-bottom:2px solid var(--navy);padding-bottom:10px}
+h1{margin:0;font-family:var(--f-display);font-size:clamp(22px,3.4vw,32px);color:var(--navy);text-wrap:balance}
+.brand{display:flex;gap:10px;align-items:baseline;color:var(--muted);font-size:13px}
+.brand b{font-family:var(--f-num);color:var(--navy);letter-spacing:.06em;direction:ltr}
+.lesson{color:var(--muted);font-size:14px;margin:2px 0 0}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);padding-top:10px}
+footer span:last-child{direction:ltr;font-family:var(--f-num)}
+/* مكونات مشتركة لكل محاكيات 100% PHYSICS — محصورة جوه .p100sim */
+.p100sim{display:grid;gap:14px;color:var(--ink);font-family:var(--f-body)}
+.p100sim *,.p100sim *::before,.p100sim *::after{box-sizing:border-box}
+.p100sim h2,.p100sim h3,.p100sim p{margin:0}
+.p100sim .bench{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}
+.p100sim .card{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.p100sim .stage{padding:10px;min-width:0;display:grid;gap:8px;grid-template-rows:1fr auto auto}
+.p100sim .cvwrap{position:relative;min-height:clamp(260px,34vw,360px)}
+.p100sim .cvwrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:8px;background:var(--stage)}
+.p100sim .hint{font-size:13px;color:var(--muted)}
+.p100sim .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.p100sim button,.p100sim .seg label{font:600 14px var(--f-body);border-radius:8px;border:1px solid var(--line);
+  background:var(--panel);color:var(--ink);padding:7px 12px;cursor:pointer;margin:0}
+.p100sim button:hover,.p100sim .seg label:hover{border-color:var(--navy)}
+.p100sim button:focus-visible,.p100sim input:focus-visible+label,.p100sim input[type=range]:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.p100sim button.primary{background:var(--navy);color:var(--panel);border-color:var(--navy)}
+.p100sim .seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.p100sim .seg input{position:absolute;opacity:0;pointer-events:none}
+.p100sim .seg label{border:0;border-radius:0}
+.p100sim .seg input:checked+label{background:var(--teal);color:var(--panel)}
+.p100sim .controls{padding:14px;display:grid;gap:14px;align-content:start}
+.p100sim .ctl{display:grid;gap:4px}
+.p100sim .ctl .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.p100sim .ctl .name{font-weight:700}
+.p100sim .ctl .val{font-family:var(--f-num);color:var(--navy);direction:ltr;font-variant-numeric:tabular-nums}
+.p100sim .ctl small{color:var(--muted);font-size:12px}
+.p100sim input[type=range]{width:100%;accent-color:var(--teal);margin:0}
+.p100sim .law{border:1.5px solid var(--navy);border-radius:10px;padding:10px 12px;background:color-mix(in srgb,var(--navy) 6%,var(--panel))}
+.p100sim .law .eq{font-family:var(--f-num);direction:ltr;text-align:center;font-size:15.5px;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.7}
+.p100sim .law .eq em{font-style:normal;color:var(--teal)}
+.p100sim .law .eq strong{color:var(--orange)}
+.p100sim .law p{margin:4px 0 0;font-size:13px;color:var(--muted);text-align:center}
+.p100sim .checks{display:grid;gap:6px;font-size:14px}
+.p100sim .checks label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.p100sim .checks input{accent-color:var(--teal);width:16px;height:16px;margin:0}
+.p100sim .note{border-inline-start:4px solid var(--orange);background:color-mix(in srgb,var(--orange) 9%,var(--panel));
+  padding:10px 12px;border-radius:8px;font-size:14px;min-height:3.2em}
+.p100sim .note b{color:var(--orange)}
+.p100sim .graphs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.p100sim .graph{padding:10px 12px;min-width:0;display:grid;gap:6px;align-content:start}
+.p100sim .graph h3{font-size:16px;font-family:var(--f-display);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;color:var(--ink)}
+.p100sim .graph h3 .tag{font-family:var(--f-num);direction:ltr;font-size:13px;padding:1px 8px;border-radius:999px;color:var(--panel);background:var(--navy)}
+.p100sim .graph h3 .tag.t{background:var(--teal)}
+.p100sim .graph p{font-size:13px;color:var(--muted)}
+.p100sim .graph canvas{width:100%;height:220px;display:block}
+.p100sim .readout{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;align-items:baseline}
+.p100sim .readout dt{color:var(--muted)}
+.p100sim .readout dd{margin:0;white-space:nowrap;font-size:13px;font-family:var(--f-num);direction:ltr;text-align:left;font-variant-numeric:tabular-nums;color:var(--ink)}
+.p100sim .readout dd.hi{color:var(--orange);font-weight:600}
+.p100sim select{font:600 14px var(--f-body);border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--panel);color:var(--ink);width:100%}
+.p100sim .bad{color:var(--red)!important}
+.p100sim .good{color:var(--teal)!important}
+.p100sim:fullscreen{background:var(--bg);padding:16px;overflow:auto}
+@media (max-width:860px){.p100sim .bench{grid-template-columns:1fr}.p100sim .graphs{grid-template-columns:1fr}}
+
+.p100sim .val,.p100sim .tag,.p100sim .eq,.p100sim dd,.p100sim bdi{unicode-bidi:isolate}
+.p100sim .note bdi,.p100sim dt bdi{direction:ltr;font-family:var(--f-num);font-size:.95em}
+.p100sim .graphs.one{grid-template-columns:1fr}
+.p100sim .tog{display:flex;flex-wrap:wrap;gap:6px}
+.p100sim [hidden]{display:none!important}
+
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>معمل أنبوبة الأشعة السينية</h1>
+      <p class="lesson">الدرس <bdi dir="ltr">7-2</bdi> — اتحكم في الجهد والتيار ومعدن الهدف، واقرا الطيف: مين بيحرّك <bdi dir="ltr">λ₀</bdi>، ومين بيحرّك القمم؟</p>
+    </div>
+    <div class="brand"><span>إعداد الأستاذ/ أحمد الطوخي</span><b>100% PHYSICS</b></div>
+  </header>
+<div class="p100sim" id="xr-sim">
+  <section class="bench">
+    <div class="card stage">
+      <div class="cvwrap"><canvas id="xr-stage" aria-label="أنبوبة أشعة سينية: إلكترونات من الكاثود بتخبط في الهدف المعدني"></canvas></div>
+      <div class="toolbar">
+        <button id="xr-play" class="primary" type="button">إيقاف مؤقت</button>
+        <button id="xr-pin" type="button">ثبّت الطيف للمقارنة</button>
+        <button id="xr-unpin" type="button">امسح المثبّت</button>
+        <button id="xr-full" type="button">ملء الشاشة</button>
+      </div>
+      <p class="hint">النقط الزرقا = إلكترونات اتعجّلت بفرق الجهد. الأسهم البنفسجي = فوتونات أشعة سينية طالعة من الهدف. الهدف بيسخن على قد القدرة (أغلب الطاقة بتبقى حرارة).</p>
+    </div>
+
+    <aside class="card controls">
+      <div class="ctl">
+        <div class="top"><span class="name">جهد الأنبوبة V</span><span class="val" id="xr-vV"></span></div>
+        <input type="range" id="xr-V" min="10" max="100" step="1" value="50" aria-label="جهد الأنبوبة بالكيلوفولت">
+        <small>بيحدد طاقة كل إلكترون: eV</small>
+      </div>
+      <div class="ctl">
+        <div class="top"><span class="name">تيار الأنبوبة I</span><span class="val" id="xr-vI"></span></div>
+        <input type="range" id="xr-I" min="1" max="10" step="1" value="5" aria-label="تيار الأنبوبة بالمللي أمبير">
+        <small>بيحدد عدد الإلكترونات في الثانية</small>
+      </div>
+      <div class="ctl">
+        <div class="top"><span class="name">معدن الهدف</span></div>
+        <span class="seg" role="radiogroup" aria-label="معدن الهدف">
+          <input type="radio" name="xr-t" id="xr-t0" value="0" checked><label for="xr-t0">تنجستن</label>
+          <input type="radio" name="xr-t" id="xr-t1" value="1"><label for="xr-t1">موليبدنوم</label>
+          <input type="radio" name="xr-t" id="xr-t2" value="2"><label for="xr-t2">نحاس</label>
+        </span>
+        <small>بيحدد مكان القمم الحادة (بصمة العنصر)</small>
+      </div>
+      <div class="law">
+        <div class="eq" id="xr-eq"></div>
+        <p id="xr-eqT"></p>
+      </div>
+      <dl class="readout" id="xr-read"></dl>
+      <div class="checks">
+        <label><input type="checkbox" id="xr-cSplit" checked> لوّن المتصل والمميّز كل واحد لوحده</label>
+        <label><input type="checkbox" id="xr-cL0" checked> علّم أقصر طول موجي λ₀</label>
+      </div>
+      <div class="note" id="xr-note"><b>جرّب:</b> ثبّت الطيف على 50 kV، وبعدين نزّل الجهد لـ 25 kV. λ₀ حصل لها إيه؟ والقمم اتحركت؟</div>
+    </aside>
+  </section>
+
+  <section class="graphs">
+    <div class="card graph">
+      <h3>طيف الأشعة السينية <span class="tag">I – λ</span></h3>
+      <p>منحنى ناعم (الأشعة المتصلة) بيبدأ من λ₀، وفوقه قمم حادة (الأشعة المميّزة). المتقطّع = الطيف اللي ثبّته.</p>
+      <canvas id="xr-g" aria-label="شدة الأشعة السينية مع الطول الموجي"></canvas>
+    </div>
+    <div class="card graph">
+      <h3>أقصر طول موجي مع الجهد <span class="tag t">λ₀ – V</span></h3>
+      <p>كل ما الجهد يعلى λ₀ تقصر، والحاصل V × λ₀ ثابت = hc/e. النقط البرتقاني = الأطياف اللي ثبّتها.</p>
+      <canvas id="xr-g2" aria-label="أقصر طول موجي مع جهد الأنبوبة"></canvas>
+    </div>
+  </section>
+</div>
+
+  <footer><span>محاكاة تعليمية لسلسلة مذكرات الدرس <bdi dir="ltr">7-2</bdi>: الأشعة السينية</span><span>mrahmedeltoukhy.blogspot.com</span></footer>
+</div>
+<script>
+(()=>{
+/* معمل أنبوبة الأشعة السينية — الدرس 7-2
+   الوحدات: الطول الموجي بـ ×10⁻¹¹ m ، الجهد بالكيلوفولت (زي المذكرة: h = 6.6×10⁻³⁴ ، c = 3.0×10⁸ ، e = 1.6×10⁻¹⁹)
+   الطيف المتصل: نموذج كرامرز مبسّط. القمم المميّزة: خطوط K بس (Kα و Kβ) وقيمها تقريبية. */
+const $=id=>document.getElementById('xr-'+id);
+const root=$('sim');
+const HC_E=123.75;                    // hc/e بوحدة kV·10⁻¹¹ m  (λ₀ = 123.75 / V)
+const TARGETS=[
+  {n:'تنجستن',Z:74,ka:2.1,kb:1.84,vk:69.5},
+  {n:'موليبدنوم',Z:42,ka:7.1,kb:6.3,vk:20.0},
+  {n:'نحاس',Z:29,ka:15.4,kb:13.9,vk:9.0}
+];
+const S={V:50,I:5,t:0,running:true,els:[],xs:[],acc:0,acc2:0,pins:[],heat:0};
+let colors={};
+function readColors(){const c=getComputedStyle(root);
+  ['ink','muted','line','navy','teal','orange','red','purple','grid','stage','panel'].forEach(k=>colors[k]=c.getPropertyValue('--'+k).trim());}
+readColors();
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readColors);
+  new MutationObserver(readColors).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});}catch(_){}
+
+const tgt=()=>TARGETS[S.t]||TARGETS[0];
+const L0=(V=S.V)=>HC_E/V;
+const fmt=(n,d=2)=>Number(n).toFixed(d);
+function sup(p){const s='⁰¹²³⁴⁵⁶⁷⁸⁹';return (p<0?'⁻':'')+String(Math.abs(p)).split('').map(d=>s[d]).join('');}
+const sci=(x,d=1)=>{const p=Math.floor(Math.log10(Math.abs(x)));let m=x/Math.pow(10,p);let q=p;if(+m.toFixed(d)>=10){m/=10;q++;}return m.toFixed(d)+'×10'+sup(q);};
+const N=x=>'<bdi dir="ltr">'+x+'</bdi>';
+
+// ---------- الطيف ----------
+const LMAX=20;
+function cont(l,V,I,T){const l0=L0(V);if(l<=l0)return 0;return I*T.Z*(l/l0-1)/(l*l)*Math.exp(-Math.pow(l/14,3));}
+function lines(l,V,I,T){if(V<=T.vk)return 0;const a=I*T.Z*4*Math.pow(V/T.vk-1,1.2)/(T.ka*T.ka);
+  const g=(c,w)=>Math.exp(-Math.pow((l-c)/w,2));return a*(g(T.ka,0.07)+0.22*g(T.kb,0.07));}
+// مقياس الرسم بيتظبط مع الجهد والهدف (عشان الطيف يفضل باين)، لكن التيار بيغيّر الارتفاع فعلًا،
+// والأطياف المثبّتة بتترسم بنفس المقياس فبتبان الشدة الحقيقية بالمقارنة.
+function yscale(V,T){let m=0;for(let l=0.05;l<LMAX;l+=0.02)m=Math.max(m,cont(l,V,10,T));return m/0.8;}
+function spectrum(V,I,T){const pts=[];for(let i=0;i<=800;i++){const l=LMAX*i/800,c=cont(l,V,I,T);pts.push([l,c,c+lines(l,V,I,T)]);}return pts;}
+
+// ---------- canvas helpers ----------
+function fit(cv){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;
+  if(cv.width!==Math.round(r.width*d)||cv.height!==Math.round(r.height*d)){cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);}
+  const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);return [g,r.width,r.height];}
+function text(g,s,x,y,col,align='center',font='600 13px "IBM Plex Mono",monospace'){g.fillStyle=col;g.direction=/[؀-ۿ]/.test(String(s))?'rtl':'ltr';g.font=font;g.textAlign=align;g.textBaseline='middle';g.fillText(s,x,y);}
+const AR='600 12px "IBM Plex Sans Arabic",sans-serif', MO='600 12px "IBM Plex Mono",monospace';
+function mix(g,ar,num,x,y,col,align='right'){g.font=AR;const wa=g.measureText(ar).width;g.font=MO;const wn=g.measureText(num).width;
+  const R=align==='right'?x:x+wa+6+wn;text(g,ar,R,y,col,'right',AR);text(g,num,R-wa-6,y,col,'right',MO);}
+
+// ---------- الأنبوبة ----------
+const cv=$('stage');let geo={};
+function layout(W,H){const ry=Math.min(H*0.2,W*0.16,95),cy=Math.max(ry+40,H*0.36);geo={W,H,cy,cx:W*0.5,rx:W*0.40,ry,
+  cath:W*0.18,anode:W*0.74,win:{x:W*0.71,y:cy+ry}};}
+function step(dt){
+  const sp=geo.W*(0.35+0.9*Math.sqrt(S.V/100));
+  S.acc+=dt*S.I*7;while(S.acc>1){S.acc-=1;S.els.push({x:geo.cath+14,y:geo.cy+(Math.random()-0.5)*16});}
+  S.els.forEach(e=>e.x+=sp*dt);
+  S.els=S.els.filter(e=>{if(e.x>=geo.anode-10){if(Math.random()<0.25+0.5*S.V/100)emit(e.y);return false;}return true;});
+  S.xs.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;});S.xs=S.xs.filter(p=>p.y<geo.H+10&&p.x>-10&&p.x<geo.W+10);
+  S.heat+=(S.V*S.I/1000-S.heat)*dt*0.8;
+}
+function emit(y){const a=Math.PI/2+(Math.random()-0.5)*0.9+0.25, v=geo.H*1.6;
+  S.xs.push({x:geo.anode-12,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,hard:S.V});}
+function arrow(g,x,y,ang,len,col,w){g.strokeStyle=col;g.fillStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x,y);
+  const ex=x+Math.cos(ang)*len,ey=y+Math.sin(ang)*len;g.lineTo(ex,ey);g.stroke();
+  g.beginPath();g.moveTo(ex,ey);g.lineTo(ex-6*Math.cos(ang-0.5),ey-6*Math.sin(ang-0.5));g.lineTo(ex-6*Math.cos(ang+0.5),ey-6*Math.sin(ang+0.5));g.fill();}
+function drawStage(){const [g,W,H]=fit(cv);if(geo.W!==W||geo.H!==H)layout(W,H);g.clearRect(0,0,W,H);
+  const {cx,cy,rx,ry,cath,anode}=geo;
+  // glass
+  g.strokeStyle=colors.muted;g.lineWidth=1.6;g.beginPath();g.ellipse(cx,cy,rx,ry,0,0,7);g.stroke();
+  text(g,'أنبوبة مفرّغة',cx,cy-ry-12,colors.muted,'center',AR);
+  // cathode filament (glow ∝ I)
+  g.fillStyle=colors.muted;g.fillRect(cath-6,cy-26,6,52);
+  g.fillStyle=`rgba(245,140,30,${0.25+0.07*S.I})`;g.beginPath();g.arc(cath+4,cy,8+S.I,0,7);g.fill();
+  text(g,'الكاثود (−)',cath,cy+42,colors.ink,'center',AR);
+  // anode slanted target, glowing with heat
+  const hot=Math.min(1,S.heat);
+  g.save();g.translate(anode,cy);g.fillStyle=colors.navy;g.beginPath();g.moveTo(-10,-34);g.lineTo(40,-34);g.lineTo(40,34);g.lineTo(-24,34);g.closePath();g.fill();
+  g.fillStyle=`rgba(255,${Math.round(120-60*hot)},40,${0.15+0.75*hot})`;g.beginPath();g.arc(-12,0,10+12*hot,0,7);g.fill();g.restore();
+  text(g,'الهدف (+): '+tgt().n,anode+12,cy+50,colors.ink,'center',AR);
+  // HV label
+  mix(g,'فرق الجهد',S.V+' kV',cx+60,cy-ry+18,colors.orange);
+  g.strokeStyle=colors.orange;g.setLineDash([4,4]);g.lineWidth=1;g.beginPath();g.moveTo(cath+16,cy-ry+30);g.lineTo(anode-16,cy-ry+30);g.stroke();g.setLineDash([]);
+  // electrons
+  g.fillStyle=colors.teal;S.els.forEach(e=>{g.beginPath();g.arc(e.x,e.y,3,0,7);g.fill();});
+  // window + x-rays
+  g.strokeStyle=colors.purple;g.lineWidth=3;g.beginPath();g.moveTo(geo.win.x-30,geo.win.y);g.lineTo(geo.win.x+30,geo.win.y);g.stroke();
+  text(g,'نافذة الأشعة',geo.win.x+40,geo.win.y+12,colors.purple,'left',AR);
+  S.xs.forEach(p=>{const a=Math.atan2(p.vy,p.vx);g.globalAlpha=0.5+0.5*p.hard/100;arrow(g,p.x,p.y,a,10,colors.purple,1.6);g.globalAlpha=1;});
+  // status
+  mix(g,'نسبة الطاقة اللي بتبقى حرارة في الهدف:','≈ 99%',W-12,18,colors.muted);
+}
+
+// ---------- الرسومات ----------
+function drawSpec(){const [g,W,H]=fit($('g'));g.clearRect(0,0,W,H);
+  const YS=Math.max(yscale(S.V,tgt()),...S.pins.map(pn=>yscale(pn.V,pn.T)*pn.I/10*1.0)),l=34,r=W-14,t=14,b=H-26,X=x=>l+(r-l)*x/LMAX,Y=y=>b-(b-t)*Math.min(1.04,y/YS);
+  g.strokeStyle=colors.grid;g.lineWidth=1;
+  for(let x=0;x<=LMAX;x+=2){g.beginPath();g.moveTo(X(x),t);g.lineTo(X(x),b);g.stroke();text(g,x,X(x),b+12,colors.muted,'center','500 10px "IBM Plex Mono",monospace');}
+  g.strokeStyle=colors.muted;g.lineWidth=1.4;g.beginPath();g.moveTo(l,b);g.lineTo(r,b);g.moveTo(l,t);g.lineTo(l,b);g.stroke();
+  text(g,'λ ×10⁻¹¹ m',r,b-10,colors.muted,'right','500 11px "IBM Plex Mono",monospace');
+  text(g,'I',l-12,t+6,colors.muted,'center','600 12px "IBM Plex Mono",monospace');
+  const path=(pts,k)=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[k])):g.moveTo(X(p[0]),Y(p[k])));};
+  g.save();g.beginPath();g.rect(l,t-4,r-l,b-t+4);g.clip();
+  S.pins.forEach(pn=>{g.setLineDash([5,4]);g.strokeStyle=colors.orange;g.lineWidth=1.6;path(pn.sp,2);g.stroke();g.setLineDash([]);});
+  const sp=spectrum(S.V,S.I,tgt());
+  if($('cSplit').checked){g.globalAlpha=0.18;g.fillStyle=colors.navy;path(sp,1);g.lineTo(X(LMAX),b);g.lineTo(X(0),b);g.closePath();g.fill();g.globalAlpha=1;}
+  g.strokeStyle=$('cSplit').checked?colors.purple:colors.navy;g.lineWidth=2.2;path(sp,2);g.stroke();
+  if($('cSplit').checked){g.strokeStyle=colors.navy;g.lineWidth=2.4;path(sp,1);g.stroke();}
+  g.restore();
+  // labels on peaks / clipped arrows
+  const T=tgt();if(S.V>T.vk){[[T.ka,'Kα'],[T.kb,'Kβ']].forEach(([c,n])=>{const y=cont(c,S.V,S.I,T)+lines(c,S.V,S.I,T);
+    text(g,n+(y/YS>1.04?' ↑':''),X(c)+(n==='Kα'?14:-14),Math.max(t+8,Y(y)-6),colors.purple,'center','600 11px "IBM Plex Mono",monospace');});}
+  if($('cL0').checked){const x=X(L0());g.strokeStyle=colors.red;g.lineWidth=1.5;g.setLineDash([3,3]);g.beginPath();g.moveTo(x,t);g.lineTo(x,b);g.stroke();g.setLineDash([]);
+    text(g,'λ₀ = '+fmt(L0(),2),x-6,(t+b)/2,colors.red,'right','600 11px "IBM Plex Mono",monospace');}
+  S.pins.forEach(pn=>{text(g,pn.V+' kV',X(L0(pn.V))+4,b-10,colors.orange,'left','500 10px "IBM Plex Mono",monospace');});
+}
+function drawL0(){const [g,W,H]=fit($('g2'));g.clearRect(0,0,W,H);
+  const l=34,r=W-14,t=14,b=H-26,YM=14,X=v=>l+(r-l)*v/100,Y=y=>b-(b-t)*y/YM;
+  g.strokeStyle=colors.grid;g.lineWidth=1;
+  for(let v=0;v<=100;v+=10){g.beginPath();g.moveTo(X(v),t);g.lineTo(X(v),b);g.stroke();text(g,v,X(v),b+12,colors.muted,'center','500 10px "IBM Plex Mono",monospace');}
+  for(let y=0;y<=YM;y+=2){g.beginPath();g.moveTo(l,Y(y));g.lineTo(r,Y(y));g.stroke();text(g,y,l-6,Y(y),colors.muted,'right','500 10px "IBM Plex Mono",monospace');}
+  g.strokeStyle=colors.muted;g.lineWidth=1.4;g.beginPath();g.moveTo(l,b);g.lineTo(r,b);g.moveTo(l,t);g.lineTo(l,b);g.stroke();
+  text(g,'V (kV)',r,b-10,colors.muted,'right','500 11px "IBM Plex Mono",monospace');
+  text(g,'λ₀ ×10⁻¹¹ m',l+4,t+4,colors.muted,'left','500 11px "IBM Plex Mono",monospace');
+  g.save();g.beginPath();g.rect(l,t,r-l,b-t);g.clip();g.strokeStyle=colors.teal;g.lineWidth=2.2;g.beginPath();
+  for(let v=8;v<=100;v+=0.5){const y=L0(v);v===8?g.moveTo(X(v),Y(y)):g.lineTo(X(v),Y(y));}g.stroke();g.restore();
+  S.pins.forEach(pn=>{g.fillStyle=colors.orange;g.beginPath();g.arc(X(pn.V),Y(L0(pn.V)),5,0,7);g.fill();});
+  // current point + rectangle showing V×λ0 area idea
+  const x=X(S.V),y=Y(L0());g.strokeStyle=colors.teal;g.setLineDash([3,3]);g.lineWidth=1;g.beginPath();g.moveTo(x,b);g.lineTo(x,y);g.lineTo(l,y);g.stroke();g.setLineDash([]);
+  g.fillStyle=colors.panel;g.strokeStyle=colors.teal;g.lineWidth=2.5;g.beginPath();g.arc(x,y,6,0,7);g.fill();g.stroke();
+  text(g,'V × λ₀ = '+fmt(S.V*L0(),0),r,t+22,colors.ink,'right','600 12px "IBM Plex Mono",monospace');
+}
+
+// ---------- UI ----------
+function readouts(){const T=tgt(),eV_J=1.6e-19*S.V*1e3,l0m=L0()*1e-11,p=6.6e-34/l0m,ne=S.I*1e-3/1.6e-19;
+  $('vV').textContent=S.V+' kV';$('vI').textContent=S.I+' mA';
+  $('eq').innerHTML='<em>λ₀</em> = hc / eV<br>= 1.98×10⁻²⁵ / '+sci(eV_J,2)+'<br>= <strong>'+sci(l0m,2)+' m</strong>';
+  $('eqT').textContent=S.V>T.vk?'فيه قمم مميّزة: طاقة الإلكترون كفاية يطيّر إلكترون من المستوى K في '+T.n:'مفيش قمم K: لازم الجهد يعدّي '+T.vk+' kV لـ'+T.n;
+  const rows=[['طاقة الإلكترون',fmt(S.V,0)+' keV'],['بالجول = أكبر طاقة فوتون',sci(eV_J,2)+' J'],
+    ['p لأنفذ فوتون',sci(p,2)+' kg·m/s'],['إلكترونات في الثانية',sci(ne,2)+' /s'],
+    ['القدرة الداخلة',fmt(S.V*S.I,0)+' W'],['مكان Kα (ثابت)',fmt(T.ka,2)+' ×10⁻¹¹ m']];
+  $('read').innerHTML=rows.map(([a,b],i)=>'<dt>'+a+'</dt><dd'+(i===0?' class="hi"':'')+'>'+b+'</dd>').join('');}
+function setNote(h){$('note').innerHTML=h;}
+let prev={V:S.V,I:S.I,T:0};
+$('V').addEventListener('input',()=>{S.V=+$('V').value;const T=tgt(),up=S.V>prev.V;
+  if((prev.V<=T.vk)!==(S.V<=T.vk)) setNote(S.V>T.vk?'<b>ظهرت القمم الحادة!</b> عند '+N(S.V+' kV')+' الإلكترون بقى معاه طاقة كفاية يطيّر إلكترون داخلي من ذرة ال'+T.n+'، وواحد من مستوى أعلى بينزل مكانه ويشع فرق طاقة ثابت.'
+    :'<b>القمم اختفت:</b> الجهد بقى أقل من '+N(T.vk+' kV')+'، فالإلكترون مش قادر يطيّر إلكترون من المستوى الداخلي. الطيف المتصل لسه موجود.');
+  else setNote('<b>الجهد '+(up?'زاد':'قلّ')+':</b> '+N('λ₀ = '+fmt(L0(),2)+' ×10⁻¹¹ m')+' '+(up?'قصرت':'طوِلت')+'، والحاصل '+N('V×λ₀ ≈ '+fmt(S.V*L0(),0))+' ثابت. القمم <b>مااتحركتش</b> من مكانها.');
+  prev.V=S.V;readouts();});
+$('I').addEventListener('input',()=>{S.I=+$('I').value;const up=S.I>prev.I;
+  setNote('<b>التيار '+(up?'زاد':'قلّ')+':</b> إلكترونات '+(up?'أكتر':'أقل')+' ← الطيف كله '+(up?'أعلى':'أوطى')+'، لكن λ₀ ومكان القمم <b>زي ما هم</b>. التيار بيغيّر الشدة بس.');
+  prev.I=S.I;readouts();});
+document.querySelectorAll('input[name=xr-t]').forEach(r=>r.addEventListener('change',()=>{S.t=+r.value;const T=tgt();
+  setNote('<b>غيّرنا الهدف لـ'+T.n+':</b> λ₀ <b>زي ما هي</b> (بيحددها الجهد بس)، لكن القمم اتنقلت لـ '+N('Kα ≈ '+fmt(T.ka,1)+' ×10⁻¹¹ m')+'.'+(S.V<=T.vk?' ومش هتبان غير فوق '+N(T.vk+' kV')+'.':''));
+  readouts();}));
+$('pin').addEventListener('click',()=>{if(S.pins.length>=4)S.pins.shift();S.pins.push({V:S.V,I:S.I,T:tgt(),sp:spectrum(S.V,S.I,tgt())});
+  setNote('<b>ثبّتنا طيف '+N(S.V+' kV')+'.</b> غيّر الجهد وقارن: اقرا λ₀ من <b>طرف المنحنى المتصل</b>، مش من قمة.');});
+$('unpin').addEventListener('click',()=>{S.pins=[];});
+$('play').addEventListener('click',()=>{S.running=!S.running;$('play').textContent=S.running?'إيقاف مؤقت':'تشغيل';});
+$('full').addEventListener('click',()=>{try{(document.fullscreenElement?document.exitFullscreen():root.requestFullscreen()).catch(()=>{});}catch(_){}});
+
+let last=performance.now(),visible=true;
+try{new IntersectionObserver(e=>{visible=e[0].isIntersecting;}).observe(root);}catch(_){}
+function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
+  if(visible){if(S.running&&geo.W)step(dt);drawStage();drawSpec();drawL0();}
+  requestAnimationFrame(frame);}
+readouts();requestAnimationFrame(frame);
+})();
+
+</script>
+</body>
+</html>

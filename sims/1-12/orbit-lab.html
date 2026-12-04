@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>معمل المدارات والجاذبية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Reem+Kufi:wght@600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* محاكاة الدرس 1-12 — 100% PHYSICS. ملف واحد بيفتح في أي متصفح، ولرفعه على بلوجر استخدم blog/blogger-post.html */
+:root{--bg:#F4F7FB;--panel:#FFFFFF;--ink:#0F1E46;--muted:#55657E;--line:#D5DEEA;
+  --navy:#1E3A8A;--teal:#0D9488;--orange:#D97706;--red:#C0392B;--purple:#7C3AED;--grid:#E3EAF3;--stage:#FAFCFF;
+  --f-display:"Reem Kufi","IBM Plex Sans Arabic",Tahoma,sans-serif;
+  --f-body:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;--f-num:"IBM Plex Mono",ui-monospace,Consolas,monospace;}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0B1226;--panel:#121B36;--ink:#E6ECF8;--muted:#9AA9C4;--line:#24325A;
+  --navy:#7EA2FF;--teal:#2DD4BF;--orange:#F5A524;--red:#FF6B5B;--purple:#A78BFA;--grid:#1C2850;--stage:#0E1630;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B1226;--panel:#121B36;--ink:#E6ECF8;--muted:#9AA9C4;--line:#24325A;
+  --navy:#7EA2FF;--teal:#2DD4BF;--orange:#F5A524;--red:#FF6B5B;--purple:#A78BFA;--grid:#1C2850;--stage:#0E1630;color-scheme:dark}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55}
+.wrap{max-width:1180px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 28px max(16px,env(safe-area-inset-left,0px));display:grid;gap:14px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px;border-bottom:2px solid var(--navy);padding-bottom:10px}
+h1{margin:0;font-family:var(--f-display);font-size:clamp(22px,3.4vw,32px);color:var(--navy);text-wrap:balance}
+.brand{display:flex;gap:10px;align-items:baseline;color:var(--muted);font-size:13px}
+.brand b{font-family:var(--f-num);color:var(--navy);letter-spacing:.06em;direction:ltr}
+.lesson{color:var(--muted);font-size:14px;margin:2px 0 0}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);padding-top:10px}
+footer span:last-child{direction:ltr;font-family:var(--f-num)}
+/* مكونات مشتركة لكل محاكيات 100% PHYSICS — محصورة جوه .p100sim */
+.p100sim{display:grid;gap:14px;color:var(--ink);font-family:var(--f-body)}
+.p100sim *,.p100sim *::before,.p100sim *::after{box-sizing:border-box}
+.p100sim h2,.p100sim h3,.p100sim p{margin:0}
+.p100sim .bench{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}
+.p100sim .card{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.p100sim .stage{padding:10px;min-width:0;display:grid;gap:8px;grid-template-rows:1fr auto auto}
+.p100sim .cvwrap{position:relative;min-height:clamp(260px,34vw,360px)}
+.p100sim .cvwrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:8px;background:var(--stage)}
+.p100sim .hint{font-size:13px;color:var(--muted)}
+.p100sim .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.p100sim button,.p100sim .seg label{font:600 14px var(--f-body);border-radius:8px;border:1px solid var(--line);
+  background:var(--panel);color:var(--ink);padding:7px 12px;cursor:pointer;margin:0}
+.p100sim button:hover,.p100sim .seg label:hover{border-color:var(--navy)}
+.p100sim button:focus-visible,.p100sim input:focus-visible+label,.p100sim input[type=range]:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.p100sim button.primary{background:var(--navy);color:var(--panel);border-color:var(--navy)}
+.p100sim .seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.p100sim .seg input{position:absolute;opacity:0;pointer-events:none}
+.p100sim .seg label{border:0;border-radius:0}
+.p100sim .seg input:checked+label{background:var(--teal);color:var(--panel)}
+.p100sim .controls{padding:14px;display:grid;gap:14px;align-content:start}
+.p100sim .ctl{display:grid;gap:4px}
+.p100sim .ctl .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.p100sim .ctl .name{font-weight:700}
+.p100sim .ctl .val{font-family:var(--f-num);color:var(--navy);direction:ltr;font-variant-numeric:tabular-nums}
+.p100sim .ctl small{color:var(--muted);font-size:12px}
+.p100sim input[type=range]{width:100%;accent-color:var(--teal);margin:0}
+.p100sim .law{border:1.5px solid var(--navy);border-radius:10px;padding:10px 12px;background:color-mix(in srgb,var(--navy) 6%,var(--panel))}
+.p100sim .law .eq{font-family:var(--f-num);direction:ltr;text-align:center;font-size:15.5px;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.7}
+.p100sim .law .eq em{font-style:normal;color:var(--teal)}
+.p100sim .law .eq strong{color:var(--orange)}
+.p100sim .law p{margin:4px 0 0;font-size:13px;color:var(--muted);text-align:center}
+.p100sim .checks{display:grid;gap:6px;font-size:14px}
+.p100sim .checks label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.p100sim .checks input{accent-color:var(--teal);width:16px;height:16px;margin:0}
+.p100sim .note{border-inline-start:4px solid var(--orange);background:color-mix(in srgb,var(--orange) 9%,var(--panel));
+  padding:10px 12px;border-radius:8px;font-size:14px;min-height:3.2em}
+.p100sim .note b{color:var(--orange)}
+.p100sim .graphs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.p100sim .graph{padding:10px 12px;min-width:0;display:grid;gap:6px;align-content:start}
+.p100sim .graph h3{font-size:16px;font-family:var(--f-display);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;color:var(--ink)}
+.p100sim .graph h3 .tag{font-family:var(--f-num);direction:ltr;font-size:13px;padding:1px 8px;border-radius:999px;color:var(--panel);background:var(--navy)}
+.p100sim .graph h3 .tag.t{background:var(--teal)}
+.p100sim .graph p{font-size:13px;color:var(--muted)}
+.p100sim .graph canvas{width:100%;height:220px;display:block}
+.p100sim .readout{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;align-items:baseline}
+.p100sim .readout dt{color:var(--muted)}
+.p100sim .readout dd{margin:0;white-space:nowrap;font-size:13px;font-family:var(--f-num);direction:ltr;text-align:left;font-variant-numeric:tabular-nums;color:var(--ink)}
+.p100sim .readout dd.hi{color:var(--orange);font-weight:600}
+.p100sim .readout dd[dir=rtl]{direction:rtl;font-family:inherit;text-align:left}
+.p100sim select{font:600 14px var(--f-body);border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--panel);color:var(--ink);width:100%}
+.p100sim .bad{color:var(--red)!important}
+.p100sim .good{color:var(--teal)!important}
+.p100sim:fullscreen{background:var(--bg);padding:16px;overflow:auto}
+@media (max-width:860px){.p100sim .bench{grid-template-columns:1fr}.p100sim .graphs{grid-template-columns:1fr}}
+
+.p100sim .val,.p100sim .tag,.p100sim .eq,.p100sim dd,.p100sim bdi{unicode-bidi:isolate}
+.p100sim .note bdi,.p100sim dt bdi{direction:ltr;font-family:var(--f-num);font-size:.95em}
+.p100sim .graphs.one{grid-template-columns:1fr}
+.p100sim .tog{display:flex;flex-wrap:wrap;gap:6px}
+.p100sim [hidden]{display:none!important}
+
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>معمل المدارات والجاذبية</h1>
+      <p class="lesson">الدرس <bdi dir="ltr">1-12</bdi> — قمر صناعي حوالين الأرض (لحد ما تلاقي مدار نايل سات)، وكوكبين حوالين شمس بقوانين كبلر، وجسمين بيتجاذبوا: شوف التربيع العكسي و <bdi dir="ltr">T² ∝ r³</bdi>.</p>
+    </div>
+    <div class="brand"><span>إعداد الأستاذ/ أحمد الطوخي</span><b>100% PHYSICS</b></div>
+  </header>
+<div class="p100sim" id="kp-sim">
+  <section class="bench">
+    <div class="card stage">
+      <div class="cvwrap"><canvas id="kp-stage" aria-label="قمر صناعي حوالين الأرض ومدار كوكب حوالين الشمس"></canvas></div>
+      <div class="toolbar">
+        <span class="seg" role="radiogroup" aria-label="الوضع">
+          <input type="radio" name="kp-m" id="kp-m0" value="0" checked><label for="kp-m0">قمر حوالين الأرض</label>
+          <input type="radio" name="kp-m" id="kp-m1" value="1"><label for="kp-m1">كبلر: كوكبين</label>
+          <input type="radio" name="kp-m" id="kp-m2" value="2"><label for="kp-m2">قانون الجذب</label>
+        </span>
+        <button id="kp-full" type="button">ملء الشاشة</button>
+      </div>
+      <div class="toolbar">
+        <button id="kp-q" type="button">نايل سات</button>
+        <button id="kp-p0" type="button">أنا أحل: g</button>
+        <button id="kp-p1" type="button">نحل سوا: كبلر</button>
+        <button id="kp-p2" type="button">إنت تحل: جسمين</button>
+      </div>
+      <p class="hint" id="kp-hint">الحركة متسرّعة جدًا. النقطة الحمرا على الأرض = الدش في مصر، والأرض بتلف دورة كل 24 ساعة.</p>
+    </div>
+    <aside class="card controls">
+      <div id="kp-g0" style="display:grid;gap:14px">
+        <div class="ctl"><div class="top"><span class="name">نصف قطر المدار r (من المركز)</span><span class="val" id="kp-vr"></span></div>
+          <input type="range" id="kp-r" min="1" max="12" step="0.01" value="2" aria-label="نصف قطر المدار"></div>
+      </div>
+      <div id="kp-g1" style="display:none;gap:14px">
+        <div class="ctl"><div class="top"><span class="name">نسبة نصف قطر المدار r₁/r₂</span><span class="val" id="kp-vk"></span></div>
+          <input type="range" id="kp-k" min="0.3" max="6" step="0.1" value="4" aria-label="نسبة أنصاف الأقطار"></div>
+        <div class="ctl"><div class="top"><span class="name">الزمن الدوري للكوكب 2</span><span class="val" id="kp-vT2"></span></div>
+          <input type="range" id="kp-T2" min="0.5" max="5" step="0.1" value="2" aria-label="الزمن الدوري للكوكب 2"></div>
+        <div class="ctl"><div class="top"><span class="name">استطالة مدار الكوكب 1 (e)</span><span class="val" id="kp-ve"></span></div>
+          <input type="range" id="kp-e" min="0" max="0.8" step="0.05" value="0.5" aria-label="الاستطالة"></div>
+      </div>
+      <div id="kp-g2" style="display:none;gap:14px">
+        <div class="ctl"><div class="top"><span class="name">كتلة الجسم 1</span><span class="val" id="kp-vm1"></span></div>
+          <input type="range" id="kp-m1" min="1" max="200" step="1" value="80" aria-label="كتلة الجسم الأول"></div>
+        <div class="ctl"><div class="top"><span class="name">كتلة الجسم 2</span><span class="val" id="kp-vm2"></span></div>
+          <input type="range" id="kp-m2s" min="1" max="200" step="1" value="80" aria-label="كتلة الجسم التاني"></div>
+        <div class="ctl"><div class="top"><span class="name">المسافة بين المركزين d</span><span class="val" id="kp-vd"></span></div>
+          <input type="range" id="kp-d" min="0.5" max="8" step="0.1" value="2" aria-label="المسافة"></div>
+      </div>
+      <div class="law"><div class="eq" id="kp-eq"></div><p id="kp-eqT"></p></div>
+      <dl class="readout" id="kp-read"></dl>
+      <div class="note" id="kp-note"><b>سؤال الدرس:</b> ليه نايل سات ثابت والدش متوجّه له على طول؟ دوس «نايل سات».</div>
+    </aside>
+  </section>
+  <section class="graphs one">
+    <div class="card graph">
+      <h3 id="kp-gh">شدة مجال الجاذبية مع البعد <span class="tag">g – r</span></h3>
+      <p id="kp-gp">تربيع عكسي: البعد الضعف ← g الربع.</p>
+      <canvas id="kp-gr" aria-label="رسم بياني"></canvas>
+    </div>
+  </section>
+</div>
+
+  <footer><span>محاكاة تعليمية لسلسلة مذكرات الدرس <bdi dir="ltr">1-12</bdi>: قوانين كبلر والجاذبية الكونية</span><span>mrahmedeltoukhy.blogspot.com</span></footer>
+</div>
+<script>
+(()=>{
+/* معمل كبلر والجاذبية — الدرس 1-12 */
+const $=id=>document.getElementById('kp-'+id);
+const root=$('sim');
+const fmt=(n,d=2)=>Number(n).toFixed(d);
+function sup(p){const s='⁰¹²³⁴⁵⁶⁷⁸⁹';return (p<0?'⁻':'')+String(Math.abs(p)).split('').map(d=>s[d]).join('');}
+const sci=(x,d=1)=>{if(!x)return '0';const p=Math.floor(Math.log10(Math.abs(x)));let m=x/Math.pow(10,p),q=p;if(+Math.abs(m).toFixed(d)>=10){m/=10;q++;}return q===0?m.toFixed(d):m.toFixed(d)+'×10'+sup(q);};
+const N=x=>'<bdi dir="ltr">'+x+'</bdi>';
+let colors={};
+function readColors(){const c=getComputedStyle(root);
+  ['ink','muted','line','navy','teal','orange','red','purple','grid','stage','panel'].forEach(k=>colors[k]=c.getPropertyValue('--'+k).trim());}
+readColors();
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readColors);
+  new MutationObserver(readColors).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});}catch(_){}
+function fit(cv){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;
+  if(cv.width!==Math.round(r.width*d)||cv.height!==Math.round(r.height*d)){cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);}
+  const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);return [g,r.width,r.height];}
+function text(g,s,x,y,col,align='center',font='600 13px "IBM Plex Mono",monospace'){g.fillStyle=col;g.direction=/[؀-ۿ]/.test(String(s))?'rtl':'ltr';g.font=font;g.textAlign=align;g.textBaseline='middle';g.fillText(s,x,y);}
+const AR='600 12px "IBM Plex Sans Arabic",sans-serif', MO='600 12px "IBM Plex Mono",monospace', SM='500 10px "IBM Plex Mono",monospace';
+function mix(g,ar,num,x,y,col,align='right'){g.font=AR;const wa=g.measureText(ar).width;g.font=MO;const wn=g.measureText(num).width;
+  const R=align==='right'?x:align==='center'?x+(wa+6+wn)/2:x+wa+6+wn;text(g,ar,R,y,col,'right',AR);text(g,num,R-wa-6,y,col,'right',MO);}
+function arrow(g,x1,y1,x2,y2,col,w=2,hd=8){g.strokeStyle=col;g.fillStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();
+  const a=Math.atan2(y2-y1,x2-x1);g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-hd*Math.cos(a-0.45),y2-hd*Math.sin(a-0.45));g.lineTo(x2-hd*Math.cos(a+0.45),y2-hd*Math.sin(a+0.45));g.closePath();g.fill();}
+function dotSym(g,x,y,r,col,out){g.strokeStyle=col;g.lineWidth=1.6;g.beginPath();g.arc(x,y,r,0,7);g.stroke();
+  if(out){g.fillStyle=col;g.beginPath();g.arc(x,y,r*0.28,0,7);g.fill();}else{const k=r*0.6;g.beginPath();g.moveTo(x-k,y-k);g.lineTo(x+k,y+k);g.moveTo(x+k,y-k);g.lineTo(x-k,y+k);g.stroke();}}
+// رسم بياني عام: axes(g,W,H,{x0,x1,y0,y1,xl,yl,xs,ys}) بيرجّع دوال التحويل
+function axes(g,W,H,o){const l=o.l||44,r=W-14,t=14,b=H-26,X=x=>l+(r-l)*(x-o.x0)/(o.x1-o.x0),Y=y=>b-(b-t)*(y-o.y0)/(o.y1-o.y0);
+  g.strokeStyle=colors.grid;g.lineWidth=1;
+  for(let x=o.x0;x<=o.x1+1e-9;x+=o.xs){g.beginPath();g.moveTo(X(x),t);g.lineTo(X(x),b);g.stroke();text(g,o.xf?o.xf(x):+x.toFixed(3),X(x),b+12,colors.muted,'center',SM);}
+  for(let y=o.y0;y<=o.y1+1e-9;y+=o.ys){g.beginPath();g.moveTo(l,Y(y));g.lineTo(r,Y(y));g.stroke();text(g,o.yf?o.yf(y):+y.toFixed(3),l-6,Y(y),colors.muted,'right',SM);}
+  g.strokeStyle=colors.muted;g.lineWidth=1.4;g.beginPath();g.moveTo(l,Y(Math.max(o.y0,Math.min(o.y1,0))));g.lineTo(r,Y(Math.max(o.y0,Math.min(o.y1,0))));g.moveTo(l,t);g.lineTo(l,b);g.stroke();
+  text(g,o.xl,r,b-10,colors.muted,'right','500 11px "IBM Plex Mono",monospace');text(g,o.yl,l+4,t+4,colors.muted,'left','500 11px "IBM Plex Mono",monospace');
+  return {X,Y,l,r,t,b};}
+function clip(g,a){g.save();g.beginPath();g.rect(a.l,a.t-2,a.r-a.l,a.b-a.t+4);g.clip();}
+let visible=true;try{new IntersectionObserver(e=>{visible=e[0].isIntersecting;}).observe(root);}catch(_){}
+function fullBtn(b){b.addEventListener('click',()=>{try{(document.fullscreenElement?document.exitFullscreen():root.requestFullscreen()).catch(()=>{});}catch(_){}});}
+function nice(x){if(x<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(x))),m=x/p;return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p;}
+function needle(g,x,y,tx,ty,len,a){g.globalAlpha=a;g.fillStyle=colors.red;g.beginPath();g.moveTo(x+tx*len,y+ty*len);g.lineTo(x-ty*2.5,y+tx*2.5);g.lineTo(x+ty*2.5,y-tx*2.5);g.closePath();g.fill();
+  g.fillStyle=colors.muted;g.beginPath();g.moveTo(x-tx*len,y-ty*len);g.lineTo(x-ty*2.5,y+tx*2.5);g.lineTo(x+ty*2.5,y-tx*2.5);g.closePath();g.fill();g.globalAlpha=1;}
+
+const G=6.67e-11,ME=6.0e24,RE=6.4e6;const S={mode:0,r:2,k:4,T2:2,e:0.5,m1:80,m2:80,d:2};let simT=0,last=performance.now();
+const cv=$('stage');
+const orb=()=>{const r=S.r*RE,v=Math.sqrt(G*ME/r),T=2*Math.PI*r/v;return {r,v,T,g:G*ME/(r*r)};};
+const sciT=(x,d=2)=>{if(x===0)return '0';const e=Math.floor(Math.log10(Math.abs(x)));return fmt(x/Math.pow(10,e),d)+'×10'+sup(e);};
+const sciH=(x,d=2)=>{const e=Math.floor(Math.log10(Math.abs(x)));return fmt(x/Math.pow(10,e),d)+'×10<sup>'+e+'</sup>';};
+function kepE(M,e){let E=M;for(let i=0;i<8;i++)E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));return E;}
+function draw0(g,W,H,dt){const nar=W<520,o=orb(),cx=W/2,cy=H/2,Rmax=Math.min(W,H)*0.44,sc=Rmax/12.5,Rp=Math.max(nar?14:20,sc*1);const Re=Math.max(Rp,sc),rp=Math.max(Re+8,S.r*sc*(Re/sc));
+  simT+=dt*10800;const rot=2*Math.PI*simT/86400,th=2*Math.PI*simT/o.T;
+  g.setLineDash([4,5]);g.strokeStyle=colors.line;g.lineWidth=1.2;g.beginPath();g.arc(cx,cy,rp,0,7);g.stroke();g.setLineDash([]);
+  // مدار الثابت (6.6R)
+  const rg=6.62*Re;if(rg<Math.min(W,H)/2){g.setLineDash([2,6]);g.strokeStyle=colors.teal;g.globalAlpha=0.5;g.beginPath();g.arc(cx,cy,rg,0,7);g.stroke();g.globalAlpha=1;g.setLineDash([]);text(g,'مدار الثابت',cx,cy-rg-8,colors.teal,'center',AR);}
+  g.fillStyle='#2563eb';g.beginPath();g.arc(cx,cy,Re,0,7);g.fill();g.fillStyle='rgba(34,197,94,0.75)';g.beginPath();g.arc(cx,cy,Re,rot-0.6,rot+0.9);g.lineTo(cx,cy);g.fill();
+  const dx=cx+Re*Math.cos(rot),dy=cy-Re*Math.sin(rot);g.fillStyle=colors.red;g.beginPath();g.arc(dx,dy,4,0,7);g.fill();
+  const sx=cx+rp*Math.cos(th),sy=cy-rp*Math.sin(th);g.strokeStyle=colors.red;g.globalAlpha=0.35;g.lineWidth=1;g.beginPath();g.moveTo(dx,dy);g.lineTo(sx,sy);g.stroke();g.globalAlpha=1;
+  g.fillStyle=colors.orange;g.fillRect(sx-6,sy-4,12,8);g.fillStyle=colors.navy;g.fillRect(sx-14,sy-2,6,4);g.fillRect(sx+8,sy-2,6,4);
+  const ge=Math.abs(o.T-86400)<0.02*86400;mix(g,'الزمن الدوري','T = '+fmt(o.T/3600,1)+' h',W-10,18,ge?colors.teal:colors.ink,'right');mix(g,'الوقت','t = '+fmt((simT/3600)%24,1)+' h',12,18,colors.muted,'left');
+  if(ge)text(g,'ثابت فوق نفس النقطة ✓ (T = 24 h)',W/2,H-12,colors.teal,'center',AR);}
+function draw1(g,W,H,dt){const nar=W<520,a1=S.k,a2=1,amax=Math.max(a1*(1+S.e),a2),sc=Math.min(W*0.45,H*0.44)/amax,e=S.e,cx=W/2,cy=H/2;const T1=S.T2*Math.pow(S.k,1.5);simT+=dt*(S.T2/4);
+  // الكوكب 2 (دايري)
+  g.setLineDash([4,5]);g.strokeStyle=colors.line;g.lineWidth=1.2;g.beginPath();g.arc(cx,cy,a2*sc,0,7);g.stroke();
+  // الكوكب 1 (قطع ناقص، الشمس في البؤرة)
+  const b1=a1*Math.sqrt(1-e*e),c1=a1*e;g.beginPath();g.ellipse(cx-c1*sc,cy,a1*sc,b1*sc,0,0,7);g.stroke();g.setLineDash([]);
+  // قطاعات متساوية الزمن
+  const N=12;for(let i=0;i<N;i+=3){g.fillStyle=i%6?'rgba(13,148,136,0.18)':'rgba(217,119,6,0.18)';g.beginPath();g.moveTo(cx,cy);for(let j=0;j<=20;j++){const M=2*Math.PI*(i+j/20)/N,E=kepE(M,e),x=a1*(Math.cos(E)-e),y=b1*Math.sin(E);g.lineTo(cx+x*sc,cy-y*sc);}g.closePath();g.fill();}
+  g.fillStyle='#f59e0b';g.beginPath();g.arc(cx,cy,nar?9:12,0,7);g.fill();
+  const M1=2*Math.PI*simT/T1,E1=kepE(M1%(2*Math.PI),e),x1=a1*(Math.cos(E1)-e),y1=b1*Math.sin(E1),th2=2*Math.PI*simT/S.T2;
+  g.fillStyle=colors.navy;g.beginPath();g.arc(cx+x1*sc,cy-y1*sc,7,0,7);g.fill();text(g,'1',cx+x1*sc,cy-y1*sc-14,colors.navy,'center',MO);
+  g.fillStyle=colors.teal;g.beginPath();g.arc(cx+a2*sc*Math.cos(th2),cy-a2*sc*Math.sin(th2),6,0,7);g.fill();text(g,'2',cx+a2*sc*Math.cos(th2),cy-a2*sc*Math.sin(th2)-12,colors.teal,'center',MO);
+  mix(g,'الوقت','t = '+fmt(simT,1)+' yr',12,18,colors.muted,'left');if(e>0)text(g,'القطاعات الملونة: مساحات متساوية في أزمنة متساوية',W/2,H-10,colors.muted,'center',AR);}
+function draw2(g,W,H){const nar=W<520,F=G*S.m1*S.m2/(S.d*S.d),cy=H/2,span=W-(nar?60:120),sc=span/9,x1=W/2-S.d*sc/2,x2=W/2+S.d*sc/2,r1=(nar?10:14)*Math.cbrt(S.m1/80),r2=(nar?10:14)*Math.cbrt(S.m2/80);
+  g.fillStyle=colors.navy;g.beginPath();g.arc(x1,cy,r1,0,7);g.fill();g.fillStyle=colors.teal;g.beginPath();g.arc(x2,cy,r2,0,7);g.fill();
+  const L=Math.min(S.d*sc/2-6,(nar?30:60)*Math.sqrt(F/1.07e-7));arrow(g,x1+r1,cy,x1+r1+Math.max(8,L),cy,colors.red,2.6,8);arrow(g,x2-r2,cy,x2-r2-Math.max(8,L),cy,colors.red,2.6,8);
+  g.strokeStyle=colors.muted;g.lineWidth=1;g.beginPath();g.moveTo(x1,cy+40);g.lineTo(x2,cy+40);g.stroke();text(g,'d = '+fmt(S.d,1)+' m',W/2,cy+54,colors.ink,'center',MO);
+  text(g,S.m1+' kg',x1,cy-r1-12,colors.navy,'center',SM);text(g,S.m2+' kg',x2,cy-r2-12,colors.teal,'center',SM);mix(g,'قوة التجاذب','F = '+sciT(F)+' N',W-10,18,colors.red,'right');
+  text(g,'قوتين متساويتين ومتعاكستين',W/2,H-12,colors.muted,'center',AR);}
+function drawStage(dt){const [g,W,H]=fit(cv);g.clearRect(0,0,W,H);[draw0,draw1,draw2][S.mode](g,W,H,dt);}
+function drawG(){const [g,W,H]=fit($('gr'));g.clearRect(0,0,W,H);
+  if(S.mode===0){const a=axes(g,W,H,{x0:0,x1:12,xs:W<520?3:1,y0:0,y1:10,ys:2,xl:'r (R)',yl:'g (N/kg)'});clip(g,a);g.strokeStyle=colors.navy;g.lineWidth=2.3;g.beginPath();for(let x=1;x<=12;x+=0.05){const y=9.77/(x*x);x>1?g.lineTo(a.X(x),a.Y(y)):g.moveTo(a.X(x),a.Y(y));}g.stroke();g.fillStyle=colors.orange;g.beginPath();g.arc(a.X(S.r),a.Y(orb().g),6,0,7);g.fill();g.restore();return;}
+  if(S.mode===1){const T1=S.T2*Math.pow(S.k,1.5),xm=Math.max(S.k**3,1)*1.15,ym=Math.max(T1*T1,S.T2*S.T2)*1.15,sx=nice(xm/4),sy=nice(ym/4),a=axes(g,W,H,{x0:0,x1:Math.ceil(xm/sx)*sx,xs:sx,y0:0,y1:Math.ceil(ym/sy)*sy,ys:sy,xl:'(r/r₂)³',yl:'T² (yr²)',l:50});clip(g,a);
+    g.strokeStyle=colors.navy;g.lineWidth=2;g.beginPath();g.moveTo(a.X(0),a.Y(0));g.lineTo(a.X(a.r),a.Y(S.T2*S.T2*a.r));g.stroke();[[S.k**3,T1*T1,colors.navy],[1,S.T2*S.T2,colors.teal]].forEach(([x,y,c])=>{g.fillStyle=c;g.beginPath();g.arc(a.X(x),a.Y(y),6,0,7);g.fill();});g.restore();return;}
+  const F=d=>G*S.m1*S.m2/(d*d),fm=F(0.5),a=axes(g,W,H,{x0:0,x1:8,xs:1,y0:0,y1:fm*1.05,ys:fm/4,xl:'d (m)',yl:'F (N)',l:66,yf:y=>y?sciT(y,1):'0'});clip(g,a);g.strokeStyle=colors.red;g.lineWidth=2.3;g.beginPath();for(let d=0.5;d<=8;d+=0.02){d>0.5?g.lineTo(a.X(d),a.Y(F(d))):g.moveTo(a.X(d),a.Y(F(d)));}g.stroke();
+  g.fillStyle=colors.orange;g.beginPath();g.arc(a.X(S.d),a.Y(F(S.d)),6,0,7);g.fill();if(2*S.d<=8){g.fillStyle=colors.muted;g.beginPath();g.arc(a.X(2*S.d),a.Y(F(2*S.d)),5,0,7);g.fill();}g.restore();if(2*S.d<=8)text(g,'2d ← F/4',a.X(2*S.d)+8,a.Y(F(2*S.d))-10,colors.muted,'left',SM);}
+function readouts(){$('vr').textContent=fmt(S.r,2)+' R';$('vk').textContent=fmt(S.k,1);$('vT2').textContent=fmt(S.T2,1)+' yr';$('ve').textContent=fmt(S.e,2);$('vm1').textContent=S.m1+' kg';$('vm2').textContent=S.m2+' kg';$('vd').textContent=fmt(S.d,1)+' m';
+  if(S.mode===0){const o=orb();$('eq').innerHTML=N('g = GM/r² = <strong>'+fmt(o.g,2)+' N/kg</strong>')+'<br>'+N('v = √(GM/r) = <strong>'+fmt(o.v/1000,2)+' km/s</strong>')+'<br>'+N('T = 2πr/v = <strong>'+fmt(o.T/3600,1)+' h</strong>');
+    $('eqT').innerHTML=N('M = 6.0×10<sup>24</sup> kg , R = 6.4×10<sup>6</sup> m')+'. الجاذبية هي القوة المركزية، وكتلة القمر الصناعي اتشطبت.';
+    $('read').innerHTML='<dt>r من المركز</dt><dd>'+sciH(o.r)+' m</dd><dt>الارتفاع فوق السطح</dt><dd>'+fmt((S.r-1)*6400,0)+' km</dd><dt>g عند المدار</dt><dd class="hi">'+fmt(o.g,2)+' N/kg</dd><dt>السرعة المدارية v</dt><dd>'+fmt(o.v/1000,2)+' km/s</dd><dt>الزمن الدوري T</dt><dd class="hi">'+fmt(o.T/3600,2)+' h</dd>';return;}
+  if(S.mode===1){const T1=S.T2*Math.pow(S.k,1.5),rr=(1+S.e)/(1-S.e);$('eq').innerHTML=N('T₁²/T₂² = (r₁/r₂)³ = '+fmt(S.k,1)+'³ = '+fmt(S.k**3,1))+'<br>'+N('T₁ = '+fmt(S.T2,1)+' × √'+fmt(S.k**3,1)+' = <strong>'+fmt(T1,1)+' yr</strong>');
+    $('eqT').innerHTML='كبلر التالت: '+N('T²/r³')+' ثابت لكل الكواكب حوالين نفس الشمس. و'+N('r')+' هنا نص المحور الكبير.';
+    $('read').innerHTML='<dt>الزمن الدوري للكوكب 1</dt><dd class="hi">'+fmt(T1,2)+' yr</dd><dt>T²/r³ للاتنين</dt><dd>'+fmt(S.T2*S.T2,2)+' , '+fmt(T1*T1/S.k**3,2)+'</dd><dt>أقرب/أبعد مسافة للكوكب 1</dt><dd>'+fmt(1-S.e,2)+' , '+fmt(1+S.e,2)+' a</dd><dt>أقصى سرعة ÷ أقل سرعة</dt><dd>'+fmt(rr,2)+'</dd>';return;}
+  const F=G*S.m1*S.m2/(S.d*S.d);$('eq').innerHTML=N('F = G m₁m₂/d² = 6.67×10<sup>−11</sup> × '+S.m1+' × '+S.m2+' / '+fmt(S.d,1)+'²')+'<br>'+N('F = <strong>'+sciH(F)+' N</strong>');
+  $('eqT').innerHTML=N('G = 6.67×10<sup>−11</sup> N m² kg<sup>−2</sup>')+'. '+N('d')+' من المركز للمركز.';
+  $('read').innerHTML='<dt>قوة التجاذب F</dt><dd class="hi">'+sciH(F)+' N</dd><dt>لو المسافة الضعف</dt><dd>'+sciH(F/4)+' N</dd><dt>وزن جسم 80 kg للمقارنة</dt><dd>784 N</dd>';}
+function setNote(x){$('note').innerHTML=x;}
+function mode(m){S.mode=m;$('m'+m).checked=true;[0,1,2].forEach(i=>$('g'+i).style.display=i===m?'grid':'none');simT=0;
+  $('gh').innerHTML=['شدة مجال الجاذبية مع البعد <span class="tag">g – r</span>','كبلر التالت <span class="tag">T² – r³</span>','قوة التجاذب مع المسافة <span class="tag">F – d</span>'][m];
+  $('gp').textContent=['تربيع عكسي: البعد الضعف ← g الربع.','T² مع r³ خط مستقيم من الأصل: الكوكبين على نفس الخط.','المسافة الضعف ← القوة الربع (تربيع عكسي).'][m];
+  $('hint').textContent=['الحركة متسرّعة جدًا. النقطة الحمرا على الأرض = الدش في مصر، والأرض بتلف دورة كل 24 ساعة.','الشمس في بؤرة القطع الناقص. الكوكب 1 بيسرع وهو قريب ويبطّأ وهو بعيد.','القوتين على الجسمين متساويتين ومتعاكستين (التالت لنيوتن)، ومهما كانت الكتلة صغيرة.'][m];readouts();}
+const inp=(id,k)=>$(id).addEventListener('input',()=>{S[k]=+$(id).value;readouts();});inp('r','r');inp('k','k');inp('T2','T2');inp('e','e');inp('m1','m1');inp('m2s','m2');inp('d','d');
+document.querySelectorAll('input[name=kp-m]').forEach(el=>el.addEventListener('change',()=>mode(+el.value)));
+function preset(o,msg){Object.assign(S,o);$('r').value=S.r;$('k').value=S.k;$('T2').value=S.T2;$('e').value=S.e;$('m1').value=S.m1;$('m2s').value=S.m2;$('d').value=S.d;mode(S.mode);setNote(msg);}
+$('q').addEventListener('click',()=>preset({mode:0,r:6.62},'<b>نايل سات:</b> على '+N('r ≈ 6.6 R')+' (حوالي '+N('36000 km')+' فوق السطح) الزمن الدوري '+N('24 h')+' بالظبط، فبيلف مع الأرض ويبان ثابت فوق نفس النقطة. صغّر '+N('r')+': بيلف أسرع من الأرض.'));
+$('p0').addEventListener('click',()=>preset({mode:0,r:1},'<b>أنا أحل:</b> على السطح '+N('g = GM/R² ≈ 9.8 N/kg')+'. حرّك '+N('r')+' لـ '+N('2R')+': '+N('g′ = 9.8/4 ≈ 2.45 N/kg')+'.'));
+$('p1').addEventListener('click',()=>preset({mode:1,k:4,T2:2,e:0.5},'<b>نحل سوا:</b> '+N('T₁²/T₂² = 4.0³ = 64')+' ← '+N('T₁ = 2.0 × √64 = 16')+' سنة.'));
+$('p2').addEventListener('click',()=>preset({mode:2,m1:80,m2:80,d:2},'<b>إنت تحل:</b> '+N('F = 6.67×10<sup>−11</sup> × 80 × 80 / 2.0² ≈ 1.07×10<sup>−7</sup> N')+'. خلي '+N('d = 4.0 m')+': '+N('2.7×10<sup>−8</sup> N')+' (الربع).'));
+fullBtn($('full'));
+function frame(now){const d=Math.min(0.05,(now-last)/1000);last=now;if(visible){drawStage(d);drawG();}requestAnimationFrame(frame);}
+mode(0);requestAnimationFrame(frame);
+})();
+
+</script>
+</body>
+</html>

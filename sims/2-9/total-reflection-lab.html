@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>معمل الانعكاس الكلي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Reem+Kufi:wght@600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* محاكاة الدرس 2-9 — 100% PHYSICS. ملف واحد بيفتح في أي متصفح، ولرفعه على بلوجر استخدم blog/blogger-post.html */
+:root{--bg:#F4F7FB;--panel:#FFFFFF;--ink:#0F1E46;--muted:#55657E;--line:#D5DEEA;
+  --navy:#1E3A8A;--teal:#0D9488;--orange:#D97706;--red:#C0392B;--purple:#7C3AED;--grid:#E3EAF3;--stage:#FAFCFF;
+  --f-display:"Reem Kufi","IBM Plex Sans Arabic",Tahoma,sans-serif;
+  --f-body:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;--f-num:"IBM Plex Mono",ui-monospace,Consolas,monospace;}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0B1226;--panel:#121B36;--ink:#E6ECF8;--muted:#9AA9C4;--line:#24325A;
+  --navy:#7EA2FF;--teal:#2DD4BF;--orange:#F5A524;--red:#FF6B5B;--purple:#A78BFA;--grid:#1C2850;--stage:#0E1630;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B1226;--panel:#121B36;--ink:#E6ECF8;--muted:#9AA9C4;--line:#24325A;
+  --navy:#7EA2FF;--teal:#2DD4BF;--orange:#F5A524;--red:#FF6B5B;--purple:#A78BFA;--grid:#1C2850;--stage:#0E1630;color-scheme:dark}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55}
+.wrap{max-width:1180px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 28px max(16px,env(safe-area-inset-left,0px));display:grid;gap:14px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px;border-bottom:2px solid var(--navy);padding-bottom:10px}
+h1{margin:0;font-family:var(--f-display);font-size:clamp(22px,3.4vw,32px);color:var(--navy);text-wrap:balance}
+.brand{display:flex;gap:10px;align-items:baseline;color:var(--muted);font-size:13px}
+.brand b{font-family:var(--f-num);color:var(--navy);letter-spacing:.06em;direction:ltr}
+.lesson{color:var(--muted);font-size:14px;margin:2px 0 0}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);padding-top:10px}
+footer span:last-child{direction:ltr;font-family:var(--f-num)}
+/* مكونات مشتركة لكل محاكيات 100% PHYSICS — محصورة جوه .p100sim */
+.p100sim{display:grid;gap:14px;color:var(--ink);font-family:var(--f-body)}
+.p100sim *,.p100sim *::before,.p100sim *::after{box-sizing:border-box}
+.p100sim h2,.p100sim h3,.p100sim p{margin:0}
+.p100sim .bench{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}
+.p100sim .card{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.p100sim .stage{padding:10px;min-width:0;display:grid;gap:8px;grid-template-rows:1fr auto auto}
+.p100sim .cvwrap{position:relative;min-height:clamp(260px,34vw,360px)}
+.p100sim .cvwrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:8px;background:var(--stage)}
+.p100sim .hint{font-size:13px;color:var(--muted)}
+.p100sim .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.p100sim button,.p100sim .seg label{font:600 14px var(--f-body);border-radius:8px;border:1px solid var(--line);
+  background:var(--panel);color:var(--ink);padding:7px 12px;cursor:pointer;margin:0}
+.p100sim button:hover,.p100sim .seg label:hover{border-color:var(--navy)}
+.p100sim button:focus-visible,.p100sim input:focus-visible+label,.p100sim input[type=range]:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.p100sim button.primary{background:var(--navy);color:var(--panel);border-color:var(--navy)}
+.p100sim .seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.p100sim .seg input{position:absolute;opacity:0;pointer-events:none}
+.p100sim .seg label{border:0;border-radius:0}
+.p100sim .seg input:checked+label{background:var(--teal);color:var(--panel)}
+.p100sim .controls{padding:14px;display:grid;gap:14px;align-content:start}
+.p100sim .ctl{display:grid;gap:4px}
+.p100sim .ctl .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.p100sim .ctl .name{font-weight:700}
+.p100sim .ctl .val{font-family:var(--f-num);color:var(--navy);direction:ltr;font-variant-numeric:tabular-nums}
+.p100sim .ctl small{color:var(--muted);font-size:12px}
+.p100sim input[type=range]{width:100%;accent-color:var(--teal);margin:0}
+.p100sim .law{border:1.5px solid var(--navy);border-radius:10px;padding:10px 12px;background:color-mix(in srgb,var(--navy) 6%,var(--panel))}
+.p100sim .law .eq{font-family:var(--f-num);direction:ltr;text-align:center;font-size:15.5px;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.7}
+.p100sim .law .eq em{font-style:normal;color:var(--teal)}
+.p100sim .law .eq strong{color:var(--orange)}
+.p100sim .law p{margin:4px 0 0;font-size:13px;color:var(--muted);text-align:center}
+.p100sim .checks{display:grid;gap:6px;font-size:14px}
+.p100sim .checks label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.p100sim .checks input{accent-color:var(--teal);width:16px;height:16px;margin:0}
+.p100sim .note{border-inline-start:4px solid var(--orange);background:color-mix(in srgb,var(--orange) 9%,var(--panel));
+  padding:10px 12px;border-radius:8px;font-size:14px;min-height:3.2em}
+.p100sim .note b{color:var(--orange)}
+.p100sim .graphs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.p100sim .graph{padding:10px 12px;min-width:0;display:grid;gap:6px;align-content:start}
+.p100sim .graph h3{font-size:16px;font-family:var(--f-display);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;color:var(--ink)}
+.p100sim .graph h3 .tag{font-family:var(--f-num);direction:ltr;font-size:13px;padding:1px 8px;border-radius:999px;color:var(--panel);background:var(--navy)}
+.p100sim .graph h3 .tag.t{background:var(--teal)}
+.p100sim .graph p{font-size:13px;color:var(--muted)}
+.p100sim .graph canvas{width:100%;height:220px;display:block}
+.p100sim .readout{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;align-items:baseline}
+.p100sim .readout dt{color:var(--muted)}
+.p100sim .readout dd{margin:0;white-space:nowrap;font-size:13px;font-family:var(--f-num);direction:ltr;text-align:left;font-variant-numeric:tabular-nums;color:var(--ink)}
+.p100sim .readout dd.hi{color:var(--orange);font-weight:600}
+.p100sim .readout dd[dir=rtl]{direction:rtl;font-family:inherit;text-align:left}
+.p100sim select{font:600 14px var(--f-body);border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--panel);color:var(--ink);width:100%}
+.p100sim .bad{color:var(--red)!important}
+.p100sim .good{color:var(--teal)!important}
+.p100sim:fullscreen{background:var(--bg);padding:16px;overflow:auto}
+@media (max-width:860px){.p100sim .bench{grid-template-columns:1fr}.p100sim .graphs{grid-template-columns:1fr}}
+
+.p100sim .val,.p100sim .tag,.p100sim .eq,.p100sim dd,.p100sim bdi{unicode-bidi:isolate}
+.p100sim .note bdi,.p100sim dt bdi{direction:ltr;font-family:var(--f-num);font-size:.95em}
+.p100sim .graphs.one{grid-template-columns:1fr}
+.p100sim .tog{display:flex;flex-wrap:wrap;gap:6px}
+.p100sim [hidden]{display:none!important}
+
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>معمل الانعكاس الكلي</h1>
+      <p class="lesson">الدرس <bdi dir="ltr">2-9</bdi> — شعاع ضوء على سطح فاصل: زوّد الزاوية وشوف المنعكس بيقوى لحد الانعكاس الكلي. وكمان ليفة ضوئية وقرص الحجب في حمام سباحة.</p>
+    </div>
+    <div class="brand"><span>إعداد الأستاذ/ أحمد الطوخي</span><b>100% PHYSICS</b></div>
+  </header>
+<div class="p100sim" id="tr-sim">
+  <section class="bench">
+    <div class="card stage">
+      <div class="cvwrap"><canvas id="tr-stage" aria-label="شعاع ضوء بينكسر أو بينعكس انعكاس كلي"></canvas></div>
+      <div class="toolbar">
+        <span class="seg" role="radiogroup" aria-label="الوضع">
+          <input type="radio" name="tr-m" id="tr-m0" value="0" checked><label for="tr-m0">سطح فاصل</label>
+          <input type="radio" name="tr-m" id="tr-m1" value="1"><label for="tr-m1">ليفة ضوئية</label>
+          <input type="radio" name="tr-m" id="tr-m2" value="2"><label for="tr-m2">قرص الحجب</label>
+        </span>
+        <button id="tr-full" type="button">ملء الشاشة</button>
+      </div>
+      <div class="toolbar">
+        <button id="tr-p0" type="button">مثال الكتاب</button>
+        <button id="tr-p1" type="button">نحل سوا</button>
+        <button id="tr-p2" type="button">إنت تحل</button>
+        <button id="tr-p3" type="button">مثال القرص</button>
+      </div>
+      <p class="hint" id="tr-hint">سُمك الشعاع على قد شدته. زوّد الزاوية وشوف المنعكس بيقوى والمنكسر بيضعف لحد ما يختفي.</p>
+    </div>
+    <aside class="card controls">
+      <div class="ctl"><div class="top"><span class="name" id="tr-ln1">معامل انكسار الوسط 1 (اللي فيه الشعاع)</span><span class="val" id="tr-vn1"></span></div>
+        <input type="range" id="tr-n1" min="1" max="2.5" step="0.01" value="1.33" aria-label="معامل انكسار الوسط الأول"></div>
+      <div class="ctl" id="tr-cn2"><div class="top"><span class="name" id="tr-ln2">معامل انكسار الوسط 2</span><span class="val" id="tr-vn2"></span></div>
+        <input type="range" id="tr-n2" min="1" max="2.5" step="0.01" value="1" aria-label="معامل انكسار الوسط التاني"></div>
+      <div class="ctl" id="tr-ct"><div class="top"><span class="name" id="tr-lt">زاوية السقوط θ₁</span><span class="val" id="tr-vt"></span></div>
+        <input type="range" id="tr-t" min="0" max="89" step="0.5" value="30" aria-label="زاوية السقوط"></div>
+      <div class="ctl" id="tr-ch" hidden><div class="top"><span class="name">عمق المصدر h</span><span class="val" id="tr-vh"></span></div>
+        <input type="range" id="tr-h" min="0.1" max="1" step="0.01" value="0.3" aria-label="العمق"></div>
+      <div class="law"><div class="eq" id="tr-eq"></div><p id="tr-eqT"></p></div>
+      <dl class="readout" id="tr-read"></dl>
+      <div class="note" id="tr-note"><b>جرّب:</b> زوّد زاوية السقوط لحد ما الشعاع المنكسر يختفي.</div>
+    </aside>
+  </section>
+  <section class="graphs one">
+    <div class="card graph">
+      <h3 id="tr-gh">نسبة الضوء المنعكس مع زاوية السقوط <span class="tag">R – θ₁</span></h3>
+      <p id="tr-gp">بعد الزاوية الحرجة (الخط الأحمر) الانعكاس 100%: انعكاس كلي.</p>
+      <canvas id="tr-g" aria-label="رسم بياني للانعكاس"></canvas>
+    </div>
+  </section>
+</div>
+
+  <footer><span>محاكاة تعليمية لسلسلة مذكرات الدرس <bdi dir="ltr">2-9</bdi>: الانكسار والانعكاس الكلي</span><span>mrahmedeltoukhy.blogspot.com</span></footer>
+</div>
+<script>
+(()=>{
+/* معمل الانكسار والانعكاس الكلي — الدرس 2-9 */
+const $=id=>document.getElementById('tr-'+id);
+const root=$('sim');
+const fmt=(n,d=2)=>Number(n).toFixed(d);
+function sup(p){const s='⁰¹²³⁴⁵⁶⁷⁸⁹';return (p<0?'⁻':'')+String(Math.abs(p)).split('').map(d=>s[d]).join('');}
+const sci=(x,d=1)=>{if(!x)return '0';const p=Math.floor(Math.log10(Math.abs(x)));let m=x/Math.pow(10,p),q=p;if(+Math.abs(m).toFixed(d)>=10){m/=10;q++;}return q===0?m.toFixed(d):m.toFixed(d)+'×10'+sup(q);};
+const N=x=>'<bdi dir="ltr">'+x+'</bdi>';
+let colors={};
+function readColors(){const c=getComputedStyle(root);
+  ['ink','muted','line','navy','teal','orange','red','purple','grid','stage','panel'].forEach(k=>colors[k]=c.getPropertyValue('--'+k).trim());}
+readColors();
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readColors);
+  new MutationObserver(readColors).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});}catch(_){}
+function fit(cv){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;
+  if(cv.width!==Math.round(r.width*d)||cv.height!==Math.round(r.height*d)){cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);}
+  const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);return [g,r.width,r.height];}
+function text(g,s,x,y,col,align='center',font='600 13px "IBM Plex Mono",monospace'){g.fillStyle=col;g.direction=/[؀-ۿ]/.test(String(s))?'rtl':'ltr';g.font=font;g.textAlign=align;g.textBaseline='middle';g.fillText(s,x,y);}
+const AR='600 12px "IBM Plex Sans Arabic",sans-serif', MO='600 12px "IBM Plex Mono",monospace', SM='500 10px "IBM Plex Mono",monospace';
+function mix(g,ar,num,x,y,col,align='right'){g.font=AR;const wa=g.measureText(ar).width;g.font=MO;const wn=g.measureText(num).width;
+  const R=align==='right'?x:x+wa+6+wn;text(g,ar,R,y,col,'right',AR);text(g,num,R-wa-6,y,col,'right',MO);}
+function arrow(g,x1,y1,x2,y2,col,w=2,hd=8){g.strokeStyle=col;g.fillStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();
+  const a=Math.atan2(y2-y1,x2-x1);g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-hd*Math.cos(a-0.45),y2-hd*Math.sin(a-0.45));g.lineTo(x2-hd*Math.cos(a+0.45),y2-hd*Math.sin(a+0.45));g.closePath();g.fill();}
+function dotSym(g,x,y,r,col,out){g.strokeStyle=col;g.lineWidth=1.6;g.beginPath();g.arc(x,y,r,0,7);g.stroke();
+  if(out){g.fillStyle=col;g.beginPath();g.arc(x,y,r*0.28,0,7);g.fill();}else{const k=r*0.6;g.beginPath();g.moveTo(x-k,y-k);g.lineTo(x+k,y+k);g.moveTo(x+k,y-k);g.lineTo(x-k,y+k);g.stroke();}}
+// رسم بياني عام: axes(g,W,H,{x0,x1,y0,y1,xl,yl,xs,ys}) بيرجّع دوال التحويل
+function axes(g,W,H,o){const l=o.l||44,r=W-14,t=14,b=H-26,X=x=>l+(r-l)*(x-o.x0)/(o.x1-o.x0),Y=y=>b-(b-t)*(y-o.y0)/(o.y1-o.y0);
+  g.strokeStyle=colors.grid;g.lineWidth=1;
+  for(let x=o.x0;x<=o.x1+1e-9;x+=o.xs){g.beginPath();g.moveTo(X(x),t);g.lineTo(X(x),b);g.stroke();text(g,o.xf?o.xf(x):+x.toFixed(3),X(x),b+12,colors.muted,'center',SM);}
+  for(let y=o.y0;y<=o.y1+1e-9;y+=o.ys){g.beginPath();g.moveTo(l,Y(y));g.lineTo(r,Y(y));g.stroke();text(g,o.yf?o.yf(y):+y.toFixed(3),l-6,Y(y),colors.muted,'right',SM);}
+  g.strokeStyle=colors.muted;g.lineWidth=1.4;g.beginPath();g.moveTo(l,Y(Math.max(o.y0,Math.min(o.y1,0))));g.lineTo(r,Y(Math.max(o.y0,Math.min(o.y1,0))));g.moveTo(l,t);g.lineTo(l,b);g.stroke();
+  text(g,o.xl,r,b-10,colors.muted,'right','500 11px "IBM Plex Mono",monospace');text(g,o.yl,l+4,t+4,colors.muted,'left','500 11px "IBM Plex Mono",monospace');
+  return {X,Y,l,r,t,b};}
+function clip(g,a){g.save();g.beginPath();g.rect(a.l,a.t-2,a.r-a.l,a.b-a.t+4);g.clip();}
+let visible=true;try{new IntersectionObserver(e=>{visible=e[0].isIntersecting;}).observe(root);}catch(_){}
+function fullBtn(b){b.addEventListener('click',()=>{try{(document.fullscreenElement?document.exitFullscreen():root.requestFullscreen()).catch(()=>{});}catch(_){}});}
+function nice(x){if(x<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(x))),m=x/p;return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p;}
+function needle(g,x,y,tx,ty,len,a){g.globalAlpha=a;g.fillStyle=colors.red;g.beginPath();g.moveTo(x+tx*len,y+ty*len);g.lineTo(x-ty*2.5,y+tx*2.5);g.lineTo(x+ty*2.5,y-tx*2.5);g.closePath();g.fill();
+  g.fillStyle=colors.muted;g.beginPath();g.moveTo(x-tx*len,y-ty*len);g.lineTo(x-ty*2.5,y+tx*2.5);g.lineTo(x+ty*2.5,y-tx*2.5);g.closePath();g.fill();g.globalAlpha=1;}
+
+const D=Math.PI/180;
+const S={m:0,n1:1.33,n2:1,t:30,h:0.3,time:0};
+const tc=()=>S.n1>S.n2?Math.asin(S.n2/S.n1)/D:null;
+function refl(n1,n2,t){const s=n1/n2*Math.sin(t*D);if(s>=1)return 1;const ci=Math.cos(t*D),ct=Math.sqrt(1-s*s),rs=(n1*ci-n2*ct)/(n1*ci+n2*ct),rp=(n1*ct-n2*ci)/(n1*ct+n2*ci);return (rs*rs+rp*rp)/2;}
+const cv=$('stage');
+function ray(g,x1,y1,x2,y2,I,col){if(I<0.01)return;g.globalAlpha=Math.min(1,0.25+I);arrow(g,x1,y1,x2,y2,col,1+5*I,9);g.globalAlpha=1;}
+function drawSurf(g,W,H){const yB=H*0.5,cx=W/2,L=Math.min(H*0.44,W*0.4),c1=colors.navy;
+  g.fillStyle=colors.navy;g.globalAlpha=0.05+0.12*(S.n1-1);g.fillRect(0,0,W,yB);g.globalAlpha=0.05+0.12*(S.n2-1);g.fillRect(0,yB,W,H-yB);g.globalAlpha=1;
+  g.strokeStyle=colors.ink;g.lineWidth=2;g.beginPath();g.moveTo(0,yB);g.lineTo(W,yB);g.stroke();g.setLineDash([6,5]);g.lineWidth=1.2;g.beginPath();g.moveTo(cx,yB-L);g.lineTo(cx,yB+L);g.stroke();g.setLineDash([]);
+  text(g,'n₁ = '+fmt(S.n1,2),12,16,colors.ink,'left',MO);text(g,'n₂ = '+fmt(S.n2,2),12,H-12,colors.ink,'left',MO);
+  const s=Math.sin(S.t*D),c=Math.cos(S.t*D),R=refl(S.n1,S.n2,S.t),s2=S.n1/S.n2*s;
+  ray(g,cx-L*s,yB-L*c,cx,yB,1,colors.orange);ray(g,cx,yB,cx+L*s,yB-L*c,R,colors.orange);
+  if(s2<1){const c2=Math.sqrt(1-s2*s2);ray(g,cx,yB,cx+L*s2,yB+L*c2,1-R,colors.orange);text(g,'θ₂ = '+fmt(Math.asin(s2)/D,1)+'°',cx+L*s2*0.6+8,yB+L*c2*0.6,colors.ink,'left',MO);}
+  else{text(g,'انعكاس كلي!',cx,yB+40,colors.red,'center','700 15px "IBM Plex Sans Arabic",sans-serif');}
+  text(g,'θ₁ = '+fmt(S.t,1)+'°',cx-L*s*0.6-8,yB-L*c*0.6,colors.ink,'right',MO);
+  const T=tc();if(T!=null){g.strokeStyle=colors.red;g.setLineDash([3,4]);g.lineWidth=1;g.beginPath();g.moveTo(cx,yB);g.lineTo(cx-L*Math.sin(T*D),yB-L*Math.cos(T*D));g.stroke();g.setLineDash([]);text(g,'θc',cx-L*Math.sin(T*D)-10,yB-L*Math.cos(T*D),colors.red,'right',MO);}
+  text(g,'منعكس '+Math.round(R*100)+'%',W-12,16,colors.muted,'right',AR);}
+function drawFib(g,W,H){const y0=H*0.5,hw=Math.min(46,H*0.17),x0=40,x1=W-20,cl=hw+22;
+  g.fillStyle=colors.teal;g.globalAlpha=0.12;g.fillRect(x0,y0-cl,x1-x0,2*cl);g.globalAlpha=0.22;g.fillStyle=colors.navy;g.fillRect(x0,y0-hw,x1-x0,2*hw);g.globalAlpha=1;
+  text(g,'لب n₁ = '+fmt(S.n1,2),x0+6,y0,colors.navy,'left',SM);text(g,'غلاف n₂ = '+fmt(S.n2,2),x0+6,y0-cl+10,colors.teal,'left',SM);
+  const t=S.t*D,dx=2*hw*Math.tan(t),R=refl(S.n1,S.n2,S.t);let x=x0,y=y0+hw,I=1,dir=-1,k=0,reach=false;
+  while(x<x1&&I>0.03&&k<200){const nx=Math.min(x1,x+dx),ny=y+dir*2*hw*(nx-x)/dx;g.globalAlpha=Math.min(1,0.2+I);g.strokeStyle=colors.orange;g.lineWidth=1+4*I;g.beginPath();g.moveTo(x,y);g.lineTo(nx,ny);g.stroke();
+    if(nx>=x1){reach=true;break;}const leak=I*(1-R);if(leak>0.02){const s2=S.n1/S.n2*Math.sin(t),c2=Math.sqrt(Math.max(0,1-s2*s2));g.globalAlpha=Math.min(1,0.2+leak);g.lineWidth=1+4*leak;g.beginPath();g.moveTo(nx,ny);g.lineTo(nx+40*s2,ny+dir*40*c2);g.stroke();}
+    I*=R;x=nx;y=ny;dir=-dir;k++;}g.globalAlpha=1;
+  const out=reach?I:0;text(g,'الضوء اللي وصل الآخر: '+Math.round(out*100)+'%',W-12,16,out>0.9?colors.teal:colors.red,'right',AR);}
+function drawDisc(g,W,H){const top=40,sc=Math.min((H-top-30)/S.h/1.05,(W*0.45)/Math.max(0.3,S.h*1.5)),cx=W/2,yS=top+S.h*sc,T=tc();
+  g.fillStyle=colors.navy;g.globalAlpha=0.12;g.fillRect(0,top,W,H-top);g.globalAlpha=1;g.strokeStyle=colors.ink;g.lineWidth=2;g.beginPath();g.moveTo(0,top);g.lineTo(W,top);g.stroke();
+  for(let a=-80;a<=80;a+=5){const R=refl(S.n1,1,Math.abs(a)),xh=cx+S.h*sc*Math.tan(a*D);if(xh<0||xh>W)continue;
+    g.strokeStyle=colors.orange;g.globalAlpha=0.25+0.6*(1-R);g.lineWidth=1.4;g.beginPath();g.moveTo(cx,yS);g.lineTo(xh,top);g.stroke();
+    if(R<0.999){const s2=S.n1*Math.sin(Math.abs(a)*D),c2=Math.sqrt(1-s2*s2);g.globalAlpha=0.2+0.7*(1-R);g.beginPath();g.moveTo(xh,top);g.lineTo(xh+Math.sign(a)*30*s2,top-30*c2);g.stroke();}else{g.globalAlpha=0.35;g.beginPath();g.moveTo(xh,top);g.lineTo(xh+(xh-cx),yS);g.stroke();}}
+  g.globalAlpha=1;if(T!=null){const r=S.h*Math.tan(T*D);g.fillStyle=colors.ink;g.fillRect(cx-r*sc,top-6,2*r*sc,6);text(g,'r = '+fmt(r,2)+' m',cx,top-16,colors.ink,'center',MO);}
+  g.fillStyle=colors.orange;g.beginPath();g.arc(cx,yS,6,0,7);g.fill();g.strokeStyle=colors.muted;g.lineWidth=1;g.beginPath();g.moveTo(cx+16,top);g.lineTo(cx+16,yS);g.stroke();text(g,'h',cx+22,(top+yS)/2,colors.muted,'left',MO);}
+function drawStage(){const [g,W,H]=fit(cv);g.clearRect(0,0,W,H);[drawSurf,drawFib,drawDisc][S.m](g,W,H);}
+function drawG(){const [g,W,H]=fit($('g'));g.clearRect(0,0,W,H);const n2=S.m===2?1:S.n2;
+  const a=axes(g,W,H,{x0:0,x1:90,xs:15,y0:0,y1:100,ys:25,xl:'θ₁ (°)',yl:'منعكس %'});clip(g,a);
+  g.strokeStyle=colors.navy;g.lineWidth=2.3;g.beginPath();for(let t=0;t<=89.9;t+=0.3){const R=refl(S.n1,n2,t)*100;t?g.lineTo(a.X(t),a.Y(R)):g.moveTo(a.X(t),a.Y(R));}g.stroke();
+  const T=S.n1>n2?Math.asin(n2/S.n1)/D:null;if(T!=null){g.setLineDash([4,4]);g.strokeStyle=colors.red;g.lineWidth=1.3;g.beginPath();g.moveTo(a.X(T),a.t);g.lineTo(a.X(T),a.b);g.stroke();g.setLineDash([]);}
+  if(S.m<2){g.fillStyle=colors.orange;g.beginPath();g.arc(a.X(S.t),a.Y(refl(S.n1,n2,S.t)*100),6,0,7);g.fill();}g.restore();if(T!=null)text(g,'θc = '+fmt(T,1)+'°',a.X(T)-6,a.t+10,colors.red,'right',MO);}
+function readouts(){const T=tc(),n2=S.m===2?1:S.n2;$('vn1').textContent=fmt(S.n1,2);$('vn2').textContent=fmt(S.n2,2);$('vt').textContent=fmt(S.t,1)+'°';$('vh').textContent=fmt(S.h,2)+' m';
+  const Tc=S.n1>n2?Math.asin(n2/S.n1)/D:null;
+  $('eq').innerHTML=(Tc!=null?N('sin θc = n₂/n₁ = '+fmt(n2,2)+'/'+fmt(S.n1,2)+' = <strong>'+fmt(n2/S.n1,3)+'</strong>')+'<br>'+N('θc = <strong>'+fmt(Tc,1)+'°</strong>'):'<b>'+N('n₁ ≤ n₂')+'</b>: مفيش زاوية حرجة ولا انعكاس كلي')+(S.m===2&&Tc!=null?'<br>'+N('r = h tanθc = <strong>'+fmt(S.h*Math.tan(Tc*D),2)+' m</strong>'):'');
+  $('eqT').innerHTML=N('n = c/v')+' ، '+N('n₁ sinθ₁ = n₂ sinθ₂')+'. الشرطين: من أكبر لأقل كثافة، و '+N('θ > θc');
+  const rows=[['السرعة في الوسط 1',sci(3e8/S.n1,2)+' m/s'],['حالة الشعاع',S.m===2?'—':Tc!=null&&S.t>Tc?'انعكاس كلي':'انكسار + انعكاس جزئي'],['المنعكس',S.m===2?'—':Math.round(refl(S.n1,n2,S.t)*100)+'%']];
+  $('read').innerHTML=rows.map(([l,b],i)=>'<dt>'+l+'</dt><dd'+(i===1?' class="hi"':'')+'>'+b+'</dd>').join('');}
+function setNote(x){$('note').innerHTML=x;}
+function mode(m){S.m=m;$('m'+m).checked=true;$('cn2').hidden=m===2;$('ct').hidden=m===2;$('ch').hidden=m!==2;
+  $('ln1').textContent=['معامل انكسار الوسط 1 (اللي فيه الشعاع)','معامل انكسار اللب n₁','معامل انكسار المية n'][m];$('ln2').textContent=m===1?'معامل انكسار الغلاف n₂':'معامل انكسار الوسط 2';$('lt').textContent=m===1?'زاوية خبط الشعاع في الجدار (من العمود)':'زاوية السقوط θ₁';
+  $('hint').textContent=['سُمك الشعاع على قد شدته. زوّد الزاوية وشوف المنعكس بيقوى والمنكسر بيضعف لحد ما يختفي.','الشعاع جوه اللب بيخبط في الغلاف. لو زاويته أكبر من θc يرجع كله ويوصل للآخر.','مصدر نور في قاع حمام سباحة. الأشعة بزاوية أقل من θc بس بتطلع، فبتعمل دايرة على السطح.'][m];readouts();}
+document.querySelectorAll('input[name=tr-m]').forEach(el=>el.addEventListener('change',()=>mode(+el.value)));
+['n1','n2','t','h'].forEach(k=>$(k).addEventListener('input',()=>{S[k]=+$(k).value;readouts();const T=tc();if(k==='t'&&T!=null&&Math.abs(S.t-T)<0.6)setNote('<b>الزاوية الحرجة!</b> المنكسر بقى مماس للسطح ('+N('90°')+'). زوّد شوية ← انعكاس كلي.');if(k==='n2'&&S.n2>=S.n1)setNote('<b>'+N('n₂ ≥ n₁')+':</b> من الأقل للأكبر كثافة ← مستحيل انعكاس كلي، مهما كانت الزاوية.');}));
+function setSl(){['n1','n2','t','h'].forEach(k=>$(k).value=S[k]);readouts();}
+$('p0').addEventListener('click',()=>{mode(1);Object.assign(S,{n1:1.6,n2:1.4,t:70});setSl();setNote('<b>مثال الكتاب:</b> '+N('sin θc = 1.4/1.6 = 0.875')+' ← '+N('θc ≈ 61°')+'. الشعاع بيخبط بـ '+N('70°')+' فبيرجع كله. قلّل الزاوية تحت '+N('61°')+' وشوف الإشارة بتتسرب.');});
+$('p1').addEventListener('click',()=>{mode(0);Object.assign(S,{n1:1.67,n2:1.25,t:40});setSl();setNote('<b>نحل سوا:</b> '+N('vA = 0.8c ← nA = 1.25')+' و '+N('vB = 0.6c ← nB = 1.67')+'. '+N('sin θc = 0.6/0.8 = 0.75 ← θc ≈ 49°')+'، والضوء لازم يكون من '+N('B')+' لـ '+N('A')+'.');});
+$('p2').addEventListener('click',()=>{mode(0);Object.assign(S,{n1:1.5,n2:1,t:50});setSl();setNote('<b>إنت تحل:</b> '+N('sin θc = 1/1.5 = 0.67 ← θc ≈ 42° < 50°')+' ← <b>انعكاس كلي</b> بزاوية '+N('50°')+'، ومفيش شعاع في الهوا.');});
+$('p3').addEventListener('click',()=>{mode(2);Object.assign(S,{n1:1.41,h:0.3});setSl();setNote('<b>قرص الحجب:</b> '+N('h = 0.30 m')+' و '+N('n = √2 ← θc = 45°')+' ← '+N('r = 0.30 m')+'. زوّد '+N('n')+': القرص <b>بيصغر</b>.');});
+fullBtn($('full'));
+function frame(){if(visible){drawStage();drawG();}requestAnimationFrame(frame);}
+mode(0);requestAnimationFrame(frame);
+})();
+
+</script>
+</body>
+</html>

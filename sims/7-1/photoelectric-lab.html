@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>معمل التأثير الكهروضوئي</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Reem+Kufi:wght@600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* محاكاة الدرس 7-1 — 100% PHYSICS. ملف واحد بيفتح في أي متصفح، ولرفعه على بلوجر استخدم blog/blogger-post.html */
+:root{--bg:#F4F7FB;--panel:#FFFFFF;--ink:#0F1E46;--muted:#55657E;--line:#D5DEEA;
+  --navy:#1E3A8A;--teal:#0D9488;--orange:#D97706;--red:#C0392B;--purple:#7C3AED;--grid:#E3EAF3;--stage:#FAFCFF;
+  --f-display:"Reem Kufi","IBM Plex Sans Arabic",Tahoma,sans-serif;
+  --f-body:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;--f-num:"IBM Plex Mono",ui-monospace,Consolas,monospace;}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0B1226;--panel:#121B36;--ink:#E6ECF8;--muted:#9AA9C4;--line:#24325A;
+  --navy:#7EA2FF;--teal:#2DD4BF;--orange:#F5A524;--red:#FF6B5B;--purple:#A78BFA;--grid:#1C2850;--stage:#0E1630;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B1226;--panel:#121B36;--ink:#E6ECF8;--muted:#9AA9C4;--line:#24325A;
+  --navy:#7EA2FF;--teal:#2DD4BF;--orange:#F5A524;--red:#FF6B5B;--purple:#A78BFA;--grid:#1C2850;--stage:#0E1630;color-scheme:dark}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55}
+.wrap{max-width:1180px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 28px max(16px,env(safe-area-inset-left,0px));display:grid;gap:14px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px;border-bottom:2px solid var(--navy);padding-bottom:10px}
+h1{margin:0;font-family:var(--f-display);font-size:clamp(22px,3.4vw,32px);color:var(--navy);text-wrap:balance}
+.brand{display:flex;gap:10px;align-items:baseline;color:var(--muted);font-size:13px}
+.brand b{font-family:var(--f-num);color:var(--navy);letter-spacing:.06em;direction:ltr}
+.lesson{color:var(--muted);font-size:14px;margin:2px 0 0}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);padding-top:10px}
+footer span:last-child{direction:ltr;font-family:var(--f-num)}
+/* مكونات مشتركة لكل محاكيات 100% PHYSICS — محصورة جوه .p100sim */
+.p100sim{display:grid;gap:14px;color:var(--ink);font-family:var(--f-body)}
+.p100sim *,.p100sim *::before,.p100sim *::after{box-sizing:border-box}
+.p100sim h2,.p100sim h3,.p100sim p{margin:0}
+.p100sim .bench{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}
+.p100sim .card{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.p100sim .stage{padding:10px;min-width:0;display:grid;gap:8px;grid-template-rows:1fr auto auto}
+.p100sim .cvwrap{position:relative;min-height:clamp(260px,34vw,360px)}
+.p100sim .cvwrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:8px;background:var(--stage)}
+.p100sim .hint{font-size:13px;color:var(--muted)}
+.p100sim .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.p100sim button,.p100sim .seg label{font:600 14px var(--f-body);border-radius:8px;border:1px solid var(--line);
+  background:var(--panel);color:var(--ink);padding:7px 12px;cursor:pointer;margin:0}
+.p100sim button:hover,.p100sim .seg label:hover{border-color:var(--navy)}
+.p100sim button:focus-visible,.p100sim input:focus-visible+label,.p100sim input[type=range]:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.p100sim button.primary{background:var(--navy);color:var(--panel);border-color:var(--navy)}
+.p100sim .seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.p100sim .seg input{position:absolute;opacity:0;pointer-events:none}
+.p100sim .seg label{border:0;border-radius:0}
+.p100sim .seg input:checked+label{background:var(--teal);color:var(--panel)}
+.p100sim .controls{padding:14px;display:grid;gap:14px;align-content:start}
+.p100sim .ctl{display:grid;gap:4px}
+.p100sim .ctl .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.p100sim .ctl .name{font-weight:700}
+.p100sim .ctl .val{font-family:var(--f-num);color:var(--navy);direction:ltr;font-variant-numeric:tabular-nums}
+.p100sim .ctl small{color:var(--muted);font-size:12px}
+.p100sim input[type=range]{width:100%;accent-color:var(--teal);margin:0}
+.p100sim .law{border:1.5px solid var(--navy);border-radius:10px;padding:10px 12px;background:color-mix(in srgb,var(--navy) 6%,var(--panel))}
+.p100sim .law .eq{font-family:var(--f-num);direction:ltr;text-align:center;font-size:15.5px;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.7}
+.p100sim .law .eq em{font-style:normal;color:var(--teal)}
+.p100sim .law .eq strong{color:var(--orange)}
+.p100sim .law p{margin:4px 0 0;font-size:13px;color:var(--muted);text-align:center}
+.p100sim .checks{display:grid;gap:6px;font-size:14px}
+.p100sim .checks label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.p100sim .checks input{accent-color:var(--teal);width:16px;height:16px;margin:0}
+.p100sim .note{border-inline-start:4px solid var(--orange);background:color-mix(in srgb,var(--orange) 9%,var(--panel));
+  padding:10px 12px;border-radius:8px;font-size:14px;min-height:3.2em}
+.p100sim .note b{color:var(--orange)}
+.p100sim .graphs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.p100sim .graph{padding:10px 12px;min-width:0;display:grid;gap:6px;align-content:start}
+.p100sim .graph h3{font-size:16px;font-family:var(--f-display);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;color:var(--ink)}
+.p100sim .graph h3 .tag{font-family:var(--f-num);direction:ltr;font-size:13px;padding:1px 8px;border-radius:999px;color:var(--panel);background:var(--navy)}
+.p100sim .graph h3 .tag.t{background:var(--teal)}
+.p100sim .graph p{font-size:13px;color:var(--muted)}
+.p100sim .graph canvas{width:100%;height:220px;display:block}
+.p100sim .readout{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;align-items:baseline}
+.p100sim .readout dt{color:var(--muted)}
+.p100sim .readout dd{margin:0;white-space:nowrap;font-size:13px;font-family:var(--f-num);direction:ltr;text-align:left;font-variant-numeric:tabular-nums;color:var(--ink)}
+.p100sim .readout dd.hi{color:var(--orange);font-weight:600}
+.p100sim select{font:600 14px var(--f-body);border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--panel);color:var(--ink);width:100%}
+.p100sim .bad{color:var(--red)!important}
+.p100sim .good{color:var(--teal)!important}
+.p100sim:fullscreen{background:var(--bg);padding:16px;overflow:auto}
+@media (max-width:860px){.p100sim .bench{grid-template-columns:1fr}.p100sim .graphs{grid-template-columns:1fr}}
+
+.p100sim .val,.p100sim .tag,.p100sim .eq,.p100sim dd,.p100sim bdi{unicode-bidi:isolate}
+.p100sim .note bdi,.p100sim dt bdi{direction:ltr;font-family:var(--f-num);font-size:.95em}
+.p100sim .graphs.one{grid-template-columns:1fr}
+.p100sim .tog{display:flex;flex-wrap:wrap;gap:6px}
+.p100sim [hidden]{display:none!important}
+
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>معمل التأثير الكهروضوئي</h1>
+      <p class="lesson">الدرس <bdi dir="ltr">7-1</bdi> — جرّب بنفسك: لون الضوء ولا شدته؟ مين اللي بيطلّع الإلكترونات من المعدن، ومين اللي بيحدد سرعتها؟</p>
+    </div>
+    <div class="brand"><span>إعداد الأستاذ/ أحمد الطوخي</span><b>100% PHYSICS</b></div>
+  </header>
+<div class="p100sim" id="pe-sim">
+  <section class="bench">
+    <div class="card stage">
+      <div class="cvwrap"><canvas id="pe-stage" aria-label="مصباح بيبعت فوتونات على لوح معدني جوه أنبوبة مفرّغة"></canvas></div>
+      <div class="toolbar">
+        <button id="pe-play" class="primary" type="button">إيقاف مؤقت</button>
+        <button id="pe-slow" type="button">تصوير بطيء</button>
+        <button id="pe-rec" type="button">سجّل قراءة على المنحنى</button>
+        <button id="pe-clear" type="button">امسح القراءات</button>
+        <button id="pe-full" type="button">ملء الشاشة</button>
+      </div>
+      <p class="hint">النقط الملوّنة = فوتونات بلون الضوء. النقط الزرقا = إلكترونات طالعة من اللوح، وسرعتها على الشاشة على قد طاقتها الحركية. العدّاد فوق بيعدّ الإلكترونات اللي وصلت.</p>
+    </div>
+
+    <aside class="card controls">
+      <div class="ctl">
+        <div class="top"><span class="name">المعدن</span><span class="val" id="pe-vPhi"></span></div>
+        <select id="pe-metal" aria-label="اختار المعدن">
+          <option value="0">سيزيوم</option>
+          <option value="1" selected>صوديوم</option>
+          <option value="2">كالسيوم</option>
+          <option value="3">زنك</option>
+          <option value="4">معدن مجهول ؟</option>
+        </select>
+        <small>دالة الشغل Φ خاصية لسطح المعدن، مش للضوء</small>
+      </div>
+      <div class="ctl">
+        <div class="top"><span class="name">الطول الموجي λ</span><span class="val" id="pe-vL"></span></div>
+        <input type="range" id="pe-L" min="150" max="750" step="5" value="450" aria-label="الطول الموجي بالنانومتر">
+        <small id="pe-band">اللون: أزرق</small>
+      </div>
+      <div class="ctl">
+        <div class="top"><span class="name">شدة الضوء</span><span class="val" id="pe-vI"></span></div>
+        <input type="range" id="pe-I" min="0" max="100" step="5" value="50" aria-label="شدة الضوء">
+        <small>الشدة = عدد الفوتونات في الثانية</small>
+      </div>
+      <div class="law">
+        <div class="eq" id="pe-eq"></div>
+        <p id="pe-eqT"></p>
+      </div>
+      <dl class="readout" id="pe-read"></dl>
+      <div class="checks">
+        <label><input type="checkbox" id="pe-cAll"> ورّيني خطوط كل المعادن على المنحنى</label>
+        <label><input type="checkbox" id="pe-cLine" checked> ورّيني خط المعدن المختار</label>
+      </div>
+      <div class="note" id="pe-note"><b>جرّب:</b> علّي الشدة لآخرها وإنت على الأحمر <bdi dir="ltr">(λ = 700 nm)</bdi>. هتطلع إلكترونات؟ وبعدين انزل للبنفسجي.</div>
+    </aside>
+  </section>
+
+  <section class="graphs">
+    <div class="card graph">
+      <h3>منحنى <span class="tag">K₀ – ν</span></h3>
+      <p>الخط ميله h لكل المعادن، ومقطعه −Φ، وبيقطع محور التردد عند التردد الحرج ν₀. سجّل قراءات بالزرار عشان تبني الخط بنفسك.</p>
+      <canvas id="pe-g" aria-label="منحنى الطاقة الحركية العظمى مع التردد"></canvas>
+    </div>
+    <div class="card graph">
+      <h3>العدّاد <span class="tag t">التيار</span></h3>
+      <p>عدد الإلكترونات اللي بتوصل في الثانية (آخر 6 ثواني). غيّر الشدة وبعدين اللون، وشوف مين بيغيّر إيه.</p>
+      <canvas id="pe-gi" aria-label="عدد الإلكترونات في الثانية مع الزمن"></canvas>
+    </div>
+  </section>
+</div>
+
+  <footer><span>محاكاة تعليمية لسلسلة مذكرات الدرس <bdi dir="ltr">7-1</bdi>: الطبيعة الجسيمية للضوء</span><span>mrahmedeltoukhy.blogspot.com</span></footer>
+</div>
+<script>
+(()=>{
+/* معمل التأثير الكهروضوئي — الدرس 7-1
+   الوحدات: الطاقة بـ ×10⁻¹⁹ J ، التردد بـ ×10¹⁴ Hz ، الطول الموجي بالنانومتر (زي المذكرة: h = 6.6×10⁻³⁴ ، c = 3.0×10⁸) */
+const $=id=>document.getElementById('pe-'+id);
+const root=$('sim');
+const H_=0.66;                       // h بوحدات (10⁻¹⁹ J)/(10¹⁴ Hz)
+const METALS=[
+  {n:'سيزيوم',phi:3.0},{n:'صوديوم',phi:3.7},{n:'كالسيوم',phi:4.6},{n:'زنك',phi:6.9},{n:'المعدن المجهول',phi:5.28,hidden:true}
+];
+const S={L:450,I:50,m:1,running:true,slow:false,photons:[],electrons:[],acc:0,t:0,arrivals:[],hist:[],rec:[],flash:[]};
+let colors={};
+function readColors(){const c=getComputedStyle(root);
+  ['ink','muted','line','navy','teal','orange','red','purple','grid','stage','panel'].forEach(k=>colors[k]=c.getPropertyValue('--'+k).trim());}
+readColors();
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readColors);
+  new MutationObserver(readColors).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});}catch(_){}
+
+const nu=()=>3000/S.L;               // ×10¹⁴ Hz
+const E=()=>1980/S.L;                // ×10⁻¹⁹ J   (hc/λ)
+const phi=()=>METALS[S.m].phi;
+const K0=()=>E()-phi();
+const fmt=(n,d=2)=>Number(n).toFixed(d);
+const sig2=x=>{if(x===0)return '0';const p=Math.floor(Math.log10(Math.abs(x)));const m=x/Math.pow(10,p);
+  return (Math.abs(m)>=9.95?(m/10).toFixed(1)+'×10'+sup(p+1):m.toFixed(1)+'×10'+sup(p));};
+function sup(p){const s='⁰¹²³⁴⁵⁶⁷⁸⁹';return (p<0?'⁻':'')+String(Math.abs(p)).split('').map(d=>s[d]).join('');}
+
+// لون الطول الموجي (تقريبي) — تحت 380 nm فوق بنفسجي
+function wlColor(l,a=1){let r=0,g=0,b=0;
+  if(l<380){r=0.55;g=0.25;b=1;}
+  else if(l<440){r=-(l-440)/60;b=1;} else if(l<490){g=(l-440)/50;b=1;}
+  else if(l<510){g=1;b=-(l-510)/20;} else if(l<580){r=(l-510)/70;g=1;}
+  else if(l<645){r=1;g=-(l-645)/65;} else r=1;
+  const f=l<420?0.45+0.55*Math.max(0,(l-350)/70):l>700?0.45+0.55*(750-l)/50:1;
+  return `rgba(${Math.round(255*Math.min(1,r*f+0.05))},${Math.round(255*Math.min(1,g*f+0.05))},${Math.round(255*Math.min(1,b*f+0.1))},${a})`;}
+function band(l){return l<380?'فوق بنفسجي (مش بيتشاف)':l<450?'بنفسجي':l<495?'أزرق':l<570?'أخضر':l<590?'أصفر':l<620?'برتقالي':'أحمر';}
+
+// ---------- canvas helpers ----------
+function fit(cv){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;
+  if(cv.width!==Math.round(r.width*d)||cv.height!==Math.round(r.height*d)){cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);}
+  const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);return [g,r.width,r.height];}
+function text(g,s,x,y,col,align='center',font='600 13px "IBM Plex Mono",monospace'){g.fillStyle=col;g.direction=/[؀-ۿ]/.test(String(s))?'rtl':'ltr';g.font=font;g.textAlign=align;g.textBaseline='middle';g.fillText(s,x,y);}
+const AR='600 12px "IBM Plex Sans Arabic",sans-serif', MO='600 12px "IBM Plex Mono",monospace';
+const N=x=>'<bdi dir="ltr">'+x+'</bdi>';
+// عربي + رقم في سطر واحد على الكانفاس من غير ما الترتيب يتلخبط. align: 'right' (بيبدأ من x ويمشي شمال) أو 'left'
+function mix(g,ar,num,x,y,col,align='right'){g.font=AR;const wa=g.measureText(ar).width;g.font=MO;const wn=g.measureText(num).width;
+  const R=align==='right'?x:x+wa+6+wn;text(g,ar,R,y,col,'right',AR);text(g,num,R-wa-6,y,col,'right',MO);}
+
+// ---------- the stage ----------
+const cv=$('stage');
+let geo={};
+function layout(W,H){const tubeL=W*0.08,tubeR=W*0.94,tubeT=H*0.34,tubeB=H*0.93;
+  geo={W,H,tubeL,tubeR,tubeT,tubeB,plateX:tubeL+W*0.06,plateT:tubeT+H*0.08,plateB:tubeB-H*0.08,
+    collX:tubeR-W*0.06,lamp:{x:W*0.30,y:H*0.11}};}
+function spawnPhoton(){const y=geo.plateT+Math.random()*(geo.plateB-geo.plateT);
+  const sx=geo.lamp.x+(Math.random()-0.5)*20, sy=geo.lamp.y+14;
+  const tx=geo.plateX+3, d=Math.hypot(tx-sx,y-sy), sp=420;
+  S.photons.push({x:sx,y:sy,vx:(tx-sx)/d*sp,vy:(y-sy)/d*sp,ty:y});}
+function hit(p){
+  if(K0()>0 && Math.random()<0.7){const f=0.35+0.65*Math.sqrt(Math.random());       // K0 سقف: مش كل إلكترون بياخدها كاملة
+    const v=(90+520*Math.sqrt(K0()/8))*f; const ang=(Math.random()-0.5)*0.5;
+    S.electrons.push({x:geo.plateX+5,y:p.ty,vx:v*Math.cos(ang),vy:v*Math.sin(ang),f});}
+  else S.flash.push({x:geo.plateX,y:p.ty,a:1});}
+function step(dt){
+  S.acc+=dt*S.I/100*45; while(S.acc>1){S.acc-=1;spawnPhoton();}
+  S.photons.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;});
+  S.photons=S.photons.filter(p=>{if(p.x<=geo.plateX+4||p.y>=p.ty){hit(p);return false;}return true;});
+  S.electrons.forEach(e=>{e.x+=e.vx*dt;e.y+=e.vy*dt; if(e.y<geo.tubeT+8||e.y>geo.tubeB-8)e.vy*=-1;});
+  S.electrons=S.electrons.filter(e=>{if(e.x>=geo.collX){S.arrivals.push(S.t);return false;}return true;});
+  S.flash.forEach(f=>f.a-=dt*3);S.flash=S.flash.filter(f=>f.a>0);
+  while(S.arrivals.length&&S.t-S.arrivals[0]>1)S.arrivals.shift();
+  S.hist.push([S.t,S.arrivals.length]);while(S.hist.length&&S.t-S.hist[0][0]>6.2)S.hist.shift();
+}
+function drawStage(){const [g,W,H]=fit(cv); if(geo.W!==W||geo.H!==H)layout(W,H);
+  g.clearRect(0,0,W,H);
+  const {tubeL,tubeR,tubeT,tubeB,plateX,plateT,plateB,collX,lamp}=geo;
+  // beam cone
+  if(S.I>0){g.fillStyle=wlColor(S.L,0.10+0.18*S.I/100);g.beginPath();g.moveTo(lamp.x-14,lamp.y+12);g.lineTo(lamp.x+14,lamp.y+12);
+    g.lineTo(plateX+4,plateB);g.lineTo(plateX+4,plateT);g.closePath();g.fill();}
+  // tube
+  g.strokeStyle=colors.muted;g.lineWidth=1.5;g.beginPath();g.roundRect?g.roundRect(tubeL,tubeT,tubeR-tubeL,tubeB-tubeT,18):g.rect(tubeL,tubeT,tubeR-tubeL,tubeB-tubeT);g.stroke();
+  text(g,'أنبوبة مفرّغة',(tubeL+tubeR)/2,tubeB-12,colors.muted,'center',AR);
+  // emitter plate
+  g.fillStyle=colors.navy;g.fillRect(plateX-7,plateT,7,plateB-plateT);
+  text(g,METALS[S.m].n,plateX+4,plateT-12,colors.navy,'center',AR);
+  // collector
+  g.fillStyle=colors.muted;g.fillRect(collX,plateT,6,plateB-plateT);
+  text(g,'المجمّع',collX+3,plateT-12,colors.muted,'center',AR);
+  // circuit + ammeter on top of tube
+  const ay=tubeT-26,ax=(plateX+collX)/2;
+  g.strokeStyle=colors.muted;g.lineWidth=1.2;g.beginPath();g.moveTo(plateX-4,plateT);g.lineTo(plateX-4,ay);g.lineTo(ax-18,ay);
+  g.moveTo(ax+18,ay);g.lineTo(collX+3,ay);g.lineTo(collX+3,plateT);g.stroke();
+  g.fillStyle=colors.panel;g.strokeStyle=colors.teal;g.lineWidth=2;g.beginPath();g.arc(ax,ay,18,0,7);g.fill();g.stroke();
+  text(g,'A',ax,ay,colors.teal,'center','700 14px "IBM Plex Mono",monospace');
+  text(g,S.arrivals.length+' e⁻/s',ax+26,ay,colors.teal,'left','600 12px "IBM Plex Mono",monospace');
+  // lamp
+  g.fillStyle=wlColor(S.L,S.I>0?0.95:0.25);g.beginPath();g.arc(lamp.x,lamp.y,13,0,7);g.fill();
+  g.strokeStyle=colors.ink;g.lineWidth=1.5;g.stroke();
+  mix(g,'المصباح',S.L+' nm',lamp.x+22,lamp.y,colors.ink,'left');
+  // photons
+  S.photons.forEach(p=>{g.fillStyle=wlColor(S.L);g.beginPath();g.arc(p.x,p.y,3.6,0,7);g.fill();});
+  S.flash.forEach(f=>{g.globalAlpha=f.a*0.8;g.strokeStyle=wlColor(S.L);g.lineWidth=1.5;g.beginPath();g.arc(f.x+3,f.y,7*(1.4-f.a),0,7);g.stroke();g.globalAlpha=1;});
+  // electrons
+  S.electrons.forEach(e=>{g.fillStyle=colors.teal;g.beginPath();g.arc(e.x,e.y,4,0,7);g.fill();});
+  // status
+  const k=K0();
+  if(k>0) mix(g,'الإلكترونات بتطلع:',METALS[S.m].hidden?'K₀ > 0':'K₀ = '+fmt(k)+' ×10⁻¹⁹ J',W-12,22,colors.teal);
+  else text(g,S.I>0?'ولا إلكترون: طاقة الفوتون أقل من دالة الشغل':'المصباح مطفي',W-12,22,colors.red,'right',AR);
+}
+
+// ---------- graphs ----------
+const NX=20, YMIN=-8, YMAX=10;
+function drawK(){const [g,W,H]=fit($('g'));g.clearRect(0,0,W,H);
+  const l=40,r=W-14,t=12,b=H-26,X=v=>l+(r-l)*v/NX,Y=k=>t+(b-t)*(YMAX-k)/(YMAX-YMIN);
+  g.strokeStyle=colors.grid;g.lineWidth=1;
+  for(let v=0;v<=NX;v+=2){g.beginPath();g.moveTo(X(v),t);g.lineTo(X(v),b);g.stroke();text(g,v,X(v),b+12,colors.muted,'center','500 10px "IBM Plex Mono",monospace');}
+  for(let k=YMIN;k<=YMAX;k+=2){g.beginPath();g.moveTo(l,Y(k));g.lineTo(r,Y(k));g.stroke();text(g,k,l-6,Y(k),colors.muted,'right','500 10px "IBM Plex Mono",monospace');}
+  g.strokeStyle=colors.muted;g.lineWidth=1.4;g.beginPath();g.moveTo(l,Y(0));g.lineTo(r,Y(0));g.moveTo(l,t);g.lineTo(l,b);g.stroke();
+  text(g,'ν ×10¹⁴ Hz',r,Y(0)-10,colors.muted,'right','500 11px "IBM Plex Mono",monospace');
+  text(g,'K₀ ×10⁻¹⁹ J',l+4,t+6,colors.muted,'left','500 11px "IBM Plex Mono",monospace');
+  const line=(p,col,dash,w)=>{g.save();g.beginPath();g.rect(l,t,r-l,b-t);g.clip();g.setLineDash(dash);g.strokeStyle=col;g.lineWidth=w;g.beginPath();
+    g.moveTo(X(0),Y(-p));g.lineTo(X(NX),Y(H_*NX-p));g.stroke();g.restore();};
+  if($('cAll').checked) METALS.forEach((m,i)=>{if(m.hidden||i===S.m)return;line(m.phi,colors.muted,[4,4],1.2);
+    const v0=m.phi/H_;g.fillStyle=colors.muted;g.beginPath();g.arc(X(v0),Y(0),2.5,0,7);g.fill();
+    text(g,m.n,X(v0),Y(0)+(i%2?30:44),colors.muted,'center','500 10px "IBM Plex Sans Arabic",sans-serif');});
+  const M=METALS[S.m];
+  if($('cLine').checked && !M.hidden){line(M.phi,colors.navy,[],2.4);
+    const v0=M.phi/H_;g.fillStyle=colors.navy;g.beginPath();g.arc(X(v0),Y(0),4,0,7);g.fill();
+    text(g,'ν₀ = '+fmt(v0,1),X(v0),Y(0)+14,colors.navy,'center','600 11px "IBM Plex Mono",monospace');
+    text(g,'−Φ',l+16,Y(-M.phi),colors.navy,'left','600 11px "IBM Plex Mono",monospace');}
+  // recorded readings (for this metal)
+  const pts=S.rec.filter(p=>p.m===S.m);
+  pts.forEach(p=>{const x=X(p.v),y=Y(Math.max(0,p.k));g.strokeStyle=colors.orange;g.lineWidth=2;g.beginPath();g.moveTo(x-5,y-5);g.lineTo(x+5,y+5);g.moveTo(x+5,y-5);g.lineTo(x-5,y+5);g.stroke();});
+  const pos=pts.filter(p=>p.k>0);
+  if(pos.length>=2){const n=pos.length,sx=pos.reduce((a,p)=>a+p.v,0),sy=pos.reduce((a,p)=>a+p.k,0),
+      sxx=pos.reduce((a,p)=>a+p.v*p.v,0),sxy=pos.reduce((a,p)=>a+p.v*p.k,0),den=n*sxx-sx*sx;
+    if(Math.abs(den)>1e-6){const m=(n*sxy-sx*sy)/den,c=(sy-m*sx)/n;
+      g.save();g.beginPath();g.rect(l,t,r-l,b-t);g.clip();g.setLineDash([6,4]);g.strokeStyle=colors.orange;g.lineWidth=1.8;
+      g.beginPath();g.moveTo(X(0),Y(c));g.lineTo(X(NX),Y(m*NX+c));g.stroke();g.restore();
+      S.fit={m,c};} else S.fit=null;} else S.fit=null;
+  // current point
+  const v=nu(),k=K0();
+  if(v<=NX){g.fillStyle=k>0?colors.teal:colors.panel;g.strokeStyle=k>0?colors.teal:colors.red;g.lineWidth=2;
+    g.beginPath();g.arc(X(v),Y(Math.max(0,k)),6,0,7);g.fill();g.stroke();}
+  else text(g,'ν برّه الرسم ◂',r-4,t+18,colors.muted,'right',AR);
+}
+function drawI(){const [g,W,H]=fit($('gi'));g.clearRect(0,0,W,H);
+  const span=6,top=50,l=34,r=W-12,t=12,b=H-26,X=s=>r-(r-l)*s/span,Y=n=>b-(b-t)*n/top;
+  g.strokeStyle=colors.grid;g.lineWidth=1;
+  for(let n=0;n<=top;n+=10){g.beginPath();g.moveTo(l,Y(n));g.lineTo(r,Y(n));g.stroke();text(g,n,l-6,Y(n),colors.muted,'right','500 10px "IBM Plex Mono",monospace');}
+  for(let s=0;s<=span;s++)text(g,s?'-'+s:'0',X(s),b+12,colors.muted,'center','500 10px "IBM Plex Mono",monospace');
+  text(g,'t (s)',r,t+4,colors.muted,'center','500 10px "IBM Plex Mono",monospace');
+  g.strokeStyle=colors.muted;g.beginPath();g.moveTo(l,b);g.lineTo(r,b);g.moveTo(l,t);g.lineTo(l,b);g.stroke();
+  const h=S.hist;if(h.length<2)return;
+  g.strokeStyle=colors.teal;g.lineWidth=2.4;g.beginPath();let first=true;
+  for(const p of h){const age=S.t-p[0];if(age>span)continue;first?g.moveTo(X(age),Y(Math.min(top,p[1]))):g.lineTo(X(age),Y(Math.min(top,p[1])));first=false;}
+  g.stroke();
+}
+
+// ---------- UI ----------
+function readouts(){
+  const M=METALS[S.m],k=K0(),hid=M.hidden;
+  $('vL').textContent=S.L+' nm';$('vI').textContent=S.I+' %';
+  $('vPhi').textContent=hid?'Φ = ?':'Φ = '+fmt(M.phi,1)+' ×10⁻¹⁹ J';
+  $('band').textContent='اللون: '+band(S.L);$('band').style.color=wlColor(S.L);
+  $('eq').innerHTML='<em>K₀</em> = hν − Φ<br>'+(hid?'?':'<strong>'+(k>0?fmt(k):fmt(k))+'</strong> = '+fmt(E())+' − '+fmt(M.phi,1))+'<br><small>(×10⁻¹⁹ J)</small>';
+  $('eqT').textContent=k>0?'طاقة الفوتون أكبر من دالة الشغل: الإلكترونات بتطلع':'K₀ سالبة من الحساب = مفيش انبعاث (مش إجابة)';
+  if(hid) $('eqT').textContent=k>0?'فيه انبعاث. سجّل قراءات واقرا Φ من المنحنى':'مفيش انبعاث. قصّر الطول الموجي';
+  const vmax=k>0?Math.sqrt(2*k*1e-19/9.1e-31):0;
+  const rows=[['التردد ν',fmt(nu())+' ×10¹⁴ Hz'],['طاقة الفوتون '+N('E = hc/λ'),fmt(E())+' ×10⁻¹⁹ J'],
+    ['التردد الحرج ν₀',hid?'?':fmt(M.phi/H_)+' ×10¹⁴ Hz'],
+    ['K₀',k>0?(hid?'—':fmt(k)+' ×10⁻¹⁹ J'):'مفيش انبعاث'],['أقصى سرعة للإلكترون',k>0&&!hid?sig2(vmax)+' m/s':'—']];
+  if(S.fit){rows.push(['ميل خط قراياتك',fmt(S.fit.m*1e-19/1e14*1e34,2)+' ×10⁻³⁴ J·s']);rows.push(['Φ من قراياتك',fmt(-S.fit.c,2)+' ×10⁻¹⁹ J']);}
+  $('read').innerHTML=rows.map(([a,b],i)=>'<dt>'+a+'</dt><dd class="'+(i===3?(k>0?'hi':'bad'):(i>=5?'hi':''))+'"'+(/[\u0600-\u06FF]/.test(b)?' style="font-family:var(--f-body);direction:rtl;text-align:left"':'')+'>'+b+'</dd>').join('');
+}
+function setNote(h){$('note').innerHTML=h;}
+let prev={L:S.L,I:S.I,k:K0()};
+$('L').addEventListener('input',()=>{S.L=+$('L').value;const k=K0(),M=METALS[S.m];
+  if(prev.k<=0&&k>0) setNote('<b>عدّينا التردد الحرج!</b> فوتون '+band(S.L)+' طاقته '+N(fmt(E())+' ×10⁻¹⁹ J')+' أكبر من Φ، فالإلكترونات طلعت <b>على طول</b> من غير استنى.');
+  else if(prev.k>0&&k<=0) setNote('<b>وقفت خالص:</b> الفوتون بقى أضعف من رسم الخروج. حتى لو علّيت الشدة، كل فوتون بيدفع لوحده.');
+  else if(k>0) setNote('<b>'+(S.L<prev.L?'طول موجي أقصر = تردد أعلى':'طول موجي أطول = تردد أقل')+':</b> '+N('K₀')+' '+(S.L<prev.L?'زادت':'قلّت')+' لـ '+(M.hidden?'—':N(fmt(k)))+'، والإلكترونات على الشاشة '+(S.L<prev.L?'أسرع':'أبطأ')+'. العدد ماتغيرش كتير.');
+  prev.L=S.L;prev.k=k;readouts();});
+$('I').addEventListener('input',()=>{S.I=+$('I').value;const up=S.I>prev.I;
+  if(K0()>0) setNote('<b>الشدة '+(up?'زادت':'قلّت')+':</b> فوتونات '+(up?'أكتر':'أقل')+' ← إلكترونات '+(up?'أكتر':'أقل')+' والعدّاد '+(up?'علي':'نزل')+'. لكن '+N('K₀')+' لسه '+(METALS[S.m].hidden?'زي ما هي':N(fmt(K0())))+'، والسرعة هي هي.');
+  else setNote('<b>'+(up?'علّيت':'وطّيت')+' الشدة... ولا إلكترون.</b> تعلية المصباح بتبعت فوتونات <b>أكتر</b>، مش فوتونات <b>أكبر</b>. غيّر اللون.');
+  prev.I=S.I;readouts();});
+$('metal').addEventListener('change',()=>{S.m=+$('metal').value;const M=METALS[S.m];prev.k=K0();
+  setNote(M.hidden?'<b>تحدي:</b> Φ للمعدن ده مستخبية. سجّل 3 قراءات أو أكتر بأطوال موجية مختلفة (فيها انبعاث)، والمنحنى هيحسبلك الميل ومقطع Φ. قارن الميل بـ h.'
+    :'<b>'+M.n+':</b> '+N('Φ = '+fmt(M.phi,1)+' ×10⁻¹⁹ J')+' ، يعني '+N('ν₀ = '+fmt(M.phi/H_)+' ×10¹⁴ Hz')+'، وأطول طول موجي يطلّع إلكترونات حوالي '+N(Math.round(1980/M.phi)+' nm')+'.');
+  readouts();});
+$('rec').addEventListener('click',()=>{S.rec.push({m:S.m,v:nu(),k:K0()});
+  const n=S.rec.filter(p=>p.m===S.m&&p.k>0).length;
+  setNote(K0()>0?'<b>اتسجلت قراءة</b> عند '+N('ν = '+fmt(nu())+' ×10¹⁴ Hz')+'. '+(n<2?'سجّل كمان واحدة بلون تاني عشان يترسم خطك.':'خطك المتقطّع اترسم: قارن ميله بـ '+N('h = 6.6×10⁻³⁴')+'.')
+    :'<b>اتسجلت قراءة '+N('K₀ = 0')+':</b> مفيش انبعاث هنا، فالنقطة على محور التردد. القراءات دي مابتدخلش في حساب الخط.');});
+$('clear').addEventListener('click',()=>{S.rec=S.rec.filter(p=>p.m!==S.m);readouts();});
+$('play').addEventListener('click',()=>{S.running=!S.running;$('play').textContent=S.running?'إيقاف مؤقت':'تشغيل';});
+$('slow').addEventListener('click',()=>{S.slow=!S.slow;$('slow').textContent=S.slow?'سرعة عادية':'تصوير بطيء';$('slow').setAttribute('aria-pressed',S.slow);});
+$('full').addEventListener('click',()=>{try{(document.fullscreenElement?document.exitFullscreen():root.requestFullscreen()).catch(()=>{});}catch(_){}});
+['cAll','cLine'].forEach(id=>$(id).addEventListener('change',()=>{}));
+
+// ---------- loop ----------
+let last=performance.now(),visible=true,tick=0;
+try{new IntersectionObserver(e=>{visible=e[0].isIntersecting;}).observe(root);}catch(_){}
+function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
+  if(visible){if(S.running&&geo.W){const k=S.slow?0.25:1;S.t+=dt*k;step(dt*k);}
+    drawStage();drawK();drawI();if(++tick%15===0)readouts();}
+  requestAnimationFrame(frame);}
+readouts();requestAnimationFrame(frame);
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>معمل عبور النهر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Reem+Kufi:wght@600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* محاكاة الدرس 1-1 — 100% PHYSICS. ملف واحد بيفتح في أي متصفح، ولرفعه على بلوجر استخدم blog/blogger-post.html */
+:root{--bg:#F4F7FB;--panel:#FFFFFF;--ink:#0F1E46;--muted:#55657E;--line:#D5DEEA;
+  --navy:#1E3A8A;--teal:#0D9488;--orange:#D97706;--red:#C0392B;--purple:#7C3AED;--grid:#E3EAF3;--stage:#FAFCFF;
+  --f-display:"Reem Kufi","IBM Plex Sans Arabic",Tahoma,sans-serif;
+  --f-body:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;--f-num:"IBM Plex Mono",ui-monospace,Consolas,monospace;}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0B1226;--panel:#121B36;--ink:#E6ECF8;--muted:#9AA9C4;--line:#24325A;
+  --navy:#7EA2FF;--teal:#2DD4BF;--orange:#F5A524;--red:#FF6B5B;--purple:#A78BFA;--grid:#1C2850;--stage:#0E1630;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B1226;--panel:#121B36;--ink:#E6ECF8;--muted:#9AA9C4;--line:#24325A;
+  --navy:#7EA2FF;--teal:#2DD4BF;--orange:#F5A524;--red:#FF6B5B;--purple:#A78BFA;--grid:#1C2850;--stage:#0E1630;color-scheme:dark}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55}
+.wrap{max-width:1180px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 28px max(16px,env(safe-area-inset-left,0px));display:grid;gap:14px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px;border-bottom:2px solid var(--navy);padding-bottom:10px}
+h1{margin:0;font-family:var(--f-display);font-size:clamp(22px,3.4vw,32px);color:var(--navy);text-wrap:balance}
+.brand{display:flex;gap:10px;align-items:baseline;color:var(--muted);font-size:13px}
+.brand b{font-family:var(--f-num);color:var(--navy);letter-spacing:.06em;direction:ltr}
+.lesson{color:var(--muted);font-size:14px;margin:2px 0 0}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);padding-top:10px}
+footer span:last-child{direction:ltr;font-family:var(--f-num)}
+/* مكونات مشتركة لكل محاكيات 100% PHYSICS — محصورة جوه .p100sim */
+.p100sim{display:grid;gap:14px;color:var(--ink);font-family:var(--f-body)}
+.p100sim *,.p100sim *::before,.p100sim *::after{box-sizing:border-box}
+.p100sim h2,.p100sim h3,.p100sim p{margin:0}
+.p100sim .bench{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}
+.p100sim .card{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.p100sim .stage{padding:10px;min-width:0;display:grid;gap:8px;grid-template-rows:1fr auto auto}
+.p100sim .cvwrap{position:relative;min-height:clamp(260px,34vw,360px)}
+.p100sim .cvwrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:8px;background:var(--stage)}
+.p100sim .hint{font-size:13px;color:var(--muted)}
+.p100sim .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.p100sim button,.p100sim .seg label{font:600 14px var(--f-body);border-radius:8px;border:1px solid var(--line);
+  background:var(--panel);color:var(--ink);padding:7px 12px;cursor:pointer;margin:0}
+.p100sim button:hover,.p100sim .seg label:hover{border-color:var(--navy)}
+.p100sim button:focus-visible,.p100sim input:focus-visible+label,.p100sim input[type=range]:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.p100sim button.primary{background:var(--navy);color:var(--panel);border-color:var(--navy)}
+.p100sim .seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.p100sim .seg input{position:absolute;opacity:0;pointer-events:none}
+.p100sim .seg label{border:0;border-radius:0}
+.p100sim .seg input:checked+label{background:var(--teal);color:var(--panel)}
+.p100sim .controls{padding:14px;display:grid;gap:14px;align-content:start}
+.p100sim .ctl{display:grid;gap:4px}
+.p100sim .ctl .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.p100sim .ctl .name{font-weight:700}
+.p100sim .ctl .val{font-family:var(--f-num);color:var(--navy);direction:ltr;font-variant-numeric:tabular-nums}
+.p100sim .ctl small{color:var(--muted);font-size:12px}
+.p100sim input[type=range]{width:100%;accent-color:var(--teal);margin:0}
+.p100sim .law{border:1.5px solid var(--navy);border-radius:10px;padding:10px 12px;background:color-mix(in srgb,var(--navy) 6%,var(--panel))}
+.p100sim .law .eq{font-family:var(--f-num);direction:ltr;text-align:center;font-size:15.5px;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.7}
+.p100sim .law .eq em{font-style:normal;color:var(--teal)}
+.p100sim .law .eq strong{color:var(--orange)}
+.p100sim .law p{margin:4px 0 0;font-size:13px;color:var(--muted);text-align:center}
+.p100sim .checks{display:grid;gap:6px;font-size:14px}
+.p100sim .checks label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.p100sim .checks input{accent-color:var(--teal);width:16px;height:16px;margin:0}
+.p100sim .note{border-inline-start:4px solid var(--orange);background:color-mix(in srgb,var(--orange) 9%,var(--panel));
+  padding:10px 12px;border-radius:8px;font-size:14px;min-height:3.2em}
+.p100sim .note b{color:var(--orange)}
+.p100sim .graphs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.p100sim .graph{padding:10px 12px;min-width:0;display:grid;gap:6px;align-content:start}
+.p100sim .graph h3{font-size:16px;font-family:var(--f-display);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;color:var(--ink)}
+.p100sim .graph h3 .tag{font-family:var(--f-num);direction:ltr;font-size:13px;padding:1px 8px;border-radius:999px;color:var(--panel);background:var(--navy)}
+.p100sim .graph h3 .tag.t{background:var(--teal)}
+.p100sim .graph p{font-size:13px;color:var(--muted)}
+.p100sim .graph canvas{width:100%;height:220px;display:block}
+.p100sim .readout{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;align-items:baseline}
+.p100sim .readout dt{color:var(--muted)}
+.p100sim .readout dd{margin:0;white-space:nowrap;font-size:13px;font-family:var(--f-num);direction:ltr;text-align:left;font-variant-numeric:tabular-nums;color:var(--ink)}
+.p100sim .readout dd.hi{color:var(--orange);font-weight:600}
+.p100sim .readout dd[dir=rtl]{direction:rtl;font-family:inherit;text-align:left}
+.p100sim select{font:600 14px var(--f-body);border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--panel);color:var(--ink);width:100%}
+.p100sim .bad{color:var(--red)!important}
+.p100sim .good{color:var(--teal)!important}
+.p100sim:fullscreen{background:var(--bg);padding:16px;overflow:auto}
+@media (max-width:860px){.p100sim .bench{grid-template-columns:1fr}.p100sim .graphs{grid-template-columns:1fr}}
+
+.p100sim .val,.p100sim .tag,.p100sim .eq,.p100sim dd,.p100sim bdi{unicode-bidi:isolate}
+.p100sim .note bdi,.p100sim dt bdi{direction:ltr;font-family:var(--f-num);font-size:.95em}
+.p100sim .graphs.one{grid-template-columns:1fr}
+.p100sim .tog{display:flex;flex-wrap:wrap;gap:6px}
+.p100sim [hidden]{display:none!important}
+
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>معمل عبور النهر</h1>
+      <p class="lesson">الدرس <bdi dir="ltr">1-1</bdi> — قارب بيعدّي نهر فيه تيار: غيّر سرعة القارب والتيار وزاوية المقدمة، وشوف المحصلة والزمن والانجراف. وفي الوضع التاني: المطر زي ما الراكب في القطر شايفه.</p>
+    </div>
+    <div class="brand"><span>إعداد الأستاذ/ أحمد الطوخي</span><b>100% PHYSICS</b></div>
+  </header>
+<div class="p100sim" id="rv-sim">
+  <section class="bench">
+    <div class="card stage">
+      <div class="cvwrap"><canvas id="rv-stage" aria-label="قارب بيعدّي نهر ومتجهات السرعة"></canvas></div>
+      <div class="toolbar">
+        <span class="seg" role="radiogroup" aria-label="الوضع">
+          <input type="radio" name="rv-m" id="rv-m0" value="0" checked><label for="rv-m0">عبور النهر</label>
+          <input type="radio" name="rv-m" id="rv-m1" value="1"><label for="rv-m1">المطر والقطر</label>
+        </span>
+        <button id="rv-go" class="primary" type="button">ابدأ من الأول</button>
+        <button id="rv-full" type="button">ملء الشاشة</button>
+      </div>
+      <div class="toolbar">
+        <button id="rv-p0" type="button">نحل سوا</button>
+        <button id="rv-p1" type="button">التيار اتضاعف</button>
+        <button id="rv-p2" type="button">إنت تحل: النقطة المقابلة</button>
+        <button id="rv-p3" type="button">إنت تحل: المطر</button>
+      </div>
+      <p class="hint" id="rv-hint">الأزرق = سرعة القارب في المية، الأحمر = التيار، البرتقالي = المحصلة (المسار الفعلي). الرسم من فوق.</p>
+    </div>
+    <aside class="card controls">
+      <div id="rv-gr" style="display:grid;gap:14px">
+        <div class="ctl"><div class="top"><span class="name">عرض النهر</span><span class="val" id="rv-vw"></span></div>
+          <input type="range" id="rv-w" min="20" max="300" step="10" value="60" aria-label="عرض النهر"></div>
+        <div class="ctl"><div class="top"><span class="name">سرعة القارب في المية</span><span class="val" id="rv-vb"></span></div>
+          <input type="range" id="rv-b" min="1" max="10" step="0.5" value="6" aria-label="سرعة القارب"></div>
+        <div class="ctl"><div class="top"><span class="name">سرعة التيار</span><span class="val" id="rv-vc"></span></div>
+          <input type="range" id="rv-c" min="0" max="6" step="0.5" value="3" aria-label="سرعة التيار"></div>
+        <div class="ctl"><div class="top"><span class="name">زاوية المقدمة عكس التيار α</span><span class="val" id="rv-va"></span></div>
+          <input type="range" id="rv-a" min="-60" max="80" step="1" value="0" aria-label="زاوية المقدمة"></div>
+      </div>
+      <div id="rv-gt" style="display:none;gap:14px">
+        <div class="ctl"><div class="top"><span class="name">سرعة المطر (رأسي)</span><span class="val" id="rv-vr"></span></div>
+          <input type="range" id="rv-r" min="2" max="15" step="0.5" value="8" aria-label="سرعة المطر"></div>
+        <div class="ctl"><div class="top"><span class="name">سرعة القطر</span><span class="val" id="rv-vt"></span></div>
+          <input type="range" id="rv-t" min="0" max="20" step="0.5" value="6" aria-label="سرعة القطر"></div>
+      </div>
+      <div class="law"><div class="eq" id="rv-eq"></div><p id="rv-eqT"></p></div>
+      <dl class="readout" id="rv-read"></dl>
+      <div class="note" id="rv-note"><b>سؤال الدرس:</b> المقدمة عمودية على الضفة، بس القارب بيرسى تحت. دوس «التيار اتضاعف»: الزمن اتغير؟</div>
+    </aside>
+  </section>
+  <section class="graphs one">
+    <div class="card graph">
+      <h3 id="rv-gh">الزمن والانجراف مع سرعة التيار <span class="tag">t , x – v<sub>c</sub></span></h3>
+      <p id="rv-gp">الزمن خط أفقي: التيار مالوش مركبة عبر النهر. الانجراف بيزيد مع التيار.</p>
+      <canvas id="rv-g" aria-label="رسم بياني"></canvas>
+    </div>
+  </section>
+</div>
+
+  <footer><span>محاكاة تعليمية لسلسلة مذكرات الدرس <bdi dir="ltr">1-1</bdi>: متجهات السرعة والسرعة النسبية</span><span>mrahmedeltoukhy.blogspot.com</span></footer>
+</div>
+<script>
+(()=>{
+/* معمل عبور النهر والسرعة النسبية — الدرس 1-1 */
+const $=id=>document.getElementById('rv-'+id);
+const root=$('sim');
+const fmt=(n,d=2)=>Number(n).toFixed(d);
+function sup(p){const s='⁰¹²³⁴⁵⁶⁷⁸⁹';return (p<0?'⁻':'')+String(Math.abs(p)).split('').map(d=>s[d]).join('');}
+const sci=(x,d=1)=>{if(!x)return '0';const p=Math.floor(Math.log10(Math.abs(x)));let m=x/Math.pow(10,p),q=p;if(+Math.abs(m).toFixed(d)>=10){m/=10;q++;}return q===0?m.toFixed(d):m.toFixed(d)+'×10'+sup(q);};
+const N=x=>'<bdi dir="ltr">'+x+'</bdi>';
+let colors={};
+function readColors(){const c=getComputedStyle(root);
+  ['ink','muted','line','navy','teal','orange','red','purple','grid','stage','panel'].forEach(k=>colors[k]=c.getPropertyValue('--'+k).trim());}
+readColors();
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readColors);
+  new MutationObserver(readColors).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});}catch(_){}
+function fit(cv){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;
+  if(cv.width!==Math.round(r.width*d)||cv.height!==Math.round(r.height*d)){cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);}
+  const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);return [g,r.width,r.height];}
+function text(g,s,x,y,col,align='center',font='600 13px "IBM Plex Mono",monospace'){g.fillStyle=col;g.direction=/[؀-ۿ]/.test(String(s))?'rtl':'ltr';g.font=font;g.textAlign=align;g.textBaseline='middle';g.fillText(s,x,y);}
+const AR='600 12px "IBM Plex Sans Arabic",sans-serif', MO='600 12px "IBM Plex Mono",monospace', SM='500 10px "IBM Plex Mono",monospace';
+function mix(g,ar,num,x,y,col,align='right'){g.font=AR;const wa=g.measureText(ar).width;g.font=MO;const wn=g.measureText(num).width;
+  const R=align==='right'?x:align==='center'?x+(wa+6+wn)/2:x+wa+6+wn;text(g,ar,R,y,col,'right',AR);text(g,num,R-wa-6,y,col,'right',MO);}
+function arrow(g,x1,y1,x2,y2,col,w=2,hd=8){g.strokeStyle=col;g.fillStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();
+  const a=Math.atan2(y2-y1,x2-x1);g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-hd*Math.cos(a-0.45),y2-hd*Math.sin(a-0.45));g.lineTo(x2-hd*Math.cos(a+0.45),y2-hd*Math.sin(a+0.45));g.closePath();g.fill();}
+function dotSym(g,x,y,r,col,out){g.strokeStyle=col;g.lineWidth=1.6;g.beginPath();g.arc(x,y,r,0,7);g.stroke();
+  if(out){g.fillStyle=col;g.beginPath();g.arc(x,y,r*0.28,0,7);g.fill();}else{const k=r*0.6;g.beginPath();g.moveTo(x-k,y-k);g.lineTo(x+k,y+k);g.moveTo(x+k,y-k);g.lineTo(x-k,y+k);g.stroke();}}
+// رسم بياني عام: axes(g,W,H,{x0,x1,y0,y1,xl,yl,xs,ys}) بيرجّع دوال التحويل
+function axes(g,W,H,o){const l=o.l||44,r=W-14,t=14,b=H-26,X=x=>l+(r-l)*(x-o.x0)/(o.x1-o.x0),Y=y=>b-(b-t)*(y-o.y0)/(o.y1-o.y0);
+  g.strokeStyle=colors.grid;g.lineWidth=1;
+  for(let x=o.x0;x<=o.x1+1e-9;x+=o.xs){g.beginPath();g.moveTo(X(x),t);g.lineTo(X(x),b);g.stroke();text(g,o.xf?o.xf(x):+x.toFixed(3),X(x),b+12,colors.muted,'center',SM);}
+  for(let y=o.y0;y<=o.y1+1e-9;y+=o.ys){g.beginPath();g.moveTo(l,Y(y));g.lineTo(r,Y(y));g.stroke();text(g,o.yf?o.yf(y):+y.toFixed(3),l-6,Y(y),colors.muted,'right',SM);}
+  g.strokeStyle=colors.muted;g.lineWidth=1.4;g.beginPath();g.moveTo(l,Y(Math.max(o.y0,Math.min(o.y1,0))));g.lineTo(r,Y(Math.max(o.y0,Math.min(o.y1,0))));g.moveTo(l,t);g.lineTo(l,b);g.stroke();
+  text(g,o.xl,r,b-10,colors.muted,'right','500 11px "IBM Plex Mono",monospace');text(g,o.yl,l+4,t+4,colors.muted,'left','500 11px "IBM Plex Mono",monospace');
+  return {X,Y,l,r,t,b};}
+function clip(g,a){g.save();g.beginPath();g.rect(a.l,a.t-2,a.r-a.l,a.b-a.t+4);g.clip();}
+let visible=true;try{new IntersectionObserver(e=>{visible=e[0].isIntersecting;}).observe(root);}catch(_){}
+function fullBtn(b){b.addEventListener('click',()=>{try{(document.fullscreenElement?document.exitFullscreen():root.requestFullscreen()).catch(()=>{});}catch(_){}});}
+function nice(x){if(x<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(x))),m=x/p;return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p;}
+function needle(g,x,y,tx,ty,len,a){g.globalAlpha=a;g.fillStyle=colors.red;g.beginPath();g.moveTo(x+tx*len,y+ty*len);g.lineTo(x-ty*2.5,y+tx*2.5);g.lineTo(x+ty*2.5,y-tx*2.5);g.closePath();g.fill();
+  g.fillStyle=colors.muted;g.beginPath();g.moveTo(x-tx*len,y-ty*len);g.lineTo(x-ty*2.5,y+tx*2.5);g.lineTo(x+ty*2.5,y-tx*2.5);g.closePath();g.fill();g.globalAlpha=1;}
+
+const S={m:0,w:60,b:6,c:3,a:0,r:8,t:6};const D2R=Math.PI/180;
+const cv=$('stage');let tau=0,hold=0,last=performance.now();
+function K(){const sa=Math.sin(S.a*D2R),ca=Math.cos(S.a*D2R),vx=S.c-S.b*sa,vy=S.b*ca,t=S.w/vy;return {vx,vy,t,x:vx*t,v:Math.hypot(vx,vy),beta:Math.atan2(vx,vy)/D2R};}
+const drops=[...Array(90)].map(()=>({x:Math.random(),y:Math.random(),u:Math.random(),v:Math.random()}));let trainX=0;
+function vecTri(g,ox,oy,k,v1,v2,lab1,lab2,lab3){ // v1 و v2 متجهات {x,y} بوحدة m/s (y لفوق)
+  const ax=ox+v1.x*k,ay=oy-v1.y*k,bx=ax+v2.x*k,by=ay-v2.y*k;
+  arrow(g,ox,oy,ax,ay,colors.navy,2.4,8);arrow(g,ax,ay,bx,by,colors.red,2.4,8);arrow(g,ox,oy,bx,by,colors.orange,2.8,9);
+  return {ax,ay,bx,by};}
+function inset(g,x,y,w,h){g.fillStyle=colors.panel;g.strokeStyle=colors.line;g.lineWidth=1;g.beginPath();g.roundRect?g.roundRect(x,y,w,h,8):g.rect(x,y,w,h);g.fill();g.stroke();}
+function drawRiver(g,W,H,dt){const nar=W<520,k=K(),top=34,bot=H-28,bandH=bot-top;
+  const s=Math.min(bandH/S.w,(W-(nar?70:110))/Math.max(Math.abs(k.x),1e-6)),rh=S.w*s,ry=top+(bandH-rh)/2,x0=k.x>=0?Math.max(nar?36:56,W/2-k.x*s/2):Math.min(W-(nar?36:56),W/2-k.x*s/2);
+  // تحريك القارب
+  const rate=Math.max(2.5,k.t/6);if(hold>0){hold-=dt;if(hold<=0)tau=0;}else{tau+=dt*rate;if(tau>=k.t){tau=k.t;hold=1.4;}}
+  // الضفتين والمية
+  g.fillStyle='rgba(120,150,90,0.22)';g.fillRect(0,0,W,ry);g.fillRect(0,ry+rh,W,H-ry-rh);
+  g.fillStyle='rgba(30,120,200,0.14)';g.fillRect(0,ry,W,rh);
+  g.strokeStyle=colors.muted;g.lineWidth=1.5;g.beginPath();g.moveTo(0,ry);g.lineTo(W,ry);g.moveTo(0,ry+rh);g.lineTo(W,ry+rh);g.stroke();
+  // أسهم التيار
+  if(S.c>0){const sp=70,off=(performance.now()/1000*S.c*14)%sp;g.globalAlpha=0.45;for(let yy=ry+rh*0.25;yy<ry+rh;yy+=Math.max(26,rh/3))for(let xx=-sp+off;xx<W;xx+=sp)arrow(g,xx,yy,xx+18,yy,colors.red,1.3,5);g.globalAlpha=1;}
+  // المرسى ونقطة الوصول
+  g.fillStyle=colors.teal;g.fillRect(x0-2,ry-16,3,16);g.beginPath();g.moveTo(x0+1,ry-16);g.lineTo(x0+13,ry-12);g.lineTo(x0+1,ry-8);g.fill();
+  text(g,'المرسى',x0+(k.x>=0?-6:18),ry-22,colors.teal,k.x>=0?'right':'left',AR);
+  const xl=x0+k.x*s;g.setLineDash([5,4]);g.strokeStyle=colors.orange;g.lineWidth=2;g.beginPath();g.moveTo(x0,ry+rh);g.lineTo(xl,ry);g.stroke();g.setLineDash([]);
+  if(Math.abs(k.x*s)>14){const yb=ry-6;g.strokeStyle=colors.red;g.lineWidth=1.4;g.beginPath();g.moveTo(x0,yb);g.lineTo(xl,yb);g.stroke();g.fillStyle=colors.red;g.beginPath();g.arc(xl,ry,4,0,7);g.fill();
+    mix(g,'الانجراف',fmt(Math.abs(k.x),1)+' m',(x0+xl)/2,ry-12-12,colors.red,'center');}
+  else text(g,'وصل للنقطة المقابلة ✓',x0+(nar?0:10),ry-40,colors.teal,nar?'center':'left',AR);
+  // عرض النهر
+  const wx=k.x>=0?x0-22:x0+22;g.strokeStyle=colors.muted;g.lineWidth=1;g.beginPath();g.moveTo(wx,ry);g.lineTo(wx,ry+rh);g.stroke();text(g,fmt(S.w,0)+' m',wx+(k.x>=0?-4:4),ry+rh/2,colors.muted,k.x>=0?'right':'left',SM);
+  // القارب
+  const bx=x0+k.vx*tau*s,by=ry+rh-k.vy*tau*s,h=-S.a*D2R;g.save();g.translate(bx,by);g.rotate(h);g.fillStyle=colors.navy;g.beginPath();g.moveTo(0,-13);g.lineTo(6,-3);g.lineTo(6,10);g.lineTo(-6,10);g.lineTo(-6,-3);g.closePath();g.fill();g.restore();
+  // الساعة
+  mix(g,'الزمن','t = '+fmt(tau,1)+' s',W-10,16,colors.ink,'right');
+  // مثلث المتجهات
+  const mv=Math.max(S.b,S.c,1),kk=Math.min(nar?9:13,(nar?60:84)/mv),iw=kk*(S.b+S.c)+26,ih=kk*S.b+34,ix=k.x>=0?W-iw-8:8,iy=H-ih-6;
+  inset(g,ix,iy,iw,ih);const ox=ix+13+(S.b*Math.sin(S.a*D2R)>0?kk*S.b*Math.sin(S.a*D2R):0),oy=iy+ih-12;
+  vecTri(g,ox,oy,kk,{x:-S.b*Math.sin(S.a*D2R),y:S.b*Math.cos(S.a*D2R)},{x:S.c,y:0});text(g,'المتجهات',ix+iw/2,iy+10,colors.muted,'center',SM.replace('500','600').replace('Mono','Sans Arabic'));}
+function drawRain(g,W,H,dt){const nar=W<520,pw=W/2,ph=H,kp=nar?9:13;trainX=(trainX+S.t*kp*dt)%(pw+120);
+  const panel=(x0,title,rel)=>{g.save();g.beginPath();g.rect(x0+4,4,pw-8,ph-8);g.clip();
+    // القطر
+    const ty=ph*0.62,tw=Math.min(pw*0.7,190),th=ph*0.26,tx=rel?x0+(pw-tw)/2:x0-120+trainX;
+    g.fillStyle='rgba(30,58,138,0.12)';g.strokeStyle=colors.navy;g.lineWidth=2;g.fillRect(tx,ty,tw,th);g.strokeRect(tx,ty,tw,th);
+    g.fillStyle=colors.panel;for(let i=0;i<3;i++){g.fillRect(tx+12+i*(tw-24)/3,ty+10,(tw-24)/3-10,th*0.4);}
+    g.fillStyle=colors.ink;[0.2,0.8].forEach(f=>{g.beginPath();g.arc(tx+tw*f,ty+th+6,6,0,7);g.fill();});
+    g.strokeStyle=colors.muted;g.lineWidth=1.5;g.beginPath();g.moveTo(x0,ty+th+12);g.lineTo(x0+pw,ty+th+12);g.stroke();
+    // المطر
+    const vx=rel?-S.t:0,vy=S.r,len=Math.min(22,3+1.4*Math.hypot(vx,vy)),ux=vx/Math.hypot(vx,vy),uy=vy/Math.hypot(vx,vy);
+    g.strokeStyle='rgba(40,110,220,0.75)';g.lineWidth=1.4;g.beginPath();
+    for(const d of drops){const px=x0+((rel?d.u:d.x)%1+1)%1*pw,py=((rel?d.v:d.y)%1)*ph*0.9;if(py>ty-2&&px>tx&&px<tx+tw)continue;g.moveTo(px,py);g.lineTo(px-ux*len,py-uy*len);}g.stroke();
+    if(!rel&&S.t>0)arrow(g,tx+tw/2-20,ty-14,tx+tw/2+20,ty-14,colors.red,2,7);
+    g.restore();text(g,title,x0+pw/2,16,colors.ink,'center',AR);};
+  for(const d of drops){d.y+=S.r*kp*dt/(ph*0.9);d.x+=0;d.v+=S.r*kp*dt/(ph*0.9);d.u-=S.t*kp*dt/pw;if(d.y>1){d.y-=1;d.x=Math.random();}if(d.v>1){d.v-=1;d.u=Math.random()*1.6;}if(d.u<0)d.u+=1.6;}
+  panel(pw,'من على الرصيف',false);panel(0,'من جوه القطر',true);
+  g.strokeStyle=colors.line;g.lineWidth=1;g.beginPath();g.moveTo(pw,8);g.lineTo(pw,H-8);g.stroke();
+  // مثلث المتجهات في لوحة القطر
+  const mv=Math.max(S.r,S.t,1),kk=Math.min(nar?5:8,(nar?50:80)/mv),iw=kk*S.t+30,ih=kk*S.r+26,ix=8,iy=nar?34:30;inset(g,ix,iy,iw,ih);
+  const ox=ix+iw-12,oy=iy+12;arrow(g,ox,oy,ox,oy+S.r*kk,colors.navy,2.2,7);arrow(g,ox,oy+S.r*kk,ox-S.t*kk,oy+S.r*kk,colors.red,2.2,7);arrow(g,ox,oy,ox-S.t*kk,oy+S.r*kk,colors.orange,2.6,8);}
+function drawStage(dt){const [g,W,H]=fit(cv);g.clearRect(0,0,W,H);S.m?drawRain(g,W,H,dt):drawRiver(g,W,H,dt);}
+function drawG(){const [g,W,H]=fit($('g'));g.clearRect(0,0,W,H);
+  if(S.m){const a=axes(g,W,H,{x0:0,x1:20,xs:W<520?5:2,y0:0,y1:90,ys:15,xl:'v (m/s)',yl:'θ (°)'});clip(g,a);g.strokeStyle=colors.orange;g.lineWidth=2.3;g.beginPath();for(let v=0;v<=20.001;v+=0.1){const y=Math.atan(v/S.r)/D2R;v?g.lineTo(a.X(v),a.Y(y)):g.moveTo(a.X(v),a.Y(y));}g.stroke();
+    g.fillStyle=colors.orange;g.beginPath();g.arc(a.X(S.t),a.Y(Math.atan(S.t/S.r)/D2R),6,0,7);g.fill();g.restore();return;}
+  const sa=Math.sin(S.a*D2R),vy=S.b*Math.cos(S.a*D2R),t=S.w/vy,dr=c=>(c-S.b*sa)*t,ys=[t,dr(0),dr(6),0],y0=Math.min(...ys),y1=Math.max(...ys),st=nice((y1-y0)/4)||1;
+  const a=axes(g,W,H,{x0:0,x1:6,xs:1,y0:Math.floor(y0/st)*st,y1:Math.ceil(y1*1.1/st)*st,ys:st,xl:'vc (m/s)',yl:'t (s) , x (m)'});clip(g,a);
+  g.lineWidth=2.3;g.strokeStyle=colors.navy;g.beginPath();g.moveTo(a.X(0),a.Y(t));g.lineTo(a.X(6),a.Y(t));g.stroke();
+  g.strokeStyle=colors.orange;g.beginPath();g.moveTo(a.X(0),a.Y(dr(0)));g.lineTo(a.X(6),a.Y(dr(6)));g.stroke();
+  [[t,colors.navy],[dr(S.c),colors.orange]].forEach(([y,c])=>{g.fillStyle=c;g.beginPath();g.arc(a.X(S.c),a.Y(y),6,0,7);g.fill();});g.restore();
+  mix(g,'الزمن','t',a.r-4,a.Y(t)-10,colors.navy,'right');mix(g,'الانجراف','x',a.r-4,Math.max(a.t+8,Math.min(a.b-8,a.Y(dr(6))+(dr(6)>t?14:-12))),colors.orange,'right');}
+function readouts(){$('vw').textContent=S.w+' m';$('vb').textContent=fmt(S.b,1)+' m/s';$('vc').textContent=fmt(S.c,1)+' m/s';$('va').textContent=fmt(S.a,0)+'°';$('vr').textContent=fmt(S.r,1)+' m/s';$('vt').textContent=fmt(S.t,1)+' m/s';
+  if(S.m){const v=Math.hypot(S.r,S.t),th=Math.atan(S.t/S.r)/D2R;
+    $('eq').innerHTML=N('v = √('+fmt(S.r,1)+'² + '+fmt(S.t,1)+'²) = <strong>'+fmt(v,1)+' m/s</strong>')+'<br>'+N('tanθ = '+fmt(S.t,1)+' / '+fmt(S.r,1)+' → θ = <strong>'+fmt(th,0)+'°</strong>');
+    $('eqT').innerHTML='السرعة النسبية = المرصود ناقص المراقب: '+N('v<sub>rain,train</sub> = v<sub>rain</sub> − v<sub>train</sub>')+'.';
+    $('read').innerHTML='<dt>سرعة المطر بالنسبة للراكب</dt><dd class="hi">'+fmt(v,1)+' m/s</dd><dt>زاوية الميل عن الرأسي θ</dt><dd>'+fmt(th,1)+'°</dd><dt>الاتجاه</dt><dd dir="rtl">'+(S.t>0?'مايل ناحية آخر القطر':'رأسي')+'</dd>';return;}
+  const k=K(),sa=Math.sin(S.a*D2R),ca=Math.cos(S.a*D2R),A=Math.abs(S.a)<0.5;
+  $('eq').innerHTML=N('t = w / v<sub>cross</sub> = '+fmt(S.w,0)+' / '+fmt(k.vy,1)+' = <strong>'+fmt(k.t,1)+' s</strong>')+'<br>'+N('x = '+(A?'v<sub>c</sub>':'(v<sub>c</sub> − v<sub>b</sub> sinα)')+' t = '+fmt(k.vx,1)+' × '+fmt(k.t,1)+' = <strong>'+fmt(k.x,1)+' m</strong>');
+  $('eqT').innerHTML=A?'المقدمة عمودية: '+N('v<sub>cross</sub> = v<sub>b</sub>')+' والمحصلة '+N('v = √(v<sub>b</sub>² + v<sub>c</sub>²)')+'.':'مركبة العبور '+N('v<sub>b</sub> cosα')+'، والمركبة الموازية للضفة '+N('v<sub>c</sub> − v<sub>b</sub> sinα')+'.';
+  $('read').innerHTML='<dt>مركبة العبور</dt><dd>'+fmt(k.vy,2)+' m/s</dd><dt>المركبة مع التيار</dt><dd>'+fmt(k.vx,2)+' m/s</dd><dt>السرعة المحصلة v</dt><dd>'+fmt(k.v,2)+' m/s</dd><dt>زمن العبور t</dt><dd class="hi">'+fmt(k.t,1)+' s</dd><dt>الانجراف x</dt><dd class="hi">'+fmt(k.x,1)+' m</dd><dt>زاوية المسار مع العمود</dt><dd>'+fmt(k.beta,1)+'°</dd>';}
+function setNote(x){$('note').innerHTML=x;}
+function mode(m){S.m=m;$('m'+m).checked=true;$('gr').style.display=m?'none':'grid';$('gt').style.display=m?'grid':'none';
+  $('gh').innerHTML=m?'زاوية ميل المطر مع سرعة القطر <span class="tag">θ – v</span>':'الزمن والانجراف مع سرعة التيار <span class="tag">t , x – v<sub>c</sub></span>';
+  $('gp').textContent=m?'كل ما القطر يسرع، المطر يبان مايل أكتر (tanθ = v_train / v_rain).':'الزمن خط أفقي: التيار مالوش مركبة عبر النهر. الانجراف بيزيد مع التيار.';
+  $('hint').textContent=m?'يمين: المطر زي ما واحد واقف على الرصيف شايفه. شمال: زي ما الراكب شايفه. الأزرق = المطر، الأحمر = عكس سرعة القطر، البرتقالي = المحصلة.':'الأزرق = سرعة القارب في المية، الأحمر = التيار، البرتقالي = المحصلة (المسار الفعلي). الرسم من فوق.';readouts();}
+function restart(){tau=0;hold=0;}
+const sl=(id,key,f)=>$(id).addEventListener('input',()=>{S[key]=+$(id).value;readouts();restart();if(f)f();});
+const chk=()=>{if(S.c>=S.b&&S.a>0)setNote('<b>مستحيل توصل للنقطة المقابلة:</b> التيار أسرع من القارب أو قده ('+N('v<sub>b</sub> sinα')+' عمره ما هيوصل لـ '+N('v<sub>c</sub>')+').');else if(S.c>0&&Math.abs(K().vx)<0.06)setNote('<b>وصل للنقطة المقابلة بالظبط!</b> '+N('sinα = v<sub>c</sub>/v<sub>b</sub> = '+fmt(S.c/S.b,2))+'.');};
+sl('w','w');sl('b','b',chk);sl('c','c',chk);sl('a','a',chk);sl('r','r');sl('t','t');
+document.querySelectorAll('input[name=rv-m]').forEach(el=>el.addEventListener('change',()=>{mode(+el.value);setNote(S.m?'<b>المطر والقطر:</b> المطر نازل رأسي، بس الراكب شايفه مايل لورا. زوّد سرعة القطر.':'<b>عبور النهر:</b> غيّر التيار وشوف الزمن والانجراف.');}));
+$('go').addEventListener('click',restart);
+function preset(o,msg){Object.assign(S,o);['w','b','c','a','r','t'].forEach(k=>{$(k).value=S[k];});mode(S.m);restart();setNote(msg);}
+$('p0').addEventListener('click',()=>preset({m:0,w:60,b:6,c:3,a:0},'<b>نحل سوا:</b> '+N('t = 60 / 6.0 = 10 s')+' ، الانجراف '+N('= 3.0 × 10 = 30 m')+' ، '+N('v = √(6.0² + 3.0²) = 6.7 m/s')+'.'));
+$('p1').addEventListener('click',()=>preset({m:0,w:60,b:6,c:6,a:0},'<b>التيار اتضاعف:</b> الزمن لسه '+N('10 s')+'! التيار مالوش مركبة عبر النهر. الانجراف بس اللي اتضاعف لـ '+N('60 m')+'.'));
+$('p2').addEventListener('click',()=>preset({m:0,w:240,b:5,c:3,a:Math.asin(0.6)/D2R},'<b>إنت تحل:</b> '+N('sinα = 3.0/5.0 = 0.6 → α ≈ 37°')+' عكس التيار، '+N('v<sub>cross</sub> = √(5² − 3²) = 4.0 m/s')+' ، '+N('t = 240/4.0 = 60 s')+'.'));
+$('p3').addEventListener('click',()=>preset({m:1,r:8,t:6},'<b>إنت تحل:</b> '+N('v = √(8.0² + 6.0²) = 10 m/s')+' ، '+N('tanθ = 6.0/8.0 → θ ≈ 37°')+' عن الرأسي، مايل ناحية آخر القطر.'));
+fullBtn($('full'));
+function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(visible){drawStage(dt);drawG();}requestAnimationFrame(frame);}
+mode(0);requestAnimationFrame(frame);
+})();
+
+</script>
+</body>
+</html>

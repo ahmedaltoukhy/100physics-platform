@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>منصة أستاذ الفيزياء</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+*,*::before,*::after{box-sizing:border-box}body{margin:0}img{max-width:100%}[hidden]{display:none!important}
+/* Layout: same system as the 100% PHYSICS notes and sims-index (navy / teal / orange / red, Reem Kufi + IBM Plex), gold logo on navy. */
+:root{
+  --bg:#F4F7FB;--panel:#FFFFFF;--ink:#0F1E46;--muted:#55657E;--line:#D5DEEA;--soft:#E0F2FE;
+  --navy:#1E3A8A;--navy-dark:#0F1E46;--teal:#0D9488;--orange:#C36B06;--red:#A33023;--purple:#7C3AED;
+  --on-navy:#FFFFFF;--gold:#C9A14A;
+  --f-display:"Reem Kufi","IBM Plex Sans Arabic",Tahoma,sans-serif;
+  --f-body:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;
+  --f-notes:"Amiri","Times New Roman",serif;
+  --f-num:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0B1226;--panel:#121B36;--ink:#E6ECF8;--muted:#9AA9C4;--line:#24325A;--soft:#16224A;
+  --navy:#7EA2FF;--navy-dark:#050A1C;--teal:#2DD4BF;--orange:#F5A524;--red:#FF7B6B;--purple:#A78BFA;--on-navy:#0B1226;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B1226;--panel:#121B36;--ink:#E6ECF8;--muted:#9AA9C4;--line:#24325A;--soft:#16224A;
+  --navy:#7EA2FF;--navy-dark:#050A1C;--teal:#2DD4BF;--orange:#F5A524;--red:#FF7B6B;--purple:#A78BFA;--on-navy:#0B1226;color-scheme:dark}
+
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.75}
+.page{direction:rtl}
+.wrap{max-width:1140px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);line-height:1.35;text-wrap:balance;margin:0;font-weight:700}
+h2{font-size:clamp(1.5rem,3vw,2.1rem);color:var(--navy)}
+h3{font-size:1.1rem}
+p{margin:0}
+a{color:var(--teal)}
+.num,.ltr{font-family:var(--f-num);direction:ltr;unicode-bidi:isolate}
+:focus-visible{outline:3px solid var(--orange);outline-offset:3px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.proto{background:var(--soft);font-size:.85rem;text-align:center;padding-block:8px;color:var(--muted)}
+
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--panel);border-bottom:2px solid var(--navy)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--panel)}
+.nav{display:flex;align-items:center;gap:18px;padding-block:10px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.brand img{width:48px;height:48px;border-radius:50%;background:#0F1E46;padding:2px}
+.brand b{display:block;font-family:var(--f-num);color:var(--navy);font-size:1rem;letter-spacing:.03em;direction:ltr;text-align:right}
+.brand small{display:block;color:var(--muted);font-size:.8rem;line-height:1.3}
+.nav ul{display:flex;gap:20px;list-style:none;margin:0 auto 0 0;padding:0}
+.nav ul a{color:var(--ink);text-decoration:none;font-weight:600}
+.nav ul a:hover{color:var(--navy)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:10px;padding:10px 18px;font:600 .95rem var(--f-body);cursor:pointer;text-decoration:none}
+.btn-main{background:var(--navy);color:var(--on-navy)}
+.btn-teal{background:var(--teal);color:var(--on-navy)}
+.btn-line{background:var(--panel);color:var(--navy);box-shadow:inset 0 0 0 1.5px var(--line)}
+@media (max-width:860px){.nav ul{display:none}.nav .btn{margin-inline-start:auto}}
+
+/* hero = the notes' lesson banner */
+.hero{padding-block:32px 8px}
+.banner{background:var(--soft);border:2px solid var(--navy);border-radius:14px;padding:28px;display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;box-shadow:0 10px 30px -18px rgba(15,30,70,.5)}
+.banner>*{min-width:0}
+.banner .logo{width:170px;height:170px;border-radius:50%;background:#0F1E46;padding:8px;box-shadow:0 0 0 4px var(--panel),0 0 0 6px var(--gold)}
+.grade{color:var(--muted);font-size:.95rem}
+.banner h1{font-family:var(--f-num);font-size:clamp(2.2rem,5.5vw,3.6rem);color:var(--navy);direction:ltr;text-align:right;letter-spacing:.01em;font-weight:600}
+.banner h1 span{color:var(--orange)}
+.byline{font-family:var(--f-display);font-size:1.3rem;color:var(--teal)}
+.lead{margin-top:10px;color:var(--muted);max-width:60ch}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pills span{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px 14px;font-size:.9rem}
+.pills b{font-family:var(--f-num);color:var(--navy);margin-inline-end:4px}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+@media (max-width:760px){.banner{grid-template-columns:1fr;justify-items:start;padding:20px}.banner .logo{width:120px;height:120px}}
+
+section{padding-block:48px;scroll-margin-top:80px}
+.sec-head{display:flex;justify-content:space-between;align-items:end;gap:12px 24px;flex-wrap:wrap;margin-bottom:22px;border-bottom:1.5px solid var(--teal);padding-bottom:10px}
+.sec-head h2{display:flex;align-items:center;gap:10px}
+.badge{display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 8px;border-radius:6px;background:var(--navy);color:var(--on-navy);font-family:var(--f-num);font-size:1rem}
+.sec-head p{color:var(--muted);max-width:56ch}
+
+/* chapters */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chip{border:1.5px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 14px;font:600 .9rem var(--f-body);color:color-mix(in srgb,var(--c) 70%,var(--ink));cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--c);color:#fff;border-color:var(--c)}
+.chaptitle{display:flex;justify-content:space-between;align-items:center;background:var(--c);color:#fff;border-radius:10px;padding:10px 16px;margin-bottom:14px;font-family:var(--f-display);font-size:1.15rem}
+.chaptitle em{font-style:normal;font-family:var(--f-body);font-size:.85rem;opacity:.9}
+.lessons{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.lesson{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:10px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;min-width:0;cursor:pointer;text-align:right;font:inherit;color:inherit}
+.lesson:hover{border-color:var(--c)}
+.lesson .badge{background:var(--c);color:#fff;font-size:.85rem;height:28px;min-width:40px}
+.lesson b{display:block;font-weight:600;line-height:1.5}
+.lesson small{color:var(--muted);font-size:.8rem}
+@media (max-width:900px){.lessons{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.lessons{grid-template-columns:1fr}}
+
+/* lesson page preview */
+.lp{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.lp-head{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.lp-head .ttl{display:flex;gap:10px;align-items:center}
+.lp-head h3{font-size:1.35rem;color:var(--navy)}
+.lp-head small{color:var(--muted);font-family:var(--f-num);direction:ltr}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding:8px 12px 0;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.tab{flex:none;border:0;background:none;padding:8px 14px;font:600 .92rem var(--f-body);color:var(--muted);border-bottom:3px solid transparent;cursor:pointer}
+.tab[aria-selected="true"]{color:var(--navy);border-bottom-color:var(--navy)}
+.panel{padding:20px}
+.notes-body{font-family:var(--f-notes);font-size:1.15rem;line-height:1.9;display:flex;flex-direction:column;gap:18px}
+.tbox{position:relative;border:1.3px solid var(--k);border-radius:10px;padding:22px 16px 12px;background:color-mix(in srgb,var(--k) 6%,var(--panel))}
+.tbox>.t{position:absolute;top:-13px;right:12px;background:var(--k);color:#fff;font:700 .9rem var(--f-body);padding:2px 12px;border-radius:6px}
+.tbox ol{margin:0;padding-inline-start:22px}
+.tbox ol li::marker{color:var(--teal);font-weight:700}
+.law{text-align:center;font-family:var(--f-num);font-size:1.25rem;direction:ltr}
+.law span{border:1.5px solid var(--ink);padding:2px 12px}
+.k-teal{--k:var(--teal)}.k-navy{--k:var(--navy)}.k-orange{--k:var(--orange)}.k-red{--k:var(--red)}
+.simframe{width:100%;height:640px;border:1px solid var(--line);border-radius:10px;background:var(--bg);display:block}
+.filelist{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.file{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.file small{color:var(--muted)}
+@media (max-width:600px){.filelist{grid-template-columns:1fr}.simframe{height:560px}}
+
+/* quiz */
+.quiz{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.q h3{font-family:var(--f-body);font-size:1rem;font-weight:600;margin-bottom:10px}
+.q h3 .badge{height:24px;min-width:24px;font-size:.8rem;margin-inline-end:10px;vertical-align:middle}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{display:flex;gap:8px;align-items:center;text-align:right;border:1.3px solid var(--line);background:var(--bg);border-radius:8px;padding:7px 12px;font:inherit;color:inherit;cursor:pointer}
+.opt b{font-family:var(--f-body);color:var(--navy);min-width:1.5em}
+.opt.ok{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 12%,var(--panel))}
+.opt.bad{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--panel))}
+.score{margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--soft);border:1.5px solid var(--navy);border-radius:10px;padding:10px 16px}
+.score b{font-family:var(--f-num);font-size:1.3rem;color:var(--navy)}
+@media (max-width:760px){.quiz{grid-template-columns:1fr}}
+
+/* parent band */
+.band{background:var(--navy-dark);color:#E6ECF8}
+.band h2{color:#fff}
+.band .sec-head{border-color:#2DD4BF}
+.band .sec-head p{color:#9AA9C4}
+.parent{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center}
+.parent>*{min-width:0}
+.parent ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.parent li::before{content:"◆ ";color:#F5A524}
+.msg{background:#e7ffdb;color:#10301a;border-radius:16px 16px 4px 16px;padding:16px 18px;max-width:380px;justify-self:center;font-size:.95rem}
+.msg h4{margin:0 0 8px;font-family:var(--f-display)}
+.msg table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.msg td{padding:4px 0;border-bottom:1px solid #10301a1a}
+.msg td:last-child{text-align:left;font-weight:600}
+@media (max-width:760px){.parent{grid-template-columns:1fr}}
+
+/* identity */
+.idg{display:grid;grid-template-columns:1fr 1.4fr;gap:16px}
+.idg>*{min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.card h3{color:var(--navy);margin-bottom:12px}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sw div{display:flex;gap:10px;align-items:center;font-size:.9rem;line-height:1.4}
+.sw i{width:38px;height:38px;border-radius:8px;flex:none}
+.sw code{display:block;font-family:var(--f-num);font-size:.78rem;color:var(--muted)}
+.logo-row{display:flex;gap:12px}
+.logo-row div{flex:1;border-radius:10px;display:grid;place-items:center;padding:14px}
+.logo-row img{width:110px;height:110px}
+@media (max-width:760px){.idg{grid-template-columns:1fr}}
+
+footer{border-top:2px solid var(--navy);background:var(--panel);padding-block:20px;color:var(--muted);font-size:.9rem}
+.foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.foot a{font-weight:600}
+</style>
+</head>
+<body>
+<div class="page" dir="rtl" lang="ar">
+<div class="proto"><div class="wrap">نموذج مبدئي للمنصة بنفس نسق مذكرات 100% PHYSICS. الدروس والمعمل والأسئلة حقيقية من ملفاتك، وتسجيل الدخول للعرض فقط.</div></div>
+
+<header class="top">
+  <div class="wrap nav">
+    <a class="brand" href="#top"><img src="logo-sm.png" alt=""><span><b>100% PHYSICS</b><small>إعداد الأستاذ/ أحمد الطوخي</small></span></a>
+    <ul>
+      <li><a href="#chapters">الفصول</a></li>
+      <li><a href="#lesson">صفحة الدرس</a></li>
+      <li><a href="#bank">بنك الأسئلة</a></li>
+      <li><a href="#parents">ولي الأمر</a></li>
+      <li><a href="#identity">الهوية</a></li>
+    </ul>
+    <a class="btn btn-main" href="#chapters">دخول الطالب</a>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <div class="banner">
+      <img class="logo" src="logo.png" alt="شعار الأستاذ أحمد الطوخي، أستاذ الفيزياء">
+      <div>
+        <p class="grade">الصف الثاني الثانوي (بكالوريا)</p>
+        <h1><span>100%</span> PHYSICS</h1>
+        <p class="byline">منصة الأستاذ أحمد الطوخي</p>
+        <p class="lead">المنهج كله في مكان واحد: شرح كل درس بالفيديو والمذكرة، ومعمل تجرّب فيه بإيدك، وامتحانات بتتصحح لوحدها، وولي الأمر بيتابع كل أسبوع.</p>
+        <div class="pills">
+          <span><b>7</b>فصول</span><span><b>45</b>درس</span><span><b>45</b>معمل تفاعلي</span><span><b>1538</b>سؤال بيتصحح لوحده</span><span><b>739</b>مذكرة PDF</span>
+        </div>
+        <div class="cta"><a class="btn btn-main" href="#chapters">ابدأ من الفصل الأول</a><a class="btn btn-teal" href="#lesson">جرّب درس عزم القوة</a></div>
+      </div>
+    </div>
+  </div>
+
+  <section id="chapters">
+    <div class="wrap">
+      <div class="sec-head"><h2><span class="badge">1</span>فصول المنهج</h2><p>اختار الفصل، وبعدين الدرس. كل درس فيه الشرح والفيديو والمعمل والواجب والامتحان.</p></div>
+      <div class="chips" id="chips" role="group" aria-label="الفصول"></div>
+      <div class="chaptitle" id="chaptitle"></div>
+      <div class="lessons" id="lessons"></div>
+    </div>
+  </section>
+
+  <section id="lesson" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><h2><span class="badge">2</span>صفحة الدرس</h2><p>مثال حقيقي من مذكراتك: الدرس 1-4. كل ملف في فولدر الدرس بقى تبويب.</p></div>
+      <div class="lp">
+        <div class="lp-head">
+          <div class="ttl"><span class="badge">1-4</span><div><h3>عزم القوة</h3><small>Moment of a Force</small></div></div>
+          <span style="color:var(--muted);font-size:.9rem">الفصل الأول: الميكانيكا</span>
+        </div>
+        <div class="tabs" role="tablist" id="tabs">
+          <button class="tab" role="tab" aria-selected="true" data-p="p-exp">الشرح</button>
+          <button class="tab" role="tab" aria-selected="false" data-p="p-lab">المعمل</button>
+          <button class="tab" role="tab" aria-selected="false" data-p="p-files">النشاط والواجب والمراجعة</button>
+          <button class="tab" role="tab" aria-selected="false" data-p="p-quiz">كويز ربع ساعة</button>
+        </div>
+        <div class="panel" id="p-exp">
+          <div class="notes-body">
+            <div class="tbox k-teal"><span class="t">بعد الدرس ده هتكون قادر إنك:</span>
+              <ol><li>تحسب <b>عزم القوة</b> = القوة × البعد العمودي عن نقطة الدوران.</li><li>تحدد <b>ذراع العزم</b> لقوة مايلة: <span class="ltr">d = L sinθ</span>.</li><li>تدّي العزم <b>إشارة</b>: موجب عكس عقارب الساعة، وسالب مع عقارب الساعة.</li></ol></div>
+            <div class="tbox k-navy"><span class="t">القانون</span><p class="law"><span>M = F d</span></p><p style="text-align:center;font-size:1rem">M بالـ <span class="ltr">N m</span> ، F بالـ <span class="ltr">N</span> ، d (البعد العمودي) بالـ <span class="ltr">m</span></p></div>
+            <div class="tbox k-red"><span class="t">N m مش جول!</span><p>وحدة العزم <span class="ltr">N m</span> ليها نفس الوحدات الأساسية بتاعة الجول، بس <b>ماينفعش</b> نكتبها جول: العزم بيقيس <b>تأثير دوراني</b>، والجول بيقيس <b>طاقة</b> منقولة أو مخزنة.</p></div>
+            <div class="tbox k-orange"><span class="t">فيديو شرح الدرس</span><p style="font-family:var(--f-body);font-size:.95rem">مكان فيديو الشرح من قناتك على يوتيوب، ومعاه مذكرة الشرح PDF (نسخة الطالب) للتحميل.</p></div>
+          </div>
+        </div>
+        <div class="panel" id="p-lab" hidden>
+          <iframe class="simframe" src="sims/1-4/torque-lab.html" title="معمل العزم" loading="lazy"></iframe>
+          <p style="margin-top:8px;font-size:.9rem;color:var(--muted)">ده معمل العزم بتاعك من فولدر الدرس، شغال جوه المنصة زي ما هو. <a href="sims/1-4/torque-lab.html">افتحه في صفحة لوحده</a></p>
+        </div>
+        <div class="panel" id="p-files" hidden>
+          <div class="filelist">
+            <div class="file"><span><b>مذكرة الشرح</b><br><small>نسخة الطالب PDF</small></span><span class="btn btn-line">تحميل</span></div>
+            <div class="file"><span><b>مذكرة نشاط الحصة</b><br><small>المحطات + فيديو حل النشاط</small></span><span class="btn btn-line">تحميل</span></div>
+            <div class="file"><span><b>مذكرة الواجب</b><br><small>بيتسلّم ويتصحح على المنصة</small></span><span class="btn btn-line">تحميل</span></div>
+            <div class="file"><span><b>مذكرة المراجعة</b><br><small>+ فيديو المراجعة</small></span><span class="btn btn-line">تحميل</span></div>
+            <div class="file"><span><b>امتحان قصير</b><br><small>إلكتروني بتصحيح فوري</small></span><span class="btn btn-line">ابدأ</span></div>
+            <div class="file"><span><b>عرض السبورة</b><br><small>للمدرس فقط</small></span><span class="btn btn-line">افتح</span></div>
+          </div>
+        </div>
+        <div class="panel" id="p-quiz" hidden><p style="color:var(--muted)">الكويز بيظهر هنا بنفس شكل بنك الأسئلة اللي تحت.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="bank" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><h2><span class="badge">3</span>بنك الأسئلة</h2><p>الـ 1538 سؤال بتوعك بيتصححوا جوه المنصة نفسها، والدرجة بتتسجل للطالب وبتوصل لولي الأمر. جرّب: دي 4 أسئلة حقيقية من الدرس 1-4.</p></div>
+      <div class="quiz" id="quiz"></div>
+      <div class="score"><span>درجتك: <b id="score">0 / 4</b></span><button class="btn btn-line" id="reset" type="button">أعد المحاولة</button></div>
+    </div>
+  </section>
+
+  <section id="parents" class="band">
+    <div class="wrap">
+      <div class="sec-head"><h2><span class="badge" style="background:#2DD4BF;color:#0B1226">4</span>ولي الأمر بيتابع</h2><p>تقرير أسبوعي على واتساب، من غير ما ولي الأمر يدخل المنصة.</p></div>
+      <div class="parent">
+        <ul><li>الدروس اللي اتشافت والمذكرات اللي اتحلت</li><li>درجات الكويزات والامتحانات</li><li>تنبيه لو الطالب اتأخر عن خطة المذاكرة (28 أسبوع)</li></ul>
+        <div class="msg"><h4>100% PHYSICS · تقرير الأسبوع (مثال)</h4>
+          <table><tr><td>الدروس المكتملة</td><td>1-4 ، 1-5</td></tr><tr><td>كويز عزم القوة (أ)</td><td>9 / 10</td></tr><tr><td>واجب اتزان القوى</td><td>اتسلّم</td></tr><tr><td>خطة المذاكرة</td><td>في الميعاد</td></tr></table></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="identity">
+    <div class="wrap">
+      <div class="sec-head"><h2><span class="badge">5</span>الهوية</h2><p>نفس ألوان وخطوط المذكرات ودليل المحاكيات، وشعارك الذهبي على الكحلي.</p></div>
+      <div class="idg">
+        <div class="card"><h3>الشعار</h3>
+          <div class="logo-row"><div style="background:#0F1E46"><img src="logo.png" alt="الشعار على الكحلي"></div><div style="background:#E0F2FE;border:1.5px solid #1E3A8A"><img src="logo.png" alt="الشعار على الأزرق الفاتح"></div></div></div>
+        <div class="card"><h3>الألوان (من phy100-core.sty)</h3>
+          <div class="sw">
+            <div><i style="background:#1E3A8A"></i><span>كحلي<code>تعريفات وقوانين</code></span></div>
+            <div><i style="background:#0D9488"></i><span>تركواز<code>تطبيق وتدريب</code></span></div>
+            <div><i style="background:#D97706"></i><span>برتقالي<code>انتبه / افتكر</code></span></div>
+            <div><i style="background:#C0392B"></i><span>أحمر<code>فخ امتحان</code></span></div>
+            <div><i style="background:#7C3AED"></i><span>بنفسجي<code>ركن الضحك</code></span></div>
+            <div><i style="background:#C9A14A"></i><span>ذهبي<code>الشعار فقط</code></span></div>
+          </div>
+          <h3 style="margin-top:16px">الخطوط</h3>
+          <p style="font-size:.95rem;color:var(--muted)"><span style="font-family:var(--f-display);color:var(--ink);font-size:1.1rem">Reem Kufi</span> للعناوين، و<span style="font-family:var(--f-notes);color:var(--ink);font-size:1.1rem">Amiri</span> لنص المذكرات، و<span style="color:var(--ink)">IBM Plex Sans Arabic</span> للواجهة، و<span class="num" style="color:var(--ink)">IBM Plex Mono</span> للأرقام.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap foot"><span>إعداد الأستاذ/ أحمد الطوخي · <span class="num">100% PHYSICS</span></span><span><a href="https://www.youtube.com/@100FZX">يوتيوب</a> · <a href="https://www.facebook.com/share/1DSS9dBS4S/">فيسبوك</a> · واتساب <span class="num">01007460108</span></span></div></footer>
+</div>
+<script>
+const LESSONS=[["1-1", "متجهات السرعة والسرعة النسبية", 31], ["1-2", "حركة المقذوفات الأفقية", 31], ["1-3", "حركة المقذوفات بزاوية", 31], ["1-4", "عزم القوة", 31], ["1-5", "اتزان القوى", 31], ["1-6", "القدرة والكفاءة", 31], ["1-7", "كمية التحرك والدفع", 31], ["1-8", "قانون حفظ كمية التحرك", 31], ["1-9", "كمية التحرك والطاقة الميكانيكية", 31], ["1-10", "الحركة الدائرية المنتظمة والقوة المركزية", 31], ["1-11", "الحركة الدائرية الأفقية والرأسية", 31], ["1-12", "قوانين كبلر والجاذبية الكونية", 31], ["2-1", "الحركة التوافقية البسيطة", 31], ["2-2", "المهتز الزنبركي (الكتلة والنابض)", 31], ["2-3", "البندول البسيط", 31], ["2-4", "الموجات الجيبية", 28], ["2-5", "تداخل الموجات والموجات الموقوفة", 31], ["2-6", "انكسار الموجات", 31], ["2-7", "تداخل موجات الصوت", 31], ["2-8", "تأثير دوبلر", 31], ["2-9", "الانكسار والانعكاس الكلي الداخلي", 31], ["2-10", "العدسات والصور", 31], ["2-11", "تجربة الشق المزدوج ليونج", 31], ["3-1", "قانون بويل–شارل", 35], ["3-2", "معادلة الحالة للغاز المثالي", 35], ["3-3", "حركة جزيئات الغاز", 35], ["3-4", "الطاقة الداخلية للغاز", 35], ["3-5", "تغيرات حالة الغاز والحرارة والشغل", 35], ["3-6", "السعة الحرارية المولية", 35], ["4-1", "قانون كولوم", 35], ["4-2", "المجال الكهربي", 35], ["4-3", "الجهد الكهربي", 35], ["4-4", "المجال الكهربي المنتظم وفرق الجهد", 35], ["4-5", "حركة الشحنات تحت تأثير القوة الكهروستاتيكية", 35], ["4-6", "المكثف", 35], ["5-1", "الأميتر والفولتميتر", 50], ["5-2", "قانونا كيرشوف", 50], ["6-1", "المجال المغناطيسي الناتج عن تيار كهربي", 37], ["6-2", "القوة المؤثرة على تيار كهربي في مجال مغناطيسي", 35], ["6-3", "حركة الجسيمات المشحونة في مجال مغناطيسي", 35], ["6-4", "الحث الكهرومغناطيسي", 37], ["6-5", "الحث الذاتي", 35], ["7-1", "الطبيعة الجسيمية للضوء", 43], ["7-2", "الأشعة السينية", 43], ["7-3", "موجات المادة", 43]];
+const QUIZ=[["قوة ⁦20 N⁩ عمودية على ذراع، على بعد ⁦0.50 m⁩ من محور الدوران. مقدار العزم:", ["⁦10 N m⁩", "⁦40 N m⁩", "⁦20 N m⁩", "⁦0.025 N m⁩"], "أ"], ["نفس القوة على نفس البعد بتعمل أكبر عزم لما الزاوية بينها وبين الذراع:", ["صفر", "⁦30°⁩", "⁦60°⁩", "⁦90°⁩"], "د"], ["لو زقيت باب عند المفصلات بالظبط، الباب مابيتحركش لأن:", ["القوة صغيرة", "الباب تقيل", "البعد العمودي صفر فالعزم صفر", "القوة عمودية على الباب"], "جـ"], ["مفتاح ربط صامولة العجلة بيفكّها بسهولة أكتر لو كان:", ["أقصر", "أطول", "من غير ذراع", "طوله مالوش علاقة"], "ب"]];
+</script>
+<script>
+(function(){
+  var CH=[["الميكانيكا","#1E3A8A"],["الاهتزازات والموجات","#0F837E"],["الغازات والحرارة","#C36B06"],["الكهربية الساكنة","#1E3A8A"],["التيار الكهربي والدوائر","#A33023"],["المغناطيسية والحث الكهرومغناطيسي","#7C3AED"],["الطبيعة الكمية للضوء والمادة","#0D9488"]];
+  var ORD=["الأول","الثاني","الثالث","الرابع","الخامس","السادس","السابع"];
+  var chips=document.getElementById('chips'),grid=document.getElementById('lessons'),tt=document.getElementById('chaptitle');
+  function show(i){
+    [].forEach.call(chips.children,function(c,j){c.setAttribute('aria-pressed',j===i)});
+    var ls=LESSONS.filter(function(l){return l[0].split('-')[0]==String(i+1)});
+    tt.style.setProperty('--c',CH[i][1]); grid.style.setProperty('--c',CH[i][1]);
+    tt.innerHTML='<span>الفصل '+ORD[i]+': '+CH[i][0]+'</span><em>'+ls.length+' دروس</em>';
+    grid.innerHTML=ls.map(function(l){return '<button class="lesson" type="button" onclick="location.hash=\'lesson\'"><span class="badge num">'+l[0]+'</span><span><b>'+l[1]+'</b><small>شرح · فيديو · معمل · '+l[2]+' سؤال</small></span></button>'}).join('');
+  }
+  CH.forEach(function(c,i){var b=document.createElement('button');b.className='chip';b.type='button';b.style.setProperty('--c',c[1]);b.innerHTML='<span class="num">'+(i+1)+'</span> '+c[0];b.onclick=function(){show(i)};chips.appendChild(b)});
+  show(0);
+
+  var tabs=document.querySelectorAll('#tabs .tab');
+  [].forEach.call(tabs,function(t){t.onclick=function(){[].forEach.call(tabs,function(x){x.setAttribute('aria-selected',x===t);document.getElementById(x.dataset.p).hidden=x!==t})}});
+
+  var L=["أ","ب","جـ","د"],qz=document.getElementById('quiz'),sc=document.getElementById('score');
+  function build(){
+    var got=0,done=0;
+    qz.innerHTML=QUIZ.map(function(q,i){return '<div class="q"><h3><span class="badge num">'+(i+1)+'</span>'+q[0]+'</h3><div class="opts">'+q[1].map(function(o,j){return '<button type="button" class="opt" data-q="'+i+'" data-a="'+L[j]+'"><b>'+L[j]+'</b><span>'+o+'</span></button>'}).join('')+'</div></div>'}).join('');
+    sc.textContent='0 / '+QUIZ.length;
+    [].forEach.call(qz.querySelectorAll('.opt'),function(b){b.onclick=function(){
+      var box=b.parentNode; if(box.dataset.done)return; box.dataset.done=1; done++;
+      var right=QUIZ[b.dataset.q][2];
+      [].forEach.call(box.children,function(o){if(o.dataset.a===right)o.classList.add('ok')});
+      if(b.dataset.a===right)got++; else b.classList.add('bad');
+      sc.textContent=got+' / '+QUIZ.length;
+    }});
+  }
+  document.getElementById('reset').onclick=build; build();
+})();
+</script>
+
+</body>
+</html>

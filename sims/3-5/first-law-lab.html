@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>معمل القانون الأول</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Reem+Kufi:wght@600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* محاكاة الدرس 3-5 — 100% PHYSICS. ملف واحد بيفتح في أي متصفح، ولرفعه على بلوجر استخدم blog/blogger-post.html */
+:root{--bg:#F4F7FB;--panel:#FFFFFF;--ink:#0F1E46;--muted:#55657E;--line:#D5DEEA;
+  --navy:#1E3A8A;--teal:#0D9488;--orange:#D97706;--red:#C0392B;--purple:#7C3AED;--grid:#E3EAF3;--stage:#FAFCFF;
+  --f-display:"Reem Kufi","IBM Plex Sans Arabic",Tahoma,sans-serif;
+  --f-body:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;--f-num:"IBM Plex Mono",ui-monospace,Consolas,monospace;}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0B1226;--panel:#121B36;--ink:#E6ECF8;--muted:#9AA9C4;--line:#24325A;
+  --navy:#7EA2FF;--teal:#2DD4BF;--orange:#F5A524;--red:#FF6B5B;--purple:#A78BFA;--grid:#1C2850;--stage:#0E1630;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B1226;--panel:#121B36;--ink:#E6ECF8;--muted:#9AA9C4;--line:#24325A;
+  --navy:#7EA2FF;--teal:#2DD4BF;--orange:#F5A524;--red:#FF6B5B;--purple:#A78BFA;--grid:#1C2850;--stage:#0E1630;color-scheme:dark}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55}
+.wrap{max-width:1180px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 28px max(16px,env(safe-area-inset-left,0px));display:grid;gap:14px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px;border-bottom:2px solid var(--navy);padding-bottom:10px}
+h1{margin:0;font-family:var(--f-display);font-size:clamp(22px,3.4vw,32px);color:var(--navy);text-wrap:balance}
+.brand{display:flex;gap:10px;align-items:baseline;color:var(--muted);font-size:13px}
+.brand b{font-family:var(--f-num);color:var(--navy);letter-spacing:.06em;direction:ltr}
+.lesson{color:var(--muted);font-size:14px;margin:2px 0 0}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);padding-top:10px}
+footer span:last-child{direction:ltr;font-family:var(--f-num)}
+/* مكونات مشتركة لكل محاكيات 100% PHYSICS — محصورة جوه .p100sim */
+.p100sim{display:grid;gap:14px;color:var(--ink);font-family:var(--f-body)}
+.p100sim *,.p100sim *::before,.p100sim *::after{box-sizing:border-box}
+.p100sim h2,.p100sim h3,.p100sim p{margin:0}
+.p100sim .bench{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}
+.p100sim .card{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.p100sim .stage{padding:10px;min-width:0;display:grid;gap:8px;grid-template-rows:1fr auto auto}
+.p100sim .cvwrap{position:relative;min-height:clamp(260px,34vw,360px)}
+.p100sim .cvwrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:8px;background:var(--stage)}
+.p100sim .hint{font-size:13px;color:var(--muted)}
+.p100sim .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.p100sim button,.p100sim .seg label{font:600 14px var(--f-body);border-radius:8px;border:1px solid var(--line);
+  background:var(--panel);color:var(--ink);padding:7px 12px;cursor:pointer;margin:0}
+.p100sim button:hover,.p100sim .seg label:hover{border-color:var(--navy)}
+.p100sim button:focus-visible,.p100sim input:focus-visible+label,.p100sim input[type=range]:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.p100sim button.primary{background:var(--navy);color:var(--panel);border-color:var(--navy)}
+.p100sim .seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.p100sim .seg input{position:absolute;opacity:0;pointer-events:none}
+.p100sim .seg label{border:0;border-radius:0}
+.p100sim .seg input:checked+label{background:var(--teal);color:var(--panel)}
+.p100sim .controls{padding:14px;display:grid;gap:14px;align-content:start}
+.p100sim .ctl{display:grid;gap:4px}
+.p100sim .ctl .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.p100sim .ctl .name{font-weight:700}
+.p100sim .ctl .val{font-family:var(--f-num);color:var(--navy);direction:ltr;font-variant-numeric:tabular-nums}
+.p100sim .ctl small{color:var(--muted);font-size:12px}
+.p100sim input[type=range]{width:100%;accent-color:var(--teal);margin:0}
+.p100sim .law{border:1.5px solid var(--navy);border-radius:10px;padding:10px 12px;background:color-mix(in srgb,var(--navy) 6%,var(--panel))}
+.p100sim .law .eq{font-family:var(--f-num);direction:ltr;text-align:center;font-size:15.5px;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.7}
+.p100sim .law .eq em{font-style:normal;color:var(--teal)}
+.p100sim .law .eq strong{color:var(--orange)}
+.p100sim .law p{margin:4px 0 0;font-size:13px;color:var(--muted);text-align:center}
+.p100sim .checks{display:grid;gap:6px;font-size:14px}
+.p100sim .checks label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.p100sim .checks input{accent-color:var(--teal);width:16px;height:16px;margin:0}
+.p100sim .note{border-inline-start:4px solid var(--orange);background:color-mix(in srgb,var(--orange) 9%,var(--panel));
+  padding:10px 12px;border-radius:8px;font-size:14px;min-height:3.2em}
+.p100sim .note b{color:var(--orange)}
+.p100sim .graphs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.p100sim .graph{padding:10px 12px;min-width:0;display:grid;gap:6px;align-content:start}
+.p100sim .graph h3{font-size:16px;font-family:var(--f-display);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;color:var(--ink)}
+.p100sim .graph h3 .tag{font-family:var(--f-num);direction:ltr;font-size:13px;padding:1px 8px;border-radius:999px;color:var(--panel);background:var(--navy)}
+.p100sim .graph h3 .tag.t{background:var(--teal)}
+.p100sim .graph p{font-size:13px;color:var(--muted)}
+.p100sim .graph canvas{width:100%;height:220px;display:block}
+.p100sim .readout{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;align-items:baseline}
+.p100sim .readout dt{color:var(--muted)}
+.p100sim .readout dd{margin:0;white-space:nowrap;font-size:13px;font-family:var(--f-num);direction:ltr;text-align:left;font-variant-numeric:tabular-nums;color:var(--ink)}
+.p100sim .readout dd.hi{color:var(--orange);font-weight:600}
+.p100sim select{font:600 14px var(--f-body);border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--panel);color:var(--ink);width:100%}
+.p100sim .bad{color:var(--red)!important}
+.p100sim .good{color:var(--teal)!important}
+.p100sim:fullscreen{background:var(--bg);padding:16px;overflow:auto}
+@media (max-width:860px){.p100sim .bench{grid-template-columns:1fr}.p100sim .graphs{grid-template-columns:1fr}}
+
+.p100sim .val,.p100sim .tag,.p100sim .eq,.p100sim dd,.p100sim bdi{unicode-bidi:isolate}
+.p100sim .note bdi,.p100sim dt bdi{direction:ltr;font-family:var(--f-num);font-size:.95em}
+.p100sim .graphs.one{grid-template-columns:1fr}
+.p100sim .tog{display:flex;flex-wrap:wrap;gap:6px}
+.p100sim [hidden]{display:none!important}
+
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>معمل القانون الأول</h1>
+      <p class="lesson">الدرس <bdi dir="ltr">3-5</bdi> — غاز في أسطوانة بمكبس: اختار نوع التغيير، وادّيله حرارة أو شغل، وشوف <bdi dir="ltr">Q</bdi> و <bdi dir="ltr">W</bdi> و <bdi dir="ltr">ΔU</bdi> والمسار والمساحة تحت الخط.</p>
+    </div>
+    <div class="brand"><span>إعداد الأستاذ/ أحمد الطوخي</span><b>100% PHYSICS</b></div>
+  </header>
+<div class="p100sim" id="hw-sim">
+  <section class="bench">
+    <div class="card stage">
+      <div class="cvwrap"><canvas id="hw-stage" aria-label="غاز في أسطوانة بمكبس، بياخد حرارة أو شغل"></canvas></div>
+      <div class="toolbar">
+        <span class="seg" role="radiogroup" aria-label="نوع التغيير">
+          <input type="radio" name="hw-k" id="hw-k0" value="0" checked><label for="hw-k0">ثابت الحجم</label>
+          <input type="radio" name="hw-k" id="hw-k1" value="1"><label for="hw-k1">ثابت الضغط</label>
+          <input type="radio" name="hw-k" id="hw-k2" value="2"><label for="hw-k2">أيزوثرمي</label>
+          <input type="radio" name="hw-k" id="hw-k3" value="3"><label for="hw-k3">أديباتي</label>
+        </span>
+      </div>
+      <div class="toolbar">
+        <button id="hw-e1" type="button">مثال i</button>
+        <button id="hw-e2" type="button">مثال ii</button>
+        <button id="hw-e3" type="button">مثال iii</button>
+        <button id="hw-wd" type="button">نحل سوا</button>
+        <button id="hw-tr" type="button">إنت تحل</button>
+        <button id="hw-pump" type="button">المنفاخ</button>
+        <button id="hw-full" type="button">ملء الشاشة</button>
+      </div>
+      <p class="hint">البداية: <bdi dir="ltr">1.0×10⁵ Pa</bdi> و <bdi dir="ltr">1.0 L</bdi> و <bdi dir="ltr">300 K</bdi> (غاز أحادي الذرة). بابين بس للطاقة: حرارة <bdi dir="ltr">Q</bdi> وشغل <bdi dir="ltr">W</bdi>.</p>
+    </div>
+    <aside class="card controls">
+      <div class="ctl" id="hw-cQ"><div class="top"><span class="name">الحرارة الداخلة Qin</span><span class="val" id="hw-vQ"></span></div>
+        <input type="range" id="hw-Q" min="-100" max="100" step="1" value="45" aria-label="الحرارة الداخلة بالجول"></div>
+      <div class="ctl" id="hw-cdV" hidden><div class="top"><span class="name">التغير في الحجم ΔV</span><span class="val" id="hw-vdV"></span></div>
+        <input type="range" id="hw-dV" min="-5" max="5" step="0.1" value="3" aria-label="التغير في الحجم"></div>
+      <div class="ctl" id="hw-cW" hidden><div class="top"><span class="name">الشغل على الغاز Win</span><span class="val" id="hw-vW"></span></div>
+        <input type="range" id="hw-W" min="-100" max="100" step="1" value="-45" aria-label="الشغل على الغاز بالجول"></div>
+      <div class="law"><div class="eq" id="hw-eq"></div><p id="hw-eqT"></p></div>
+      <dl class="readout" id="hw-read"></dl>
+      <div class="note" id="hw-note"><b>جرّب:</b> غيّر نوع التغيير، وشوف أنهي بند بيتشطب.</div>
+    </aside>
+  </section>
+  <section class="graphs one">
+    <div class="card graph">
+      <h3>المسار على رسم الضغط والحجم <span class="tag">p – V</span></h3>
+      <p>المساحة تحت المسار = الشغل اللي عمله الغاز (أخضر: تمدد، Wout موجب) أو اتعمل عليه (برتقالي: انضغاط).</p>
+      <canvas id="hw-g" aria-label="رسم بياني p–V للتغيير"></canvas>
+    </div>
+  </section>
+</div>
+
+  <footer><span>محاكاة تعليمية لسلسلة مذكرات الدرس <bdi dir="ltr">3-5</bdi>: الحرارة والشغل: القانون الأول</span><span>mrahmedeltoukhy.blogspot.com</span></footer>
+</div>
+<script>
+(()=>{
+/* معمل القانون الأول للديناميكا الحرارية — الدرس 3-5 */
+const $=id=>document.getElementById('hw-'+id);
+const root=$('sim');
+const fmt=(n,d=2)=>Number(n).toFixed(d);
+function sup(p){const s='⁰¹²³⁴⁵⁶⁷⁸⁹';return (p<0?'⁻':'')+String(Math.abs(p)).split('').map(d=>s[d]).join('');}
+const sci=(x,d=1)=>{if(!x)return '0';const p=Math.floor(Math.log10(Math.abs(x)));let m=x/Math.pow(10,p),q=p;if(+Math.abs(m).toFixed(d)>=10){m/=10;q++;}return q===0?m.toFixed(d):m.toFixed(d)+'×10'+sup(q);};
+const N=x=>'<bdi dir="ltr">'+x+'</bdi>';
+let colors={};
+function readColors(){const c=getComputedStyle(root);
+  ['ink','muted','line','navy','teal','orange','red','purple','grid','stage','panel'].forEach(k=>colors[k]=c.getPropertyValue('--'+k).trim());}
+readColors();
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readColors);
+  new MutationObserver(readColors).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});}catch(_){}
+function fit(cv){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;
+  if(cv.width!==Math.round(r.width*d)||cv.height!==Math.round(r.height*d)){cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);}
+  const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);return [g,r.width,r.height];}
+function text(g,s,x,y,col,align='center',font='600 13px "IBM Plex Mono",monospace'){g.fillStyle=col;g.direction=/[؀-ۿ]/.test(String(s))?'rtl':'ltr';g.font=font;g.textAlign=align;g.textBaseline='middle';g.fillText(s,x,y);}
+const AR='600 12px "IBM Plex Sans Arabic",sans-serif', MO='600 12px "IBM Plex Mono",monospace', SM='500 10px "IBM Plex Mono",monospace';
+function mix(g,ar,num,x,y,col,align='right'){g.font=AR;const wa=g.measureText(ar).width;g.font=MO;const wn=g.measureText(num).width;
+  const R=align==='right'?x:x+wa+6+wn;text(g,ar,R,y,col,'right',AR);text(g,num,R-wa-6,y,col,'right',MO);}
+function arrow(g,x1,y1,x2,y2,col,w=2,hd=8){g.strokeStyle=col;g.fillStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();
+  const a=Math.atan2(y2-y1,x2-x1);g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-hd*Math.cos(a-0.45),y2-hd*Math.sin(a-0.45));g.lineTo(x2-hd*Math.cos(a+0.45),y2-hd*Math.sin(a+0.45));g.closePath();g.fill();}
+function dotSym(g,x,y,r,col,out){g.strokeStyle=col;g.lineWidth=1.6;g.beginPath();g.arc(x,y,r,0,7);g.stroke();
+  if(out){g.fillStyle=col;g.beginPath();g.arc(x,y,r*0.28,0,7);g.fill();}else{const k=r*0.6;g.beginPath();g.moveTo(x-k,y-k);g.lineTo(x+k,y+k);g.moveTo(x+k,y-k);g.lineTo(x-k,y+k);g.stroke();}}
+// رسم بياني عام: axes(g,W,H,{x0,x1,y0,y1,xl,yl,xs,ys}) بيرجّع دوال التحويل
+function axes(g,W,H,o){const l=o.l||44,r=W-14,t=14,b=H-26,X=x=>l+(r-l)*(x-o.x0)/(o.x1-o.x0),Y=y=>b-(b-t)*(y-o.y0)/(o.y1-o.y0);
+  g.strokeStyle=colors.grid;g.lineWidth=1;
+  for(let x=o.x0;x<=o.x1+1e-9;x+=o.xs){g.beginPath();g.moveTo(X(x),t);g.lineTo(X(x),b);g.stroke();text(g,o.xf?o.xf(x):+x.toFixed(3),X(x),b+12,colors.muted,'center',SM);}
+  for(let y=o.y0;y<=o.y1+1e-9;y+=o.ys){g.beginPath();g.moveTo(l,Y(y));g.lineTo(r,Y(y));g.stroke();text(g,o.yf?o.yf(y):+y.toFixed(3),l-6,Y(y),colors.muted,'right',SM);}
+  g.strokeStyle=colors.muted;g.lineWidth=1.4;g.beginPath();g.moveTo(l,Y(Math.max(o.y0,Math.min(o.y1,0))));g.lineTo(r,Y(Math.max(o.y0,Math.min(o.y1,0))));g.moveTo(l,t);g.lineTo(l,b);g.stroke();
+  text(g,o.xl,r,b-10,colors.muted,'right','500 11px "IBM Plex Mono",monospace');text(g,o.yl,l+4,t+4,colors.muted,'left','500 11px "IBM Plex Mono",monospace');
+  return {X,Y,l,r,t,b};}
+function clip(g,a){g.save();g.beginPath();g.rect(a.l,a.t-2,a.r-a.l,a.b-a.t+4);g.clip();}
+let visible=true;try{new IntersectionObserver(e=>{visible=e[0].isIntersecting;}).observe(root);}catch(_){}
+function fullBtn(b){b.addEventListener('click',()=>{try{(document.fullscreenElement?document.exitFullscreen():root.requestFullscreen()).catch(()=>{});}catch(_){}});}
+function nice(x){if(x<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(x))),m=x/p;return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p;}
+function needle(g,x,y,tx,ty,len,a){g.globalAlpha=a;g.fillStyle=colors.red;g.beginPath();g.moveTo(x+tx*len,y+ty*len);g.lineTo(x-ty*2.5,y+tx*2.5);g.lineTo(x+ty*2.5,y-tx*2.5);g.closePath();g.fill();
+  g.fillStyle=colors.muted;g.beginPath();g.moveTo(x-tx*len,y-ty*len);g.lineTo(x-ty*2.5,y+tx*2.5);g.lineTo(x+ty*2.5,y-tx*2.5);g.closePath();g.fill();g.globalAlpha=1;}
+
+// جزيئات غاز متحركة (مشتركة بين محاكيات الوحدة التالتة)
+function gasMake(n){const P=[];for(let i=0;i<n;i++)P.push(gasOne());return P;}
+function gasOne(){const a=Math.random()*Math.PI*2,s=0.55+0.9*Math.sqrt(-2*Math.log(Math.random()+1e-9))*0.5;return {x:Math.random(),y:Math.random(),vx:Math.cos(a)*s,vy:Math.sin(a)*s};}
+function gasResize(P,n){while(P.length<n)P.push(gasOne());P.length=n;return P;}
+// sp: سرعة بوحدة (ارتفاع الصندوق/ثانية) ، asp = العرض/الارتفاع ، h: عدّاد الخبطات
+function gasStep(P,dt,sp,asp,h){P.forEach(p=>{p.x+=p.vx*sp*dt/asp;p.y+=p.vy*sp*dt;
+  if(p.x<0){p.x=-p.x;p.vx=Math.abs(p.vx);if(h)h.left=(h.left||0)+1;}if(p.x>1){p.x=2-p.x;p.vx=-Math.abs(p.vx);if(h)h.right=(h.right||0)+1;}
+  if(p.y<0){p.y=-p.y;p.vy=Math.abs(p.vy);if(h)h.top=(h.top||0)+1;}if(p.y>1){p.y=2-p.y;p.vy=-Math.abs(p.vy);if(h)h.bot=(h.bot||0)+1;}
+  p.x=Math.min(1,Math.max(0,p.x));p.y=Math.min(1,Math.max(0,p.y));});}
+function gasDraw(g,P,x,y,w,h,col,r){g.fillStyle=col;P.forEach(p=>{g.beginPath();g.arc(x+r+(w-2*r)*p.x,y+r+(h-2*r)*p.y,r,0,7);g.fill();});}
+// لون على قد الحرارة: أزرق بارد ← أحمر سخن
+function tcol(T){const f=Math.max(0,Math.min(1,(T-150)/500));return 'rgb('+Math.round(40+200*f)+','+Math.round(90+40*(1-Math.abs(f-0.5)*2))+','+Math.round(220-180*f)+')';}
+
+const R=8.31,p0=1e5,V0=1e-3,T0=300,n=p0*V0/(R*T0),PV=p0*V0;
+const S={k:0,Q:45,dV:3e-4,W:-45,s:0};
+const P=gasMake(40);
+const cv=$('stage');
+function calc(){const k=S.k;let Q,W,V,p,T;
+  if(k===0){Q=S.Q;W=0;V=V0;T=T0+Q/(1.5*n*R);p=n*R*T/V;}
+  else if(k===1){Q=S.Q;V=V0+S.dV;W=-p0*S.dV;p=p0;T=p*V/(n*R);}
+  else if(k===2){Q=S.Q;W=-Q;T=T0;V=V0*Math.exp(Q/PV);p=PV/V;}
+  else{Q=0;W=S.W;T=T0+W/(1.5*n*R);V=V0*Math.pow(T0/T,1.5);p=n*R*T/V;}
+  return {Q,W,dU:Q+W,V,p,T};}
+function path(s,c){const k=S.k;if(k===0)return [V0,p0+(c.p-p0)*s];if(k===1)return [V0+(c.V-V0)*s,p0];
+  const V=V0+(c.V-V0)*s;return [V,k===2?PV/V:p0*Math.pow(V0/V,5/3)];}
+function bars(g,x,y,w,h,c){const m=100,items=[['Qin',c.Q,colors.red],['Win',c.W,colors.teal],['ΔU',c.dU,colors.navy]],bh=Math.min(22,h/5),cx=x+w/2;
+  if(w<230){const bh2=14;g.strokeStyle=colors.muted;items.forEach(([l,v,col],i)=>{const yy=y+i*44,L=(w/2-4)*Math.max(-1.1,Math.min(1.1,v*S.s/m));
+    text(g,l,x,yy+6,col,'left',MO);text(g,(v>0?'+':'')+fmt(v*S.s,0)+' J',x+w,yy+6,col,'right',MO);g.fillStyle=colors.line;g.fillRect(x,yy+16,w,bh2);g.fillStyle=col;g.fillRect(Math.min(cx,cx+L),yy+16,Math.abs(L),bh2);g.fillStyle=colors.ink;g.fillRect(cx-1,yy+13,2,bh2+6);});return;}
+  g.strokeStyle=colors.muted;g.lineWidth=1;g.beginPath();g.moveTo(cx,y);g.lineTo(cx,y+items.length*(bh+16)+6);g.stroke();
+  items.forEach(([l,v,col],i)=>{const yy=y+8+i*(bh+16),L=(w/2-10)*Math.max(-1.2,Math.min(1.2,v*S.s/m));g.fillStyle=col;g.fillRect(Math.min(cx,cx+L),yy,Math.abs(L),bh);
+    text(g,l,x,yy+bh/2,col,'left',MO);text(g,(v>0?'+':'')+fmt(v*S.s,0)+' J',x+w,yy+bh/2,col,'right',MO);});}
+function drawStage(dt){const [g,W,H]=fit(cv);g.clearRect(0,0,W,H);const nar=W<520,c=calc();
+  S.s=Math.min(1,S.s+dt/2.2);const [Vn,pn]=path(S.s,c),Tn=pn*Vn/(n*R);
+  const cw=nar?W*0.36:Math.min(W*0.3,200),cx=nar?W*0.06+24:W*0.12,yb=H-54,hh=(H-120)*Vn/2.8e-3,yt=yb-hh;
+  if(S.k===3){g.fillStyle=colors.line;g.fillRect(cx-14,46,cw+28,yb-46+14);g.strokeStyle=colors.muted;g.lineWidth=1;for(let yy=50;yy<yb+12;yy+=8){g.beginPath();g.moveTo(cx-14,yy);g.lineTo(cx-4,yy+6);g.moveTo(cx+cw+4,yy);g.lineTo(cx+cw+14,yy+6);g.stroke();}text(g,'معزول',cx+cw/2,yb+26,colors.muted,'center',AR);}
+  g.fillStyle=colors.stage;g.fillRect(cx,yt,cw,hh);
+  gasStep(P,dt,0.8*Math.sqrt(Tn/300)*Math.min(2,150/hh),cw/hh);gasDraw(g,P,cx+2,yt+2,cw-4,hh-4,tcol(Tn),3);
+  g.strokeStyle=colors.ink;g.lineWidth=3;g.beginPath();g.moveTo(cx,46);g.lineTo(cx,yb);g.lineTo(cx+cw,yb);g.lineTo(cx+cw,46);g.stroke();
+  g.fillStyle=colors.muted;g.fillRect(cx+2,yt-12,cw-4,12);g.fillRect(cx+cw/2-4,Math.max(8,yt-46),8,Math.min(34,yt-12-8));
+  if(S.k===0){g.fillStyle=colors.red;[cx-8,cx+cw+2].forEach(x=>g.fillRect(x,yt-10,6,8));}
+  // حرارة
+  if(S.k!==3&&c.Q!==0&&S.s<1){const hot=c.Q>0,col=hot?colors.red:colors.teal;for(let i=0;i<3;i++){const x=cx+cw*(0.25+0.25*i);hot?arrow(g,x,yb+36,x,yb+6,col,2.5,8):arrow(g,x,yb+6,x,yb+36,col,2.5,8);}
+    text(g,hot?'Qin':'Qout',cx+cw+(nar?6:14),yb+22,col,'left',MO);}
+  if(S.k!==3&&c.Q!==0){g.fillStyle=c.Q>0?colors.red:colors.teal;g.globalAlpha=0.25;g.fillRect(cx,yb+40,cw,8);g.globalAlpha=1;}
+  // شغل
+  if(Math.abs(c.V-V0)>1e-6&&S.s<1){const up=c.V>V0;arrow(g,cx+cw+(nar?10:24),yt+(up?10:-30),cx+cw+(nar?10:24),yt+(up?-30:10),colors.orange,2.5,8);}
+  text(g,fmt(Tn,0)+' K',cx+cw/2,30,colors.ink,'center',MO);
+  if(nar){bars(g,cx+cw+40,40,W-(cx+cw+40)-8,H-90,c);}
+  else{bars(g,cx+cw+70,50,Math.min(320,W-(cx+cw+70)-20),H-100,c);
+    text(g,'V = '+fmt(Vn*1e3,2)+' L   p = '+sci(pn,2)+' Pa',cx+cw+70,H-30,colors.muted,'left',MO);}}
+function drawG(){const [g,W,H]=fit($('g'));g.clearRect(0,0,W,H);const c=calc();
+  const a=axes(g,W,H,{x0:0,x1:3,xs:0.5,y0:0,y1:4e5,ys:1e5,xl:'V (L)',yl:'p (Pa)',yf:y=>y?sci(y,1):'0',l:56});
+  clip(g,a);
+  // الأيزوثرم المرجعي
+  g.strokeStyle=colors.line;g.lineWidth=1;g.beginPath();for(let V=0.3e-3;V<=3e-3;V+=2e-5)V<0.31e-3?g.moveTo(a.X(V*1e3),a.Y(PV/V)):g.lineTo(a.X(V*1e3),a.Y(PV/V));g.stroke();
+  const pts=[];for(let i=0;i<=60;i++){const s=i/60*S.s;pts.push(path(s,c));}
+  if(Math.abs(c.V-V0)>1e-7){g.fillStyle=c.V>V0?colors.teal:colors.orange;g.globalAlpha=0.22;g.beginPath();g.moveTo(a.X(V0*1e3),a.Y(0));pts.forEach(([V,p])=>g.lineTo(a.X(V*1e3),a.Y(p)));g.lineTo(a.X(pts[pts.length-1][0]*1e3),a.Y(0));g.closePath();g.fill();g.globalAlpha=1;}
+  g.strokeStyle=colors.navy;g.lineWidth=2.6;g.beginPath();pts.forEach(([V,p],i)=>i?g.lineTo(a.X(V*1e3),a.Y(p)):g.moveTo(a.X(V*1e3),a.Y(p)));g.stroke();
+  g.fillStyle=colors.muted;g.beginPath();g.arc(a.X(1),a.Y(p0),5,0,7);g.fill();
+  const e=pts[pts.length-1];g.fillStyle=colors.red;g.beginPath();g.arc(a.X(e[0]*1e3),a.Y(e[1]),6,0,7);g.fill();g.restore();
+  text(g,'300 K',a.X(2.9),a.Y(PV/2.9e-3)-10,colors.muted,'right',SM);}
+const sg=v=>(v>0?'+':v<0?'−':'')+fmt(Math.abs(v),0);
+function readouts(){const c=calc(),k=S.k;
+  $('vQ').textContent=sg(S.Q)+' J';$('vdV').textContent=(S.dV>=0?'+':'−')+fmt(Math.abs(S.dV)*1e4,1)+'×10⁻⁴ m³';$('vW').textContent=sg(S.W)+' J';
+  $('cQ').hidden=k===3;$('cdV').hidden=k!==1;$('cW').hidden=k!==3;
+  $('eq').innerHTML=N('ΔU = Qin + Win')+'<br>'+N('= ('+sg(c.Q)+') + ('+sg(c.W)+') = <strong>'+sg(c.dU)+' J</strong>');
+  $('eqT').innerHTML=['ثابت الحجم: '+N('Wout = 0')+' ← '+N('ΔU = Qin'),'ثابت الضغط: '+N('Wout = pΔV = '+sg(-c.W)+' J')+' ← '+N('ΔU = Qin − pΔV'),'أيزوثرمي: '+N('T')+' ثابتة ← '+N('ΔU = 0')+' ← '+N('Qin = Wout'),'أديباتي: '+N('Qin = 0')+' ← '+N('ΔU = Win')][k];
+  const rows=[['الحرارة الداخلة Qin',sg(c.Q)+' J'],['الشغل على الغاز Win',sg(c.W)+' J'],['شغل الغاز Wout',sg(-c.W)+' J'],['التغير في الطاقة ΔU',sg(c.dU)+' J'],['الحرارة بعد T',fmt(c.T,0)+' K'],['الحجم بعد V',fmt(c.V*1e3,2)+' L'],['الضغط بعد p',sci(c.p,2)+' Pa']];
+  $('read').innerHTML=rows.map(([a,b],i)=>'<dt>'+a.replace(/([A-Za-zΔ][^؀-ۿ]*)$/,m=>N(m))+'</dt><dd'+(i===3?' class="hi"':'')+'>'+b+'</dd>').join('');}
+function setNote(x){$('note').innerHTML=x;}
+function go(){S.s=0;readouts();}
+$('Q').addEventListener('input',()=>{S.Q=+$('Q').value;go();});
+$('dV').addEventListener('input',()=>{S.dV=+$('dV').value*1e-4;go();});
+$('W').addEventListener('input',()=>{S.W=+$('W').value;go();const c=calc();setNote(c.W>0?'<b>انضغاط سريع:</b> شغل على الغاز ← '+N('ΔU > 0')+' ← الغاز <b>سخن</b> ('+N(fmt(c.T,0)+' K')+'). ده المنفاخ!':c.W<0?'<b>تمدد أديباتي:</b> الغاز عمل شغل من طاقته ← <b>برد</b> ('+N(fmt(c.T,0)+' K')+').':'');});
+const KN=['<b>ثابت الحجم:</b> المكبس مثبّت ← مفيش شغل، كل الحرارة راحت للطاقة الداخلية.','<b>ثابت الضغط:</b> جزء من الحرارة راح شغل '+N('pΔV')+' والباقي زوّد '+N('U')+'.','<b>أيزوثرمي:</b> '+N('T')+' ثابتة ← '+N('ΔU = 0')+'. الحرارة كلها اتحولت شغل. (الحرارة <b>مش</b> صفر!)','<b>أديباتي:</b> معزول (أو سريع جدًا) ← '+N('Q = 0')+'. الشغل بس اللي بيغيّر '+N('U')+'، و '+N('T')+' <b>بتتغير</b>.'];
+function setK(k){S.k=k;$('k'+k).checked=true;}
+document.querySelectorAll('input[name=hw-k]').forEach(el=>el.addEventListener('change',()=>{setK(+el.value);go();setNote(KN[S.k]);}));
+function preset(k,o,msg){setK(k);Object.assign(S,o);$('Q').value=S.Q;$('dV').value=S.dV*1e4;$('W').value=S.W;go();setNote(msg);}
+$('e1').addEventListener('click',()=>preset(0,{Q:45},'<b>مثال (i):</b> '+N('45 J')+' والحجم ثابت ← '+N('W = 0')+' و '+N('ΔU = 45 J')+'.'));
+$('e2').addEventListener('click',()=>preset(1,{Q:75,dV:3e-4},'<b>مثال (ii):</b> '+N('Wout = pΔV = 30 J')+' ← '+N('W = −30 J')+' و '+N('ΔU = 75 − 30 = 45 J')+'. شوف المساحة تحت الخط.'));
+$('e3').addEventListener('click',()=>preset(2,{Q:75},'<b>مثال (iii):</b> '+N('T')+' ثابتة ← '+N('ΔU = 0')+' ← '+N('W = −75 J')+'. الغاز حوّل الـ '+N('75 J')+' كلها شغل.'));
+$('wd').addEventListener('click',()=>preset(3,{W:-45},'<b>نحل سوا:</b> معزول ← '+N('Qin = 0')+'، عمل شغل '+N('45 J')+' ← '+N('Win = −45 J')+' ← '+N('ΔU = −45 J')+': الغاز <b>برد</b>.'));
+$('tr').addEventListener('click',()=>preset(1,{Q:60,dV:2e-4},'<b>إنت تحل:</b> '+N('Wout = 20 J')+' ← '+N('Win = −20 J')+' و '+N('ΔU = 60 − 20 = 40 J')+'.'));
+$('pump').addEventListener('click',()=>preset(3,{W:50},'<b>المنفاخ:</b> زقة سريعة ← الحرارة مالحقتش تعدّي ('+N('Q ≈ 0')+') ← الشغل كله راح لـ '+N('U')+' ← الغاز <b>سخن</b>.'));
+fullBtn($('full'));
+let last=performance.now();
+function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(visible){drawStage(dt);drawG();}requestAnimationFrame(frame);}
+go();requestAnimationFrame(frame);
+})();
+
+</script>
+</body>
+</html>

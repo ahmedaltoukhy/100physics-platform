@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>معمل البندولين</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Reem+Kufi:wght@600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* محاكاة الدرس 2-3 — 100% PHYSICS. ملف واحد بيفتح في أي متصفح، ولرفعه على بلوجر استخدم blog/blogger-post.html */
+:root{--bg:#F4F7FB;--panel:#FFFFFF;--ink:#0F1E46;--muted:#55657E;--line:#D5DEEA;
+  --navy:#1E3A8A;--teal:#0D9488;--orange:#D97706;--red:#C0392B;--purple:#7C3AED;--grid:#E3EAF3;--stage:#FAFCFF;
+  --f-display:"Reem Kufi","IBM Plex Sans Arabic",Tahoma,sans-serif;
+  --f-body:"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;--f-num:"IBM Plex Mono",ui-monospace,Consolas,monospace;}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0B1226;--panel:#121B36;--ink:#E6ECF8;--muted:#9AA9C4;--line:#24325A;
+  --navy:#7EA2FF;--teal:#2DD4BF;--orange:#F5A524;--red:#FF6B5B;--purple:#A78BFA;--grid:#1C2850;--stage:#0E1630;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B1226;--panel:#121B36;--ink:#E6ECF8;--muted:#9AA9C4;--line:#24325A;
+  --navy:#7EA2FF;--teal:#2DD4BF;--orange:#F5A524;--red:#FF6B5B;--purple:#A78BFA;--grid:#1C2850;--stage:#0E1630;color-scheme:dark}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55}
+.wrap{max-width:1180px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 28px max(16px,env(safe-area-inset-left,0px));display:grid;gap:14px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px;border-bottom:2px solid var(--navy);padding-bottom:10px}
+h1{margin:0;font-family:var(--f-display);font-size:clamp(22px,3.4vw,32px);color:var(--navy);text-wrap:balance}
+.brand{display:flex;gap:10px;align-items:baseline;color:var(--muted);font-size:13px}
+.brand b{font-family:var(--f-num);color:var(--navy);letter-spacing:.06em;direction:ltr}
+.lesson{color:var(--muted);font-size:14px;margin:2px 0 0}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:var(--muted);font-size:12.5px;border-top:1px solid var(--line);padding-top:10px}
+footer span:last-child{direction:ltr;font-family:var(--f-num)}
+/* مكونات مشتركة لكل محاكيات 100% PHYSICS — محصورة جوه .p100sim */
+.p100sim{display:grid;gap:14px;color:var(--ink);font-family:var(--f-body)}
+.p100sim *,.p100sim *::before,.p100sim *::after{box-sizing:border-box}
+.p100sim h2,.p100sim h3,.p100sim p{margin:0}
+.p100sim .bench{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}
+.p100sim .card{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.p100sim .stage{padding:10px;min-width:0;display:grid;gap:8px;grid-template-rows:1fr auto auto}
+.p100sim .cvwrap{position:relative;min-height:clamp(260px,34vw,360px)}
+.p100sim .cvwrap canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:8px;background:var(--stage)}
+.p100sim .hint{font-size:13px;color:var(--muted)}
+.p100sim .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.p100sim button,.p100sim .seg label{font:600 14px var(--f-body);border-radius:8px;border:1px solid var(--line);
+  background:var(--panel);color:var(--ink);padding:7px 12px;cursor:pointer;margin:0}
+.p100sim button:hover,.p100sim .seg label:hover{border-color:var(--navy)}
+.p100sim button:focus-visible,.p100sim input:focus-visible+label,.p100sim input[type=range]:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.p100sim button.primary{background:var(--navy);color:var(--panel);border-color:var(--navy)}
+.p100sim .seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.p100sim .seg input{position:absolute;opacity:0;pointer-events:none}
+.p100sim .seg label{border:0;border-radius:0}
+.p100sim .seg input:checked+label{background:var(--teal);color:var(--panel)}
+.p100sim .controls{padding:14px;display:grid;gap:14px;align-content:start}
+.p100sim .ctl{display:grid;gap:4px}
+.p100sim .ctl .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.p100sim .ctl .name{font-weight:700}
+.p100sim .ctl .val{font-family:var(--f-num);color:var(--navy);direction:ltr;font-variant-numeric:tabular-nums}
+.p100sim .ctl small{color:var(--muted);font-size:12px}
+.p100sim input[type=range]{width:100%;accent-color:var(--teal);margin:0}
+.p100sim .law{border:1.5px solid var(--navy);border-radius:10px;padding:10px 12px;background:color-mix(in srgb,var(--navy) 6%,var(--panel))}
+.p100sim .law .eq{font-family:var(--f-num);direction:ltr;text-align:center;font-size:15.5px;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.7}
+.p100sim .law .eq em{font-style:normal;color:var(--teal)}
+.p100sim .law .eq strong{color:var(--orange)}
+.p100sim .law p{margin:4px 0 0;font-size:13px;color:var(--muted);text-align:center}
+.p100sim .checks{display:grid;gap:6px;font-size:14px}
+.p100sim .checks label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.p100sim .checks input{accent-color:var(--teal);width:16px;height:16px;margin:0}
+.p100sim .note{border-inline-start:4px solid var(--orange);background:color-mix(in srgb,var(--orange) 9%,var(--panel));
+  padding:10px 12px;border-radius:8px;font-size:14px;min-height:3.2em}
+.p100sim .note b{color:var(--orange)}
+.p100sim .graphs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.p100sim .graph{padding:10px 12px;min-width:0;display:grid;gap:6px;align-content:start}
+.p100sim .graph h3{font-size:16px;font-family:var(--f-display);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;color:var(--ink)}
+.p100sim .graph h3 .tag{font-family:var(--f-num);direction:ltr;font-size:13px;padding:1px 8px;border-radius:999px;color:var(--panel);background:var(--navy)}
+.p100sim .graph h3 .tag.t{background:var(--teal)}
+.p100sim .graph p{font-size:13px;color:var(--muted)}
+.p100sim .graph canvas{width:100%;height:220px;display:block}
+.p100sim .readout{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:14px;align-items:baseline}
+.p100sim .readout dt{color:var(--muted)}
+.p100sim .readout dd{margin:0;white-space:nowrap;font-size:13px;font-family:var(--f-num);direction:ltr;text-align:left;font-variant-numeric:tabular-nums;color:var(--ink)}
+.p100sim .readout dd.hi{color:var(--orange);font-weight:600}
+.p100sim .readout dd[dir=rtl]{direction:rtl;font-family:inherit;text-align:left}
+.p100sim select{font:600 14px var(--f-body);border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--panel);color:var(--ink);width:100%}
+.p100sim .bad{color:var(--red)!important}
+.p100sim .good{color:var(--teal)!important}
+.p100sim:fullscreen{background:var(--bg);padding:16px;overflow:auto}
+@media (max-width:860px){.p100sim .bench{grid-template-columns:1fr}.p100sim .graphs{grid-template-columns:1fr}}
+
+.p100sim .val,.p100sim .tag,.p100sim .eq,.p100sim dd,.p100sim bdi{unicode-bidi:isolate}
+.p100sim .note bdi,.p100sim dt bdi{direction:ltr;font-family:var(--f-num);font-size:.95em}
+.p100sim .graphs.one{grid-template-columns:1fr}
+.p100sim .tog{display:flex;flex-wrap:wrap;gap:6px}
+.p100sim [hidden]{display:none!important}
+
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>معمل البندولين</h1>
+      <p class="lesson">الدرس <bdi dir="ltr">2-3</bdi> — بندولين جنب بعض: غيّر الطول والكتلة والزاوية والمكان (الأرض أو القمر)، واعدّ <bdi dir="ltr">10</bdi> اهتزازات واحسب <bdi dir="ltr">g</bdi>.</p>
+    </div>
+    <div class="brand"><span>إعداد الأستاذ/ أحمد الطوخي</span><b>100% PHYSICS</b></div>
+  </header>
+<div class="p100sim" id="pd-sim">
+  <section class="bench">
+    <div class="card stage">
+      <div class="cvwrap"><canvas id="pd-stage" aria-label="بندولين جنب بعض"></canvas></div>
+      <div class="toolbar">
+        <button id="pd-go" class="primary" type="button">سيب الاتنين</button>
+        <button id="pd-cnt" type="button">عدّ 10 اهتزازات لـ A</button>
+        <span class="seg" role="radiogroup" aria-label="سرعة العرض">
+          <input type="radio" name="pd-sp" id="pd-s1" value="1" checked><label for="pd-s1">حقيقي</label>
+          <input type="radio" name="pd-sp" id="pd-s4" value="4"><label for="pd-s4">أسرع ×4</label>
+        </span>
+        <button id="pd-full" type="button">ملء الشاشة</button>
+      </div>
+      <div class="toolbar">
+        <button id="pd-q" type="button">المرجيحتين</button>
+        <button id="pd-p0" type="button">مثال الكتاب</button>
+        <button id="pd-p1" type="button">نحل سوا</button>
+        <button id="pd-p2" type="button">إنت تحل</button>
+      </div>
+      <p class="hint">الحركة محسوبة بالمعادلة الكاملة (مش التقريب)، فتقدر تشوف إمتى القانون يبطّل يصلح.</p>
+    </div>
+    <aside class="card controls">
+      <div class="ctl"><div class="top"><span class="name">طول A</span><span class="val" id="pd-vL1"></span></div>
+        <input type="range" id="pd-L1" min="0.1" max="2.5" step="0.05" value="1.8" aria-label="طول البندول A"></div>
+      <div class="ctl"><div class="top"><span class="name">كتلة A</span><span class="val" id="pd-vm1"></span></div>
+        <input type="range" id="pd-m1" min="0.1" max="40" step="0.1" value="20" aria-label="كتلة البندول A"></div>
+      <div class="ctl"><div class="top"><span class="name">طول B</span><span class="val" id="pd-vL2"></span></div>
+        <input type="range" id="pd-L2" min="0.1" max="2.5" step="0.05" value="1.8" aria-label="طول البندول B"></div>
+      <div class="ctl"><div class="top"><span class="name">كتلة B</span><span class="val" id="pd-vm2"></span></div>
+        <input type="range" id="pd-m2" min="0.1" max="40" step="0.1" value="35" aria-label="كتلة البندول B"></div>
+      <div class="ctl"><div class="top"><span class="name">زاوية البداية θ₀</span><span class="val" id="pd-vth"></span></div>
+        <input type="range" id="pd-th" min="2" max="70" step="1" value="10" aria-label="زاوية البداية"></div>
+      <div class="ctl"><div class="top"><span class="name">المكان</span></div>
+        <select id="pd-gs" aria-label="عجلة الجاذبية"><option value="9.8" selected>الأرض: g = 9.8</option><option value="1.6">القمر: g = 1.6</option><option value="24.8">المشتري: g = 24.8</option></select></div>
+      <div class="law"><div class="eq" id="pd-eq"></div><p id="pd-eqT"></p></div>
+      <dl class="readout" id="pd-read"></dl>
+      <div class="note" id="pd-note"><b>المرجيحتين:</b> نفس الطول وكتل مختلفة. اضغط «سيب الاتنين».</div>
+    </aside>
+  </section>
+  <section class="graphs one">
+    <div class="card graph">
+      <h3>الزاوية مع الزمن <span class="tag">θ – t</span></h3>
+      <p>لو المنحنيين فوق بعض يبقى الزمن الدوري واحد. الطول الربع ← المنحنى أسرع مرتين.</p>
+      <canvas id="pd-g" aria-label="رسم بياني للزاوية مع الزمن"></canvas>
+    </div>
+  </section>
+</div>
+
+  <footer><span>محاكاة تعليمية لسلسلة مذكرات الدرس <bdi dir="ltr">2-3</bdi>: البندول البسيط</span><span>mrahmedeltoukhy.blogspot.com</span></footer>
+</div>
+<script>
+(()=>{
+/* معمل البندول البسيط — الدرس 2-3 */
+const $=id=>document.getElementById('pd-'+id);
+const root=$('sim');
+const fmt=(n,d=2)=>Number(n).toFixed(d);
+function sup(p){const s='⁰¹²³⁴⁵⁶⁷⁸⁹';return (p<0?'⁻':'')+String(Math.abs(p)).split('').map(d=>s[d]).join('');}
+const sci=(x,d=1)=>{if(!x)return '0';const p=Math.floor(Math.log10(Math.abs(x)));let m=x/Math.pow(10,p),q=p;if(+Math.abs(m).toFixed(d)>=10){m/=10;q++;}return q===0?m.toFixed(d):m.toFixed(d)+'×10'+sup(q);};
+const N=x=>'<bdi dir="ltr">'+x+'</bdi>';
+let colors={};
+function readColors(){const c=getComputedStyle(root);
+  ['ink','muted','line','navy','teal','orange','red','purple','grid','stage','panel'].forEach(k=>colors[k]=c.getPropertyValue('--'+k).trim());}
+readColors();
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readColors);
+  new MutationObserver(readColors).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});}catch(_){}
+function fit(cv){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;
+  if(cv.width!==Math.round(r.width*d)||cv.height!==Math.round(r.height*d)){cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);}
+  const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);return [g,r.width,r.height];}
+function text(g,s,x,y,col,align='center',font='600 13px "IBM Plex Mono",monospace'){g.fillStyle=col;g.direction=/[؀-ۿ]/.test(String(s))?'rtl':'ltr';g.font=font;g.textAlign=align;g.textBaseline='middle';g.fillText(s,x,y);}
+const AR='600 12px "IBM Plex Sans Arabic",sans-serif', MO='600 12px "IBM Plex Mono",monospace', SM='500 10px "IBM Plex Mono",monospace';
+function mix(g,ar,num,x,y,col,align='right'){g.font=AR;const wa=g.measureText(ar).width;g.font=MO;const wn=g.measureText(num).width;
+  const R=align==='right'?x:x+wa+6+wn;text(g,ar,R,y,col,'right',AR);text(g,num,R-wa-6,y,col,'right',MO);}
+function arrow(g,x1,y1,x2,y2,col,w=2,hd=8){g.strokeStyle=col;g.fillStyle=col;g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();
+  const a=Math.atan2(y2-y1,x2-x1);g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-hd*Math.cos(a-0.45),y2-hd*Math.sin(a-0.45));g.lineTo(x2-hd*Math.cos(a+0.45),y2-hd*Math.sin(a+0.45));g.closePath();g.fill();}
+function dotSym(g,x,y,r,col,out){g.strokeStyle=col;g.lineWidth=1.6;g.beginPath();g.arc(x,y,r,0,7);g.stroke();
+  if(out){g.fillStyle=col;g.beginPath();g.arc(x,y,r*0.28,0,7);g.fill();}else{const k=r*0.6;g.beginPath();g.moveTo(x-k,y-k);g.lineTo(x+k,y+k);g.moveTo(x+k,y-k);g.lineTo(x-k,y+k);g.stroke();}}
+// رسم بياني عام: axes(g,W,H,{x0,x1,y0,y1,xl,yl,xs,ys}) بيرجّع دوال التحويل
+function axes(g,W,H,o){const l=o.l||44,r=W-14,t=14,b=H-26,X=x=>l+(r-l)*(x-o.x0)/(o.x1-o.x0),Y=y=>b-(b-t)*(y-o.y0)/(o.y1-o.y0);
+  g.strokeStyle=colors.grid;g.lineWidth=1;
+  for(let x=o.x0;x<=o.x1+1e-9;x+=o.xs){g.beginPath();g.moveTo(X(x),t);g.lineTo(X(x),b);g.stroke();text(g,o.xf?o.xf(x):+x.toFixed(3),X(x),b+12,colors.muted,'center',SM);}
+  for(let y=o.y0;y<=o.y1+1e-9;y+=o.ys){g.beginPath();g.moveTo(l,Y(y));g.lineTo(r,Y(y));g.stroke();text(g,o.yf?o.yf(y):+y.toFixed(3),l-6,Y(y),colors.muted,'right',SM);}
+  g.strokeStyle=colors.muted;g.lineWidth=1.4;g.beginPath();g.moveTo(l,Y(Math.max(o.y0,Math.min(o.y1,0))));g.lineTo(r,Y(Math.max(o.y0,Math.min(o.y1,0))));g.moveTo(l,t);g.lineTo(l,b);g.stroke();
+  text(g,o.xl,r,b-10,colors.muted,'right','500 11px "IBM Plex Mono",monospace');text(g,o.yl,l+4,t+4,colors.muted,'left','500 11px "IBM Plex Mono",monospace');
+  return {X,Y,l,r,t,b};}
+function clip(g,a){g.save();g.beginPath();g.rect(a.l,a.t-2,a.r-a.l,a.b-a.t+4);g.clip();}
+let visible=true;try{new IntersectionObserver(e=>{visible=e[0].isIntersecting;}).observe(root);}catch(_){}
+function fullBtn(b){b.addEventListener('click',()=>{try{(document.fullscreenElement?document.exitFullscreen():root.requestFullscreen()).catch(()=>{});}catch(_){}});}
+function nice(x){if(x<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(x))),m=x/p;return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p;}
+function needle(g,x,y,tx,ty,len,a){g.globalAlpha=a;g.fillStyle=colors.red;g.beginPath();g.moveTo(x+tx*len,y+ty*len);g.lineTo(x-ty*2.5,y+tx*2.5);g.lineTo(x+ty*2.5,y-tx*2.5);g.closePath();g.fill();
+  g.fillStyle=colors.muted;g.beginPath();g.moveTo(x-tx*len,y-ty*len);g.lineTo(x-ty*2.5,y+tx*2.5);g.lineTo(x+ty*2.5,y-tx*2.5);g.closePath();g.fill();g.globalAlpha=1;}
+
+const S={L1:1.8,m1:20,L2:1.8,m2:35,th:10,g:9.8,sp:1,run:false,t:0,count:false,n:0,tc:null,hist:[]};
+const P=[{th:0,w:0},{th:0,w:0}];let lastPeak=null,Tm=null;
+const Tf=L=>2*Math.PI*Math.sqrt(L/S.g);
+function reset(run){const a=S.th*Math.PI/180;P.forEach(p=>{p.th=a;p.w=0;});S.t=0;S.hist=[];lastPeak=0;Tm=null;S.n=0;S.tc=null;S.run=run;$('go').textContent=run?'وقّف':'سيب الاتنين';}
+function acc(th,L){return -(S.g/L)*Math.sin(th);}
+function step(p,L,h){const k1v=acc(p.th,L),k1x=p.w,k2v=acc(p.th+k1x*h/2,L),k2x=p.w+k1v*h/2,k3v=acc(p.th+k2x*h/2,L),k3x=p.w+k2v*h/2,k4v=acc(p.th+k3x*h,L),k4x=p.w+k3v*h;
+  p.th+=h/6*(k1x+2*k2x+2*k3x+k4x);p.w+=h/6*(k1v+2*k2v+2*k3v+k4v);}
+function advance(dt){const n=Math.ceil(dt/0.002),h=dt/n;for(let i=0;i<n;i++){const w0=P[0].w;step(P[0],S.L1,h);step(P[1],S.L2,h);S.t+=h;
+    if(w0>0&&P[0].w<=0){ // قمة ناحية +θ = اهتزازة كاملة
+      Tm=S.t-lastPeak;lastPeak=S.t;if(S.count&&S.tc==null){S.n++;if(S.n>=10){S.tc=S.t;S.count=false;setNote('<b>10 اهتزازات في '+N(fmt(S.tc,1)+' s')+'</b> ← '+N('T = '+fmt(S.tc/10,2)+' s')+' ← '+N('g = 4π²L/T² = '+fmt(4*Math.PI*Math.PI*S.L1/Math.pow(S.tc/10,2),1)+' m/s²')+'.');}}}}
+  S.hist.push([S.t,P[0].th,P[1].th]);if(S.hist.length>1500)S.hist.shift();}
+const cv=$('stage');
+function drawStage(){const [g,W,H]=fit(cv);g.clearRect(0,0,W,H);const nar=W<520,top=30,sc=(H-top-40)/2.6;
+  g.fillStyle=colors.line;g.fillRect(W*0.1,top-10,W*0.8,10);
+  [[P[0],S.L1,S.m1,'A',colors.navy,W*(nar?0.68:0.64)],[P[1],S.L2,S.m2,'B',colors.orange,W*(nar?0.3:0.36)]].forEach(([p,L,m,l,c,x])=>{
+    const bx=x+L*sc*Math.sin(p.th),by=top+L*sc*Math.cos(p.th),r=6+Math.cbrt(m)*3.2;
+    g.setLineDash([3,4]);g.strokeStyle=colors.line;g.lineWidth=1;g.beginPath();g.moveTo(x,top);g.lineTo(x,top+L*sc+r+6);g.stroke();g.setLineDash([]);
+    g.strokeStyle=colors.ink;g.lineWidth=1.6;g.beginPath();g.moveTo(x,top);g.lineTo(bx,by);g.stroke();
+    g.fillStyle=c;g.beginPath();g.arc(bx,by,r,0,7);g.fill();text(g,l,bx,by,colors.panel,'center','700 12px "IBM Plex Mono",monospace');
+    text(g,fmt(L,2)+' m · '+fmt(m,1)+' kg',x,H-12,c,'center',SM);});
+  text(g,'t = '+fmt(S.t,2)+' s',12,top+16,colors.ink,'left',MO);
+  if(S.count||S.tc!=null)mix(g,'عدد اهتزازات A:',String(S.n),W-12,top+16,colors.orange,'right');}
+function drawG(){const [g,W,H]=fit($('g'));g.clearRect(0,0,W,H);const span=Math.max(3*Tf(Math.max(S.L1,S.L2)),2),t1=Math.max(span,S.t),t0=t1-span,ym=Math.ceil(S.th/5)*5+5;
+  const a=axes(g,W,H,{x0:0,x1:span,xs:nice(span/6),y0:-ym,y1:ym,ys:ym/3,xl:'t (s)',yl:'θ (°)',xf:v=>+(v+t0).toFixed(1),yf:v=>Math.round(v)});
+  clip(g,a);[[1,colors.navy,[]],[2,colors.orange,[7,4]]].forEach(([k,c,d])=>{g.strokeStyle=c;g.lineWidth=2.3;g.setLineDash(d);g.beginPath();let f=true;S.hist.forEach(h=>{if(h[0]<t0)return;const X=a.X(h[0]-t0),Y=a.Y(h[k]*180/Math.PI);f?g.moveTo(X,Y):g.lineTo(X,Y);f=false;});g.stroke();g.setLineDash([]);});g.restore();
+  text(g,'A',a.r-4,a.t+8,colors.navy,'right',MO);text(g,'B',a.r-20,a.t+8,colors.orange,'right',MO);}
+function readouts(){const T1=Tf(S.L1),T2=Tf(S.L2);
+  $('vL1').textContent=fmt(S.L1,2)+' m';$('vm1').textContent=fmt(S.m1,1)+' kg';$('vL2').textContent=fmt(S.L2,2)+' m';$('vm2').textContent=fmt(S.m2,1)+' kg';$('vth').textContent=S.th+'°';
+  $('eq').innerHTML=N('TA = 2π√(L/g) = 2π√('+fmt(S.L1,2)+'/'+S.g+') = <strong>'+fmt(T1,2)+' s</strong>')+'<br>'+N('TB = <strong>'+fmt(T2,2)+' s</strong>');
+  $('eqT').innerHTML='مفيش '+N('m')+' في القانون. '+N('T ∝ √L')+' و '+N('T ∝ 1/√g')+'. بيصلح للزوايا الصغيرة بس.';
+  const rows=[['A بالقانون',fmt(T1,3)+' s'],['A في المحاكاة',Tm?fmt(Tm,3)+' s':'—'],['B بالقانون',fmt(T2,3)+' s'],['TA / TB',fmt(T1/T2,2)]];if(S.tc!=null)rows.push(['زمن 10 اهتزازات',fmt(S.tc,2)+' s']);
+  $('read').innerHTML=rows.map(([l,b],i)=>'<dt>'+l.replace(/([A-Za-zθ][^؀-ۿ]*)$/,m=>N(m))+'</dt><dd'+(i===1?' class="hi"':'')+'>'+b+'</dd>').join('');}
+function setNote(x){$('note').innerHTML=x;}
+function setSl(){['L1','m1','L2','m2','th'].forEach(k=>$(k).value=S[k]);$('gs').value=String(S.g);readouts();}
+['L1','m1','L2','m2','th'].forEach(k=>$(k).addEventListener('input',()=>{S[k]=+$(k).value;reset(false);readouts();
+  if(k==='th'&&S.th>=30)setNote('<b>زاوية كبيرة ('+S.th+'°):</b> سيب وقارن «في المحاكاة» بـ «بالقانون». الزمن الحقيقي بقى أطول، لأن '+N('sin θ ≈ θ')+' مابقاش صح.');}));
+$('gs').addEventListener('change',()=>{S.g=+$('gs').value;reset(false);readouts();setNote(S.g<9?'<b>على القمر</b> البندول <b>بيبطّأ</b> ('+N('T ∝ 1/√g')+')، لكن الزنبرك كان هيفضل زي ما هو.':'<b>'+N('g = '+S.g)+'</b> ← '+N('TA = '+fmt(Tf(S.L1),2)+' s')+'.');});
+$('go').addEventListener('click',()=>{if(S.run){S.run=false;$('go').textContent='كمّل';return;}if(S.t===0)reset(true);else{S.run=true;$('go').textContent='وقّف';}});
+$('cnt').addEventListener('click',()=>{reset(true);S.count=true;setNote('بنعدّ 10 اهتزازات كاملة لـ A... (جرّب «أسرع ×4»)');});
+document.querySelectorAll('input[name=pd-sp]').forEach(el=>el.addEventListener('change',()=>{S.sp=+el.value;}));
+function preset(o,msg,go){Object.assign(S,o);setSl();reset(!!go);setNote(msg);}
+$('q').addEventListener('click',()=>preset({L1:1.8,m1:20,L2:1.8,m2:35,th:10,g:9.8},'<b>المرجيحتين:</b> نفس الطول، كتلة '+N('20')+' و '+N('35 kg')+'. فضلوا ماشيين مع بعض: الكتلة <b>اختصرت</b>.',true));
+$('p0').addEventListener('click',()=>preset({L1:1.8,m1:1,L2:1.8,m2:1,th:8,g:9.8},'<b>مثال الكتاب:</b> '+N('L = 1.8 m')+' ← '+N('T = 6.28 × 3/7 = 2.7 s')+'. ومش محتاجين الكتلة!',true));
+$('p1').addEventListener('click',()=>{preset({L1:0.8,m1:1,L2:0.8,m2:1,th:8,g:9.8},'<b>نحل سوا:</b> بنعدّ 10 اهتزازات لبندول '+N('0.80 m')+'... الكتاب: '+N('18.0 s')+' ← '+N('T = 1.80 s')+' ← '+N('g ≈ 9.7 m/s²')+'.',true);S.count=true;});
+$('p2').addEventListener('click',()=>preset({L1:1.8,m1:1,L2:0.45,m2:1,th:8,g:9.8},'<b>إنت تحل:</b> '+N('B')+' طوله الربع ('+N('0.45 m')+') ← زمنه <b>النص</b> ('+N('1.35 s')+'): بيعمل اهتزازتين في كل واحدة لـ '+N('A')+'.',true));
+fullBtn($('full'));
+let last=performance.now();
+function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;if(S.run){advance(dt*S.sp);if(Math.random()<0.1)readouts();}if(visible){drawStage();drawG();}requestAnimationFrame(frame);}
+reset(false);readouts();requestAnimationFrame(frame);
+})();
+
+</script>
+</body>
+</html>
