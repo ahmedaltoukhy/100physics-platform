@@ -60,6 +60,7 @@
       <h3>نماذج الإجابة</h3>
       <p style="color:var(--muted);margin-bottom:12px">الإجابات الصحيحة مش موجودة في الموقع نفسه عشان الطلاب مايشوفوهاش. ارفع ملف <span class="num">answer-keys.json</span> مرة واحدة، وكل امتحان بيتصحح بيها بعد ما الطالب يسلّم.</p>
       <div class="row"><input type="file" id="kFile" accept=".json,application/json"><button class="btn btn-main" id="kUp" type="button">ارفع نماذج الإجابة</button></div>
+      <div class="field" style="margin-top:12px"><label for="kPaste">أو الصق النص هنا بدل الملف</label><textarea id="kPaste" rows="3" dir="ltr" spellcheck="false" style="width:100%;font-family:'IBM Plex Mono',monospace;font-size:.8rem"></textarea></div>
       <p class="msgline" id="kMsg"></p>
     </section>
   </div>
@@ -183,10 +184,11 @@
       .catch(function(e){$('vMsg').className='msgline err';$('vMsg').textContent=e.message});
   };
   $('kUp').onclick=function(){
-    var f=$('kFile').files[0],m=$('kMsg');if(!f){m.className='msgline err';m.textContent='اختار ملف answer-keys.json الأول.';return}
+    var f=$('kFile').files[0],m=$('kMsg'),pasted=$('kPaste').value.trim();if(!f&&!pasted){m.className='msgline err';m.textContent='اختار ملف answer-keys.json أو الصق النص الأول.';return}
     m.className='msgline';m.textContent='جاري الرفع...';
-    f.text().then(function(t){
-      var K=JSON.parse(t),ids=Object.keys(K),done=0,writes=0;
+    (f?f.text():Promise.resolve(pasted)).then(function(t){
+      var K;try{K=JSON.parse(t.replace(/^\uFEFF/,''))}catch(x){throw new Error('النص مش كامل. انسخه كله من أوله لآخره.')}
+      var ids=Object.keys(K),done=0,writes=0;
       return ids.reduce(function(p,lid){return p.then(function(){
         if(K[lid].__mock__){writes++;return db.collection('keys').doc(lid+'_M').set({answers:K[lid].answers}).then(function(){done++})}
         return P100.getJSON('data/q/'+lid+'.json').then(function(qs){
