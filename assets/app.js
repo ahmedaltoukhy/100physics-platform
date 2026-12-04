@@ -37,13 +37,16 @@
   }
 
   // cb(user, profile) — profile = مستند الطالب في users، أو null
+  var ME = null;
   function onUser(cb) {
     if (!ready) { cb(null, null); return; }
     auth.onAuthStateChanged(function (user) {
       if (!user) return cb(null, null);
       isTeacher(user).then(function (t) {
+        if (t) { ME = { name: 'الأستاذ أحمد الطوخي', teacher: true }; }
         if (t) return cb(user, { name: 'الأستاذ أحمد الطوخي', teacher: true, active: true });
         db.collection('users').doc(user.uid).get().then(function (d) {
+          ME = d.exists ? d.data() : null;
           cb(user, d.exists ? d.data() : null);
         }).catch(function () { cb(user, null); });
       });
@@ -153,30 +156,88 @@
       });
     });
   }
-  function pdfList(box, items) {
+  function needLogin() {
+    if (ready && auth.currentUser) return false;
+    location.href = 'login.html?next=' + encodeURIComponent(location.pathname.split('/').pop() + location.search);
+    return true;
+  }
+  function errText(e) { return e && e.code === 'permission-denied' ? 'حسابك مش متفعّل' : (e && e.code === 'not-found' ? 'لسه مارفعتش' : 'جرّب تاني'); }
+  // عارض للقراءة بس: الصفحات بتترسم صور جوه المنصة، من غير زرار تحميل أو طباعة
+  var pdfjsP = null;
+  function pdfjs() {
+    if (!pdfjsP) pdfjsP = new Promise(function (ok, no) {
+      var sc = document.createElement('script');
+      sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+      sc.onload = function () { window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'; ok(window.pdfjsLib); };
+      sc.onerror = function () { pdfjsP = null; no(new Error('net')); };
+      document.head.appendChild(sc);
+    });
+    return pdfjsP;
+  }
+  function pdfView(x) {
+    var ov = document.createElement('div');
+    ov.className = 'pdfview'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', x.t);
+    var mark = ME && !ME.teacher ? esc((ME.name || '') + ' · ' + (ME.phone || '')) : '';
+    ov.innerHTML = '<div class="pv-bar"><b>' + esc(x.t) + '</b><span class="pv-st">جاري الفتح...</span>' +
+      (ME && ME.teacher ? '<button type="button" class="btn btn-line pv-fs">ملء الشاشة</button>' : '') +
+      '<button type="button" class="btn btn-main pv-x">قفل</button></div><div class="pv-pages"></div>';
+    document.body.appendChild(ov); document.body.style.overflow = 'hidden';
+    var pages = ov.querySelector('.pv-pages'), st = ov.querySelector('.pv-st'), dead = false;
+    function close() { dead = true; ov.remove(); document.body.style.overflow = ''; document.removeEventListener('keydown', key); if (document.fullscreenElement) document.exitFullscreen().catch(function () {}); }
+    function key(e) { if (e.key === 'Escape') close(); if ((e.ctrlKey || e.metaKey) && /^[ps]$/i.test(e.key)) e.preventDefault(); }
+    document.addEventListener('keydown', key);
+    ov.querySelector('.pv-x').onclick = close;
+    var fs = ov.querySelector('.pv-fs'); if (fs) fs.onclick = function () { (ov.requestFullscreen ? ov.requestFullscreen() : Promise.reject()).catch(function () {}); };
+    ov.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    ov.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    Promise.all([pdfjs(), pdfGet(x.id).then(function (b) { return b.arrayBuffer(); })]).then(function (r) {
+      return r[0].getDocument({ data: new Uint8Array(r[1]) }).promise;
+    }).then(function (doc) {
+      st.textContent = doc.numPages + ' صفحة';
+      var chain = Promise.resolve();
+      for (var i = 1; i <= doc.numPages; i++) (function (n) {
+        chain = chain.then(function () {
+          if (dead) return;
+          return doc.getPage(n).then(function (pg) {
+            var w = Math.min(pages.clientWidth - 16, 1100), v1 = pg.getViewport({ scale: 1 }), sc = w / v1.width, dpr = Math.min(window.devicePixelRatio || 1, 2);
+            var vp = pg.getViewport({ scale: sc * dpr }), wrap = document.createElement('div'), c = document.createElement('canvas');
+            wrap.className = 'pv-page'; c.width = vp.width; c.height = vp.height; c.style.width = (vp.width / dpr) + 'px';
+            wrap.appendChild(c);
+            if (mark) { var m = document.createElement('div'); m.className = 'pv-mark'; m.textContent = mark + ' · ' + mark; wrap.appendChild(m); }
+            pages.appendChild(wrap);
+            return pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+          });
+        });
+      })(i);
+      return chain;
+    }).catch(function (e) { st.textContent = e && e.message === 'net' ? 'العارض ماتحمّلش، جرّب تاني' : errText(e); });
+  }
+  function pdfList(box, items, teacher) {
+    items = items.filter(function (x) { return x.m !== 'teacher' || teacher; });
     box.innerHTML = items.map(function (x, i) {
-      return '<div class="file"><span><b>' + esc(x.t) + '</b><br><small>PDF · نسخة الطالب · <span class="num">' + x.kb + ' KB</span></small></span>' +
-        '<button type="button" class="btn btn-line" data-pdf="' + i + '">تحميل</button></div>';
+      var dl = x.m === 'dl';
+      return '<div class="file"><span><b>' + esc(x.t) + '</b><br><small>' + (dl ? 'PDF للتحميل · ' : (x.m === 'teacher' ? 'للعرض في الفصل · ' : 'للقراءة على المنصة · ')) + '<span class="num">' + x.kb + ' KB</span></small></span>' +
+        '<button type="button" class="btn ' + (dl ? 'btn-teal' : 'btn-line') + '" data-pdf="' + i + '">' + (dl ? 'تحميل' : (x.m === 'teacher' ? 'اعرض' : 'اقرأ')) + '</button></div>';
     }).join('');
     [].forEach.call(box.querySelectorAll('[data-pdf]'), function (b) {
       b.onclick = function () {
         var x = items[+b.getAttribute('data-pdf')], old = b.textContent;
-        if (!ready || !auth.currentUser) { location.href = 'login.html?next=' + encodeURIComponent(location.pathname.split('/').pop() + location.search); return; }
+        if (needLogin()) return;
+        if (x.m !== 'dl') return pdfView(x);
         b.disabled = true; b.textContent = 'جاري التحميل...';
         pdfGet(x.id).then(function (blob) {
           var url = URL.createObjectURL(blob), a = document.createElement('a');
           a.href = url; a.download = x.f; document.body.appendChild(a); a.click(); a.remove();
           setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
           b.textContent = 'اتحمّلت ✓';
-        }).catch(function (e) {
-          b.textContent = e && e.code === 'permission-denied' ? 'حسابك مش متفعّل' : (e && e.code === 'not-found' ? 'لسه مارفعتش' : 'جرّب تاني');
-        }).then(function () { b.disabled = false; setTimeout(function () { b.textContent = old; }, 4000); });
+        }).catch(function (e) { b.textContent = errText(e); })
+          .then(function () { b.disabled = false; setTimeout(function () { b.textContent = old; }, 4000); });
       };
     });
+    return items.length;
   }
-
   window.P100 = {
-    install: install, nav: nav, pdfGet: pdfGet, pdfList: pdfList, ytId: ytId, videos: videos, syncReport: syncReport, token: token,
+    install: install, nav: nav, pdfGet: pdfGet, pdfList: pdfList, pdfView: pdfView, ytId: ytId, videos: videos, syncReport: syncReport, token: token,
     ready: ready, auth: auth, db: db, config: C,
     sha256: sha256, digits: digits, phoneEmail: phoneEmail, esc: esc, isTeacher: isTeacher,
     getJSON: getJSON, onUser: onUser, header: header, SETS: SETS, MOCKSET: MOCKSET, setOf: setOf,

@@ -51,7 +51,9 @@
 <script>
 (function(){
   var E=P100.esc, LID=P100.qs('id')||'1-1', L=['أ','ب','جـ','د'];
-  var USER=null, PROF=null, LESSON=null, QS=[];
+  var USER=null, PROF=null, LESSON=null, QS=[], PDFS=[];
+  function drawPdfs(){var box=document.getElementById('pdfs');if(!box||!PDFS.length)return;
+    document.getElementById('pdfbox').hidden=!P100.pdfList(box,PDFS,!!(PROF&&PROF.teacher))}
   P100.header();
 
   // tabs
@@ -86,17 +88,14 @@
     P100.videos(LID).then(function(v){
       document.getElementById('vids').innerHTML=v.length?v.map(function(x){return '<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(x.id)+'" title="'+E(x.t)+'" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe><p>'+E(x.t)+'</p></div>'}).join(''):'فيديو الشرح هيتحط هنا قريب من قناة <a href="https://www.youtube.com/@100FZX">فيزياء من غير تعقيد</a>.';
     });
-    P100.getJSON('data/pdfs.json').then(function(p){var l=p[LID]||[];if(!l.length)return;
-      document.getElementById('pdfbox').hidden=false;
-      P100.pdfList(document.getElementById('pdfs'),l);
-    }).catch(function(){});
+    P100.getJSON('data/pdfs.json').then(function(p){PDFS=p[LID]||[];drawPdfs()}).catch(function(){});
 
     var lab='';
     if(LESSON.sim) lab+='<iframe class="simframe" src="'+LESSON.sim+'" title="المعمل" loading="lazy"></iframe><p style="margin-top:8px;font-size:.9rem;color:var(--muted)"><a href="'+LESSON.sim+'" target="_blank" rel="noopener">افتح المعمل في صفحة لوحده</a> (أحسن على الموبايل)</p>';
     if(LESSON.phet) lab+='<p style="margin-top:10px"><a class="btn btn-line" href="'+E(LESSON.phet[1])+'" target="_blank" rel="noopener">'+E(LESSON.phet[0])+'</a></p>';
     document.getElementById('p-lab').innerHTML=lab||'<p class="empty">الدرس ده مالوش معمل.</p>';
 
-    P100.onUser(function(u,p){USER=u;PROF=p;examHome()});
+    P100.onUser(function(u,p){USER=u;PROF=p;examHome();drawPdfs()});
   }).catch(function(e){document.getElementById('exp').innerHTML='<p class="empty">'+E(e.message)+'</p>'});
 
   var box=document.getElementById('exam');

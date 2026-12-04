@@ -34,12 +34,12 @@ service cloud.firestore {
         && groupOpen(request.resource.data.group);
     }
 
-    // مذكرات PDF: الطالب المتفعّل يحمّلها، والمدرس بس يرفعها
+    // مذكرات PDF: الطالب المتفعّل يقراها، والشرائح للمدرس بس، والمدرس بس يرفع
     match /files/{fid} {
-      allow get: if isTeacher() || active();
+      allow get: if isTeacher() || (active() && !fid.matches('.*-slides'));
       allow list, write: if isTeacher();
       match /parts/{part} {
-        allow get: if isTeacher() || active();
+        allow get: if isTeacher() || (active() && !fid.matches('.*-slides'));
         allow list, write: if isTeacher();
       }
     }
