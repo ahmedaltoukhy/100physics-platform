@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>نزّل التطبيق · 100% PHYSICS</title>
+<meta name="theme-color" content="#1E3A8A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<style>*,*::before,*::after{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}.card+.card{margin-top:18px}</style>
+</head>
+<body>
+<div class="page" dir="rtl" lang="ar">
+<header class="top"><div class="wrap nav">
+  <a class="brand" href="index.html"><img src="logo-sm.png" alt=""><span><b>100% PHYSICS</b><small>إعداد الأستاذ/ أحمد الطوخي</small></span></a>
+  <ul id="navlinks"></ul>
+  <span id="userbox"><a class="btn btn-main" href="login.html">دخول الطالب</a></span>
+</div></header>
+<main class="wrap" style="padding-block:20px 48px">
+<div class="sec-head"><h2>نزّل تطبيق 100% PHYSICS</h2><p>التطبيق مجاني، ومساحته صغيرة جدًا، وبيتحدّث لوحده. بيفتح من أيقونة على الشاشة الرئيسية زي أي تطبيق.</p></div>
+<div id="direct" data-install class="notice" hidden style="margin-bottom:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span>جهازك يقدر يسطّب التطبيق على طول:</span><button class="btn btn-main" id="inst" type="button">سطّب التطبيق</button></div>
+<div id="already" class="notice" hidden style="margin-bottom:16px">إنت فاتح المنصة من التطبيق بالفعل 👌</div>
+<div class="toolcards" style="grid-template-columns:repeat(auto-fit,minmax(250px,1fr))">
+  <div class="toolcard" style="--k:var(--teal)"><b>أندرويد</b><small>من Chrome:</small><ol style="margin:0;padding-inline-start:20px;line-height:1.9"><li>افتح المنصة في <b>Chrome</b>.</li><li>اضغط النقط التلاتة ⋮ فوق.</li><li>اختار <b>تثبيت التطبيق</b> (Install app).</li></ol></div>
+  <div class="toolcard" style="--k:var(--navy)"><b>آيفون وآيباد</b><small>من Safari:</small><ol style="margin:0;padding-inline-start:20px;line-height:1.9"><li>افتح المنصة في <b>Safari</b>.</li><li>اضغط زرار المشاركة <span aria-hidden="true">⬆️</span> تحت.</li><li>اختار <b>إضافة إلى الشاشة الرئيسية</b>.</li></ol></div>
+  <div class="toolcard" style="--k:var(--orange)"><b>ماك وويندوز</b><small>من Chrome أو Edge:</small><ol style="margin:0;padding-inline-start:20px;line-height:1.9"><li>افتح المنصة.</li><li>اضغط أيقونة التثبيت اللي في آخر خانة العنوان.</li><li>على Safari في الماك: <b>File ← Add to Dock</b>.</li></ol></div>
+</div>
+<div class="tbox k-teal" style="margin-top:22px"><span class="t">رابط المنصة</span><p style="font-family:var(--f-body)"><span class="num" id="url"></span> <button class="btn btn-line" id="cp" type="button">انسخ</button></p></div>
+
+</main>
+<footer><div class="wrap foot"><span>إعداد الأستاذ/ أحمد الطوخي · <span class="num">100% PHYSICS</span></span><span><a href="https://www.youtube.com/@100FZX">يوتيوب</a> · <a href="https://www.facebook.com/share/1DSS9dBS4S/">فيسبوك</a></span></div></footer>
+</div>
+<script src="assets/config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function(){
+  P100.header();
+  var $=function(id){return document.getElementById(id)};
+  var url=location.origin+location.pathname.replace(/app\.html$/,'');$('url').textContent=url;
+  $('cp').onclick=function(){navigator.clipboard.writeText(url).then(function(){$('cp').textContent='اتنسخ'})};
+  if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone){$('already').hidden=false}
+  window.addEventListener('beforeinstallprompt',function(){$('direct').hidden=false});
+  $('inst').onclick=function(){P100.install().then(function(){$('direct').hidden=true})};
+})();
+
+</script>
+</body>
+</html>

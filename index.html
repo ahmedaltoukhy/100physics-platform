@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>منصة أستاذ الفيزياء</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#1E3A8A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <link rel="stylesheet" href="assets/style.css">
@@ -16,13 +19,7 @@
 <header class="top">
   <div class="wrap nav">
     <a class="brand" href="#top"><img src="logo-sm.png" alt=""><span><b>100% PHYSICS</b><small>إعداد الأستاذ/ أحمد الطوخي</small></span></a>
-    <ul>
-      <li><a href="#chapters">الفصول</a></li>
-      <li><a href="#lesson">صفحة الدرس</a></li>
-      <li><a href="#bank">بنك الأسئلة</a></li>
-      <li><a href="#parents">ولي الأمر</a></li>
-      <li><a href="#identity">الهوية</a></li>
-    </ul>
+    <ul id="navlinks"></ul>
     <span id="userbox"><a class="btn btn-main" href="login.html">دخول الطالب</a></span>
   </div>
 </header>
@@ -50,6 +47,18 @@
       <div class="chips" id="chips" role="group" aria-label="الفصول"></div>
       <div class="chaptitle" id="chaptitle"></div>
       <div class="lessons" id="lessons"></div>
+    </div>
+  </section>
+
+  <section id="tools-study" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><h2><span class="badge">+</span>أدوات المذاكرة</h2><p>كل اللي محتاجه عشان تذاكر صح لحد الامتحان.</p></div>
+      <div class="toolcards">
+        <a class="toolcard" href="plan.html" style="--k:var(--teal)"><b>خطة المذاكرة</b><small>28 أسبوع يوم بيوم، وعلّم على اللي خلصته.</small></a>
+        <a class="toolcard" href="formulas.html" style="--k:var(--navy)"><b>ملخص القوانين</b><small>ورقة واحدة بوشّين، ونسخة مفصلة.</small></a>
+        <a class="toolcard" href="mock.html" style="--k:var(--red)"><b>امتحانات تجريبية</b><small>3 امتحانات بالوقت وورقة إجابة بتتصحح لوحدها.</small></a>
+        <a class="toolcard" href="app.html" style="--k:var(--orange)"><b>نزّل التطبيق</b><small>على أندرويد وآيفون والكمبيوتر، مجانًا.</small></a>
+      </div>
     </div>
   </section>
 

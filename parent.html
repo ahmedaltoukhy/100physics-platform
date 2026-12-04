@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>تقرير ولي الأمر · 100% PHYSICS</title>
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#1E3A8A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <link rel="stylesheet" href="assets/style.css">
@@ -36,10 +39,10 @@
     items.sort(function(a,b){return (b.at&&b.at.seconds||0)-(a.at&&a.at.seconds||0)});
     var wk=Date.now()/1000-7*86400,week=items.filter(function(i){return i.at&&i.at.seconds>wk});
     function avg(l){return l.length?Math.round(100*l.reduce(function(a,s){return a+s.score/s.total},0)/l.length)+'%':'—'}
-    function setName(k){var s=P100.SETS.filter(function(x){return x.k===k})[0];return s?s.name:k}
+    function setName(k){if(k==='M')return 'الاختيار من متعدد';var s=P100.SETS.filter(function(x){return x.k===k})[0];return s?s.name:k}
     function rows(l){return l.map(function(s){var d=s.at?new Date(s.at.seconds*1000).toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'short'}):'';
       var pc=s.score/s.total,c=pc>=.85?'on':(pc<.5?'off':'');
-      return '<tr><td><span class="num">'+E(s.lesson)+'</span> '+E(s.title)+'</td><td>'+setName(s.set)+'</td><td><span class="pill '+c+' num">'+s.score+'/'+s.total+'</span></td><td>'+d+'</td></tr>'}).join('')}
+      return '<tr><td><span class="num">'+(s.set==='M'?'':E(s.lesson))+'</span> '+E(s.title)+'</td><td>'+setName(s.set)+'</td><td><span class="pill '+c+' num">'+s.score+'/'+s.total+'</span></td><td>'+d+'</td></tr>'}).join('')}
     out.innerHTML='<h2>تقرير '+E(name)+'</h2><p style="color:var(--muted)">فيزياء الصف الثاني الثانوي (بكالوريا) · الأستاذ أحمد الطوخي</p>'+
       '<div class="stats4"><div><small>امتحانات الأسبوع ده</small><div class="big">'+week.length+'</div></div><div><small>متوسط الأسبوع</small><div class="big">'+avg(week)+'</div></div><div><small>المتوسط العام ('+items.length+' امتحان)</small><div class="big">'+avg(items)+'</div></div></div>'+
       '<section class="card"><h3>آخر 7 أيام</h3><div class="tablewrap"><table class="grid"><thead><tr><th>الدرس</th><th>الامتحان</th><th>الدرجة</th><th>اليوم</th></tr></thead><tbody>'+(week.length?rows(week):'<tr><td colspan="4" class="empty">مفيش امتحانات اتحلت الأسبوع ده.</td></tr>')+'</tbody></table></div></section>'+

@@ -1,0 +1,24 @@
+{
+  "name": "100% PHYSICS — الأستاذ أحمد الطوخي",
+  "short_name": "100% PHYSICS",
+  "description": "منصة الفيزياء المجانية لطلاب الأستاذ أحمد الطوخي: الدروس والمعامل والامتحانات وخطة المذاكرة.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html?source=app",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F4F7FB",
+  "theme_color": "#1E3A8A",
+  "categories": ["education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "خطة المذاكرة", "url": "./plan.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "درجاتي", "url": "./me.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "ملخص القوانين", "url": "./formulas.html", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>درجاتي · 100% PHYSICS</title>
+<meta name="theme-color" content="#1E3A8A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <link rel="stylesheet" href="assets/style.css">
@@ -13,7 +16,7 @@
 <div class="page" dir="rtl" lang="ar">
 <header class="top"><div class="wrap nav">
   <a class="brand" href="index.html"><img src="logo-sm.png" alt=""><span><b>100% PHYSICS</b><small>إعداد الأستاذ/ أحمد الطوخي</small></span></a>
-  <ul><li><a href="index.html#chapters">الفصول</a></li></ul>
+  <ul id="navlinks"><li><a href="index.html#chapters">الفصول</a></li></ul>
   <span id="userbox"></span>
 </div></header>
 <main class="wrap" style="padding-block:24px 48px">
@@ -58,14 +61,14 @@
     U=u;PROF=p;$('app').hidden=false;$('hi').textContent='أهلًا '+(p.name||'').split(' ')[0];
     $('pPhone').value=p.parentPhone||'';
     Promise.all([P100.getJSON('data/lessons.json'),db.collection('submissions').where('uid','==',u.uid).get()]).then(function(r){
-      r[0].lessons.forEach(function(l){TITLES[l.id]=l.title});
+      r[0].lessons.forEach(function(l){TITLES[l.id]=l.title});[1,2,3].forEach(function(n){TITLES['mock-'+n]='امتحان تجريبي '+n});
       r[1].forEach(function(d){SUBS.push(d.data())});
       SUBS.sort(function(a,b){return (b.at&&b.at.seconds||0)-(a.at&&a.at.seconds||0)});
       draw();drawParent();
       if(PROF.ptoken)SUBS.forEach(function(s){P100.syncReport(U,PROF,Object.assign({lessonTitle:TITLES[s.lesson]},s))});
     });
   });
-  function setName(k){var s=P100.SETS.filter(function(x){return x.k===k})[0];return s?s.name:k}
+  function setName(k){if(k==='M')return 'الاختيار من متعدد';var s=P100.SETS.filter(function(x){return x.k===k})[0];return s?s.name:k}
   function draw(){
     var done=SUBS.filter(function(s){return s.score!=null}),wk=Date.now()/1000-7*86400;
     $('sN').textContent=done.length;
@@ -73,7 +76,7 @@
     $('sWeek').textContent=SUBS.filter(function(s){return s.at&&s.at.seconds>wk}).length;
     $('gBody').innerHTML=SUBS.length?SUBS.map(function(s){
       var d=s.at?new Date(s.at.seconds*1000).toLocaleDateString('ar-EG',{day:'numeric',month:'short'}):'';
-      return '<tr><td><a href="lesson.html?id='+s.lesson+'#exam"><span class="num">'+s.lesson+'</span> '+E(TITLES[s.lesson]||'')+'</a></td><td>'+setName(s.set)+'</td><td class="num">'+(s.score==null?'⏳':s.score+'/'+s.total)+'</td><td>'+d+'</td></tr>'}).join(''):'<tr><td colspan="4" class="empty">لسه ماحليتش امتحانات. ابدأ من <a href="index.html#chapters">الفصول</a>.</td></tr>';
+      return '<tr><td><a href="'+(s.set==='M'?'mock.html?n='+s.lesson.split('-')[1]:'lesson.html?id='+s.lesson+'#exam')+'"><span class="num">'+(s.set==='M'?'':s.lesson)+'</span> '+E(TITLES[s.lesson]||'')+'</a></td><td>'+setName(s.set)+'</td><td class="num">'+(s.score==null?'⏳':s.score+'/'+s.total)+'</td><td>'+d+'</td></tr>'}).join(''):'<tr><td colspan="4" class="empty">لسه ماحليتش امتحانات. ابدأ من <a href="index.html#chapters">الفصول</a>.</td></tr>';
   }
   function link(){return location.origin+location.pathname.replace(/me\.html$/,'')+'parent.html?t='+PROF.ptoken}
   function drawParent(){

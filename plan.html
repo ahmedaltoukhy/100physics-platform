@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>خطة المذاكرة · 100% PHYSICS</title>
+<meta name="theme-color" content="#1E3A8A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<style>*,*::before,*::after{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}.card+.card{margin-top:18px}</style>
+</head>
+<body>
+<div class="page" dir="rtl" lang="ar">
+<header class="top"><div class="wrap nav">
+  <a class="brand" href="index.html"><img src="logo-sm.png" alt=""><span><b>100% PHYSICS</b><small>إعداد الأستاذ/ أحمد الطوخي</small></span></a>
+  <ul id="navlinks"></ul>
+  <span id="userbox"><a class="btn btn-main" href="login.html">دخول الطالب</a></span>
+</div></header>
+<main class="wrap" style="padding-block:20px 48px">
+<div class="sec-head"><h2>خطة المذاكرة: 28 أسبوع</h2><p>المنهج كله يوم بيوم. علّم على كل مهمة تخلصها، وتقدمك بيتحفظ في حسابك.</p></div>
+<div class="progress-top"><div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:6px;font-size:.92rem"><span id="pTxt">0 من 0 مهمة</span><a href="#" id="goNow">روح للأسبوع الحالي</a></div><div class="bigbar"><i id="pBar" style="width:0"></i></div><p class="msgline" id="pMsg"></p></div>
+<div id="weeks"><p class="empty">جاري التحميل...</p></div>
+
+</main>
+<footer><div class="wrap foot"><span>إعداد الأستاذ/ أحمد الطوخي · <span class="num">100% PHYSICS</span></span><span><a href="https://www.youtube.com/@100FZX">يوتيوب</a> · <a href="https://www.facebook.com/share/1DSS9dBS4S/">فيسبوك</a></span></div></footer>
+</div>
+<script src="assets/config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function(){
+  P100.header();
+  var $=function(id){return document.getElementById(id)},PLAN=[],DONE={},U=null,saveT=null;
+  var LS='p100-plan';
+  function loadLocal(){try{return JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){return{}}}
+  function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(DONE))}catch(e){}}
+  function save(){
+    saveLocal();
+    if(!U||!P100.ready)return;
+    clearTimeout(saveT);saveT=setTimeout(function(){
+      P100.db.collection('plans').doc(U.uid).set({done:DONE,updated:firebase.firestore.FieldValue.serverTimestamp()})
+        .then(function(){$('pMsg').className='msgline ok';$('pMsg').textContent='اتحفظ في حسابك.'})
+        .catch(function(){$('pMsg').className='msgline err';$('pMsg').textContent='ماتحفظش في الحساب، بس محفوظ على الجهاز ده.'});
+    },600);
+  }
+  function id(w,d,t){return w+'-'+d+'-'+t}
+  function draw(){
+    var html='',all=0,dn=0,nowSet=false;
+    PLAN.forEach(function(w){
+      var tot=0,c=0;w.days.forEach(function(d,di){d.t.forEach(function(t,ti){tot++;if(DONE[id(w.n,di,ti)])c++})});
+      all+=tot;dn+=c;
+      var cls='week'+(c===tot?' done':'');var open='';
+      if(!nowSet&&c<tot){cls+=' now';open=' open';nowSet=true}
+      if(w.term)html+='<div class="term">'+w.term+'<small>'+w.sub+'</small></div>';
+      html+='<details class="'+cls+'" id="w'+w.n+'"'+open+'><summary><span class="badge num">'+w.n+'</span><h3>'+w.title+'</h3><span class="les">'+w.les+'</span><span class="bar"><i style="width:'+Math.round(100*c/tot)+'%"></i></span><small class="num">'+c+'/'+tot+'</small></summary><div class="days">'+
+        w.days.map(function(d,di){return '<div class="day"><b class="dn">'+d.d+'</b>'+d.t.map(function(t,ti){var k=id(w.n,di,ti),on=!!DONE[k];
+          return '<label class="task'+(on?' ck':'')+'"><input type="checkbox" data-k="'+k+'"'+(on?' checked':'')+'><span>'+t+'</span></label>'}).join('')+'</div>'}).join('')+'</div></details>';
+    });
+    $('weeks').innerHTML=html;
+    $('pTxt').textContent=dn+' من '+all+' مهمة ('+(all?Math.round(100*dn/all):0)+'%)';
+    $('pBar').style.width=(all?100*dn/all:0)+'%';
+    [].forEach.call(document.querySelectorAll('.task input'),function(cb){cb.onchange=function(){
+      if(cb.checked)DONE[cb.dataset.k]=true;else delete DONE[cb.dataset.k];
+      cb.parentNode.classList.toggle('ck',cb.checked);
+      var det=cb.closest('details'),boxes=det.querySelectorAll('input'),c=det.querySelectorAll('input:checked').length;
+      det.querySelector('.bar i').style.width=Math.round(100*c/boxes.length)+'%';det.querySelector('summary small').textContent=c+'/'+boxes.length;
+      var n=Object.keys(DONE).length,tot=document.querySelectorAll('.task input').length;
+      $('pTxt').textContent=n+' من '+tot+' مهمة ('+Math.round(100*n/tot)+'%)';$('pBar').style.width=(100*n/tot)+'%';
+      save();
+    }});
+  }
+  $('goNow').onclick=function(e){e.preventDefault();var n=document.querySelector('.week.now');if(n){n.open=true;n.scrollIntoView({behavior:'smooth',block:'start'})}};
+  P100.getJSON('data/plan.json').then(function(p){
+    PLAN=p;DONE=loadLocal();draw();
+    P100.onUser(function(u,prof){
+      if(!u||(prof&&prof.teacher)){if(!u){$('pMsg').className='msgline';$('pMsg').innerHTML='تقدمك محفوظ على الجهاز ده بس. <a href="login.html?next=plan.html">ادخل بحسابك</a> عشان يتحفظ في أي جهاز.'}return}
+      U=u;
+      P100.db.collection('plans').doc(u.uid).get().then(function(d){
+        var remote=d.exists?(d.data().done||{}):{};
+        Object.keys(remote).forEach(function(k){DONE[k]=true});
+        draw();if(Object.keys(DONE).length>Object.keys(remote).length)save();
+      });
+    });
+  });
+})();
+
+</script>
+</body>
+</html>

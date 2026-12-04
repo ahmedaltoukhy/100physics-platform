@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>الامتحانات التجريبية · 100% PHYSICS</title>
+<meta name="theme-color" content="#1E3A8A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<style>*,*::before,*::after{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}.card+.card{margin-top:18px}</style>
+</head>
+<body>
+<div class="page" dir="rtl" lang="ar">
+<header class="top"><div class="wrap nav">
+  <a class="brand" href="index.html"><img src="logo-sm.png" alt=""><span><b>100% PHYSICS</b><small>إعداد الأستاذ/ أحمد الطوخي</small></span></a>
+  <ul id="navlinks"></ul>
+  <span id="userbox"><a class="btn btn-main" href="login.html">دخول الطالب</a></span>
+</div></header>
+<main class="wrap" style="padding-block:20px 48px">
+<div id="list"></div>
+<div id="exam" hidden>
+  <p class="crumbs"><a href="mock.html">الامتحانات التجريبية</a> · <span id="mt"></span></p>
+  <div id="startbox"></div>
+  <div class="mockwrap" id="mw" hidden>
+    <div class="pages" id="pages"></div>
+    <aside class="bubbles" aria-label="ورقة الإجابة">
+      <div class="timer" id="timer">3:00:00</div>
+      <p style="text-align:center;color:var(--muted);font-size:.82rem;margin-bottom:6px">ورقة إجابة الجزء الأول (اختيار من متعدد)</p>
+      <div id="sheet"></div>
+      <button class="btn btn-main" id="send" type="button" style="width:100%;justify-content:center;margin-top:10px">سلّم ورقة الإجابة</button>
+      <p class="msgline" id="sendmsg"></p>
+    </aside>
+  </div>
+</div>
+
+</main>
+<footer><div class="wrap foot"><span>إعداد الأستاذ/ أحمد الطوخي · <span class="num">100% PHYSICS</span></span><span><a href="https://www.youtube.com/@100FZX">يوتيوب</a> · <a href="https://www.facebook.com/share/1DSS9dBS4S/">فيسبوك</a></span></div></footer>
+</div>
+<script src="assets/config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function(){
+  P100.header();
+  var E=P100.esc,$=function(id){return document.getElementById(id)},L=['أ','ب','جـ','د'];
+  var N=parseInt(P100.qs('n')||'0',10),META=null,U=null,PROF=null,ANS={},timerT=null,locked=false;
+  function key(n){return 'mock-'+n+'_M'}
+  function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+  P100.getJSON('data/mock.json').then(function(m){
+    META=m;
+    P100.onUser(function(u,p){U=u;PROF=p;N?openExam():list()});
+  });
+  function list(){
+    $('list').innerHTML='<div class="sec-head"><h2>الامتحانات التجريبية</h2><p>3 امتحانات على المنهج كله بنظام امتحان الوزارة: 3 ساعات، 60 درجة. الجزء الأول (24 اختيار) بيتصحح هنا على طول، والمقالي على الورق مع الأستاذ.</p></div><div class="toolcards" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">'+
+      META.map(function(m){return '<a class="toolcard" href="mock.html?n='+m.n+'"><b>'+m.title+'</b><small>'+m.minutes+' دقيقة · '+m.marks+' درجة · '+m.mcq+' سؤال اختيار</small><span class="st" data-n="'+m.n+'" style="font-weight:600;color:var(--teal)"></span></a>'}).join('')+'</div>'+
+      (U?'':'<div class="notice" style="margin-top:16px">عشان درجتك تتسجل <a href="login.html?next=mock.html">ادخل بحسابك</a>.</div>');
+    if(U&&P100.ready&&!(PROF&&PROF.teacher))P100.db.collection('submissions').where('uid','==',U.uid).where('set','==','M').get().then(function(s){s.forEach(function(d){var x=d.data(),el=document.querySelector('[data-n="'+x.lesson.split('-')[1]+'"]');if(el)el.textContent=x.score==null?'اتسلم':'درجتك: '+x.score+'/'+x.total})});
+  }
+  function openExam(){
+    var m=META.filter(function(x){return x.n===N})[0];if(!m){location.href='mock.html';return}
+    $('exam').hidden=false;$('mt').textContent=m.title;document.title=m.title+' · 100% PHYSICS';
+    var pages='';for(var i=1;i<=m.pages;i++)pages+='<img class="sheet" src="img/mock/'+N+'/p-'+(i<10?'0':'')+i+'.jpg" alt="صفحة '+i+'" loading="'+(i<3?'eager':'lazy')+'">';
+    if(!U||!P100.ready){$('startbox').innerHTML='<div class="notice">تقدر تتفرج على الامتحان، بس عشان تحله وتتسجل درجتك <a href="login.html?next='+encodeURIComponent('mock.html?n='+N)+'">ادخل بحسابك</a>.</div>';$('mw').hidden=false;$('pages').innerHTML=pages;$('send').hidden=true;drawSheet(true);$('timer').textContent='';return}
+    if(PROF&&PROF.teacher){$('startbox').innerHTML='<div class="notice">إنت داخل بحساب المدرس. الدرجات في لوحة المدرس.</div>';$('mw').hidden=false;$('pages').innerHTML=pages;$('send').hidden=true;drawSheet(true);return}
+    var sid=U.uid+'_'+key(N);
+    P100.db.collection('submissions').doc(sid).get().then(function(d){
+      $('pages').innerHTML=pages;
+      if(d.exists){$('mw').hidden=false;review(d.data(),sid);return}
+      var st=ls('p100-mock-'+N+'-start');
+      if(st){begin(m,st)}else{
+        $('startbox').innerHTML='<div class="tbox k-navy"><span class="t">قبل ما تبدأ</span><p>الوقت '+m.minutes+' دقيقة ويبدأ أول ما تضغط. ظلّل إجابات الجزء الأول في ورقة الإجابة، وحل المقالي على ورقة. التسليم مرة واحدة، ولو الوقت خلص بيتسلم لوحده.</p><p style="margin-top:10px"><button class="btn btn-main" id="go" type="button">ابدأ الامتحان</button></p></div>';
+        $('go').onclick=function(){var t=Date.now();ls('p100-mock-'+N+'-start',t);begin(m,t)};
+      }
+    });
+  }
+  function begin(m,start){
+    $('startbox').innerHTML='';$('mw').hidden=false;ANS=ls('p100-mock-'+N+'-ans')||{};drawSheet(false);
+    var end=start+m.minutes*60000;
+    function tick(){var left=Math.max(0,end-Date.now()),s=Math.floor(left/1000);
+      $('timer').textContent=Math.floor(s/3600)+':'+('0'+Math.floor(s%3600/60)).slice(-2)+':'+('0'+s%60).slice(-2);
+      $('timer').classList.toggle('low',s<600);
+      if(left<=0){clearInterval(timerT);submit(true)}}
+    tick();timerT=setInterval(tick,1000);
+    var armed=false;$('send').onclick=function(){
+      var left=24-Object.keys(ANS).length;
+      if(!armed){armed=true;$('send').textContent='متأكد؟ اضغط تاني';$('sendmsg').className='msgline err';$('sendmsg').textContent=left?('فاضل '+left+' سؤال من غير إجابة.'):'التسليم مرة واحدة بس.';return}
+      submit(false)};
+  }
+  function drawSheet(disabled){
+    var h='';for(var q=1;q<=24;q++){h+='<div class="brow"><span class="qn">'+q+'</span>'+L.map(function(l){return '<button type="button" class="bub'+(ANS[q]===l?' on':'')+'" data-q="'+q+'" data-a="'+l+'"'+(disabled?' disabled':'')+'>'+l+'</button>'}).join('')+'</div>'}
+    $('sheet').innerHTML=h;
+    if(disabled)return;
+    [].forEach.call(document.querySelectorAll('.bub'),function(b){b.onclick=function(){if(locked)return;
+      [].forEach.call(b.parentNode.querySelectorAll('.bub'),function(x){x.classList.remove('on')});
+      if(ANS[b.dataset.q]===b.dataset.a){delete ANS[b.dataset.q]}else{ANS[b.dataset.q]=b.dataset.a;b.classList.add('on')}
+      ls('p100-mock-'+N+'-ans',ANS)}});
+  }
+  function submit(auto){
+    if(locked)return;locked=true;clearInterval(timerT);$('send').disabled=true;$('sendmsg').className='msgline';$('sendmsg').textContent=auto?'الوقت خلص، جاري التسليم...':'جاري التسليم...';
+    var sid=U.uid+'_'+key(N);
+    var doc={uid:U.uid,key:key(N),lesson:'mock-'+N,set:'M',answers:ANS,score:null,total:24,name:PROF.name||'',group:PROF.group||'',at:firebase.firestore.FieldValue.serverTimestamp()};
+    P100.db.collection('submissions').doc(sid).set(doc).then(function(){return P100.db.collection('submissions').doc(sid).get()})
+      .then(function(d){review(d.data(),sid)})
+      .catch(function(e){locked=false;$('send').disabled=false;$('sendmsg').className='msgline err';$('sendmsg').textContent='التسليم ماتمّش: '+e.message});
+  }
+  function review(sub,sid){
+    ANS=sub.answers||{};drawSheet(true);$('send').hidden=true;$('timer').textContent='';
+    P100.db.collection('keys').doc(key(N)).get().then(function(kd){
+      if(!kd.exists){$('sendmsg').className='msgline';$('sendmsg').textContent='اتسلم. الدرجة هتظهر أول ما الأستاذ يرفع نموذج الإجابة.';return}
+      var K=kd.data().answers||{},got=0;
+      for(var q=1;q<=24;q++){var r=K[q]&&K[q].a;if(ANS[q]===r)got++;
+        [].forEach.call(document.querySelectorAll('.bub[data-q="'+q+'"]'),function(b){b.classList.remove('on');if(b.dataset.a===r)b.classList.add(ANS[q]===r?'right':'miss');else if(b.dataset.a===ANS[q])b.classList.add('wrong')})}
+      var p=sub.score==null?P100.db.collection('submissions').doc(sid).update({score:got,total:24}):Promise.resolve();
+      p.then(function(){
+        if(sub.score==null)P100.syncReport(U,PROF,Object.assign({},sub,{score:got,total:24,lessonTitle:'امتحان تجريبي '+N}));
+        try{localStorage.removeItem('p100-mock-'+N+'-start');localStorage.removeItem('p100-mock-'+N+'-ans')}catch(e){}
+        $('timer').textContent=got+' / 24';$('sendmsg').className='msgline ok';$('sendmsg').textContent='درجة الاختيار من متعدد. الأخضر إجابتك الصح، والأحمر الغلط، والدايرة المحددة بالأخضر هي الإجابة الصح اللي فاتتك. المقالي (36 درجة) بيتصحح مع الأستاذ.';
+      });
+    });
+  }
+})();
+
+</script>
+</body>
+</html>

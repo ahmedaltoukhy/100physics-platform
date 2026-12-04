@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ملخص القوانين · 100% PHYSICS</title>
+<meta name="theme-color" content="#1E3A8A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<style>*,*::before,*::after{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}.card+.card{margin-top:18px}</style>
+</head>
+<body>
+<div class="page" dir="rtl" lang="ar">
+<header class="top"><div class="wrap nav">
+  <a class="brand" href="index.html"><img src="logo-sm.png" alt=""><span><b>100% PHYSICS</b><small>إعداد الأستاذ/ أحمد الطوخي</small></span></a>
+  <ul id="navlinks"></ul>
+  <span id="userbox"><a class="btn btn-main" href="login.html">دخول الطالب</a></span>
+</div></header>
+<main class="wrap" style="padding-block:20px 48px">
+<div class="sec-head"><h2>ملخص القوانين</h2><p>كل قوانين المنهج بنفس رموز الكتاب. الورقة الواحدة للمراجعة السريعة، والنسخة المفصلة فيها شرح كل رمز.</p></div>
+<div class="seg" role="group" style="max-width:420px"><button type="button" id="tOne" aria-pressed="true">ورقة واحدة (وشّين)</button><button type="button" id="tFull" aria-pressed="false">النسخة المفصلة (7 صفحات)</button></div>
+<div id="one"><img class="sheet" src="img/formulas/one-1.jpg" alt="ملخص القوانين، الوجه الأول" loading="lazy"><img class="sheet" src="img/formulas/one-2.jpg" alt="ملخص القوانين، الوجه التاني" loading="lazy"></div>
+<div id="full" hidden></div>
+<div class="tbox k-orange" style="margin-top:20px"><span class="t">مراجعة ليلة الامتحان</span><p>لكل فصل ورقة مراجعة لليلة الامتحان، وهتتضاف هنا مع مذكرات الـ PDF.</p></div>
+
+</main>
+<footer><div class="wrap foot"><span>إعداد الأستاذ/ أحمد الطوخي · <span class="num">100% PHYSICS</span></span><span><a href="https://www.youtube.com/@100FZX">يوتيوب</a> · <a href="https://www.facebook.com/share/1DSS9dBS4S/">فيسبوك</a></span></div></footer>
+</div>
+<script src="assets/config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function(){
+  P100.header();
+  var $=function(id){return document.getElementById(id)};
+  $('full').innerHTML=[1,2,3,4,5,6,7].map(function(i){return '<img class="sheet" src="img/formulas/full-'+i+'.jpg" alt="ملخص القوانين المفصل صفحة '+i+'" loading="lazy">'}).join('');
+  function t(full){$('tOne').setAttribute('aria-pressed',!full);$('tFull').setAttribute('aria-pressed',full);$('one').hidden=full;$('full').hidden=!full}
+  $('tOne').onclick=function(){t(false)};$('tFull').onclick=function(){t(true)};
+})();
+
+</script>
+</body>
+</html>

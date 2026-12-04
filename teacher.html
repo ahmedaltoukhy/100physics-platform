@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>لوحة المدرس · 100% PHYSICS</title>
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#1E3A8A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
 <link rel="stylesheet" href="assets/style.css">
@@ -95,9 +98,9 @@
   function start(){
     P100.getJSON('data/lessons.json').then(function(d){
       LESSONS=d.lessons;
-      $('rLesson').innerHTML=LESSONS.map(function(l){return '<option value="'+l.id+'">'+l.id+' · '+E(l.title)+'</option>'}).join('');
+      $('rLesson').innerHTML=LESSONS.map(function(l){return '<option value="'+l.id+'">'+l.id+' · '+E(l.title)+'</option>'}).join('')+[1,2,3].map(function(n){return '<option value="mock-'+n+'">امتحان تجريبي '+n+'</option>'}).join('');
       $('rLesson').onchange=$('rGroup').onchange=results;
-      $('vLesson').innerHTML=$('rLesson').innerHTML;$('vLesson').onchange=loadVideos;loadVideos();
+      $('vLesson').innerHTML=LESSONS.map(function(l){return '<option value="'+l.id+'">'+l.id+' · '+E(l.title)+'</option>'}).join('');$('vLesson').onchange=loadVideos;loadVideos();
       loadAll();
     });
   }
@@ -147,7 +150,7 @@
     var lid=$('rLesson').value,g=$('rGroup').value;if(!lid)return;
     db.collection('submissions').where('lesson','==',lid).get().then(function(s){
       var by={};s.forEach(function(d){var x=d.data();(by[x.uid]=by[x.uid]||{})[x.set]=x});
-      var sets=P100.SETS;
+      var sets=lid.indexOf('mock-')===0?[{k:'M',name:'الاختيار من متعدد (من 24)'}]:P100.SETS;
       $('rHead').innerHTML='<tr><th>الطالب</th>'+sets.map(function(x){return '<th>'+x.name+'</th>'}).join('')+'</tr>';
       var rows=STUDENTS.filter(function(st){return !g||st.group===g});
       LAST=[['الطالب','الموبايل'].concat(sets.map(function(x){return x.name}))];
@@ -185,6 +188,7 @@
     f.text().then(function(t){
       var K=JSON.parse(t),ids=Object.keys(K),done=0,writes=0;
       return ids.reduce(function(p,lid){return p.then(function(){
+        if(K[lid].__mock__){writes++;return db.collection('keys').doc(lid+'_M').set({answers:K[lid].answers}).then(function(){done++})}
         return P100.getJSON('data/q/'+lid+'.json').then(function(qs){
           var b=db.batch(),per={};
           qs.forEach(function(q){var k=P100.setOf(q.src);if(K[lid][q.id])(per[k]=per[k]||{})[q.id]=K[lid][q.id]});

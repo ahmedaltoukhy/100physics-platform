@@ -50,7 +50,33 @@
     });
   }
 
+  var NAV = [['index.html#chapters', 'الفصول'], ['plan.html', 'خطة المذاكرة'], ['formulas.html', 'القوانين'], ['mock.html', 'امتحانات تجريبية'], ['board.html', 'السبورة']];
+  function nav() {
+    var ul = document.getElementById('navlinks');
+    if (!ul) return;
+    var here = location.pathname.split('/').pop() || 'index.html';
+    ul.innerHTML = NAV.map(function (n) {
+      return '<li' + (n[0] === 'board.html' ? ' data-board hidden' : '') + '><a href="' + n[0] + '"' + (n[0] === here ? ' aria-current="page" style="color:var(--navy)"' : '') + '>' + n[1] + '</a></li>';
+    }).join('');
+    // السبورة بتتبني في مكان تاني؛ الرابط يظهر أول ما الصفحة تبقى موجودة
+    fetch('board.html', { method: 'HEAD' }).then(function (r) { if (r.ok) [].forEach.call(document.querySelectorAll('[data-board]'), function (e) { e.hidden = false; }); }).catch(function () {});
+  }
+  // تطبيق الموبايل (PWA)
+  var deferredInstall = null;
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault(); deferredInstall = e;
+    [].forEach.call(document.querySelectorAll('[data-install]'), function (b) { b.hidden = false; });
+  });
+  function install() {
+    if (deferredInstall) { deferredInstall.prompt(); deferredInstall = null; return Promise.resolve('prompted'); }
+    return Promise.resolve('manual');
+  }
+
   function header() {
+    nav();
     var box = document.getElementById('userbox');
     if (!box) return;
     onUser(function (user, p) {
@@ -76,6 +102,7 @@
     { k: 'K', name: 'بنك الأسئلة', src: 'بنك الأسئلة' },
     { k: 'C', name: 'من امتحان الفصل', src: 'امتحان الفصل' }
   ];
+  var MOCKSET = { k: 'M', name: 'امتحان تجريبي (اختيار من متعدد)', src: '__mock__' };
   function setOf(src) {
     for (var i = 0; i < SETS.length; i++) if (String(src || '').indexOf(SETS[i].src) === 0) return SETS[i].k;
     return 'K';
@@ -111,10 +138,11 @@
   }
 
   window.P100 = {
-    ytId: ytId, videos: videos, syncReport: syncReport, token: token,
+    install: install, nav: nav, ytId: ytId, videos: videos, syncReport: syncReport, token: token,
     ready: ready, auth: auth, db: db, config: C,
     sha256: sha256, digits: digits, phoneEmail: phoneEmail, esc: esc, isTeacher: isTeacher,
-    getJSON: getJSON, onUser: onUser, header: header, SETS: SETS, setOf: setOf,
+    getJSON: getJSON, onUser: onUser, header: header, SETS: SETS, MOCKSET: MOCKSET, setOf: setOf,
     qs: function (k) { return new URLSearchParams(location.search).get(k); }
   };
+  nav();
 })();
