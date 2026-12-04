@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>درجاتي · 100% PHYSICS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<style>*,*::before,*::after{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}.card+.card{margin-top:18px}</style>
+</head>
+<body>
+<div class="page" dir="rtl" lang="ar">
+<header class="top"><div class="wrap nav">
+  <a class="brand" href="index.html"><img src="logo-sm.png" alt=""><span><b>100% PHYSICS</b><small>إعداد الأستاذ/ أحمد الطوخي</small></span></a>
+  <ul><li><a href="index.html#chapters">الفصول</a></li></ul>
+  <span id="userbox"></span>
+</div></header>
+<main class="wrap" style="padding-block:24px 48px">
+  <div id="gate"></div>
+  <div id="app" hidden>
+    <h2 id="hi" style="margin-bottom:6px"></h2>
+    <div class="stats4"><div><small>امتحانات اتحلت</small><div class="big" id="sN">0</div></div><div><small>متوسط درجاتك</small><div class="big" id="sAvg">—</div></div><div><small>آخر 7 أيام</small><div class="big" id="sWeek">0</div></div></div>
+
+    <section class="card" id="parent">
+      <h3>رابط ولي الأمر</h3>
+      <p style="color:var(--muted);margin-bottom:12px">ابعت الرابط ده لولي أمرك مرة واحدة، ومن خلاله يشوف درجاتك أول بأول من غير حساب. الرابط ده بتاعك إنت بس، ماتنشروش في أي جروب.</p>
+      <div id="pBox"></div>
+      <div class="row" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:12px">
+        <div class="field" style="margin:0;flex:1 1 200px"><label for="pPhone">موبايل ولي الأمر (واتساب)</label><input id="pPhone" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"></div>
+        <button class="btn btn-line" id="pSave" type="button">احفظ الرقم</button>
+      </div>
+      <p class="msgline" id="pMsg"></p>
+    </section>
+
+    <section class="card">
+      <h3>درجاتي</h3>
+      <div class="tablewrap"><table class="grid"><thead><tr><th>الدرس</th><th>الامتحان</th><th>الدرجة</th><th>التاريخ</th></tr></thead><tbody id="gBody"><tr><td colspan="4" class="empty">جاري التحميل...</td></tr></tbody></table></div>
+    </section>
+  </div>
+</main>
+</div>
+<script src="assets/config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function(){
+  var E=P100.esc,$=function(id){return document.getElementById(id)};
+  if(!P100.ready){$('gate').innerHTML='<div class="notice warn">المنصة مش متوصلة بقاعدة البيانات.</div>';return}
+  P100.header();
+  var db=P100.db,U,PROF,SUBS=[],TITLES={};
+  P100.onUser(function(u,p){
+    if(!u){location.href='login.html?next=me.html';return}
+    if(p&&p.teacher){location.href='teacher.html';return}
+    if(!p){$('gate').innerHTML='<div class="notice warn">مش لاقيين بيانات حسابك. كلّم الأستاذ.</div>';return}
+    U=u;PROF=p;$('app').hidden=false;$('hi').textContent='أهلًا '+(p.name||'').split(' ')[0];
+    $('pPhone').value=p.parentPhone||'';
+    Promise.all([P100.getJSON('data/lessons.json'),db.collection('submissions').where('uid','==',u.uid).get()]).then(function(r){
+      r[0].lessons.forEach(function(l){TITLES[l.id]=l.title});
+      r[1].forEach(function(d){SUBS.push(d.data())});
+      SUBS.sort(function(a,b){return (b.at&&b.at.seconds||0)-(a.at&&a.at.seconds||0)});
+      draw();drawParent();
+      if(PROF.ptoken)SUBS.forEach(function(s){P100.syncReport(U,PROF,Object.assign({lessonTitle:TITLES[s.lesson]},s))});
+    });
+  });
+  function setName(k){var s=P100.SETS.filter(function(x){return x.k===k})[0];return s?s.name:k}
+  function draw(){
+    var done=SUBS.filter(function(s){return s.score!=null}),wk=Date.now()/1000-7*86400;
+    $('sN').textContent=done.length;
+    $('sAvg').textContent=done.length?Math.round(100*done.reduce(function(a,s){return a+s.score/s.total},0)/done.length)+'%':'—';
+    $('sWeek').textContent=SUBS.filter(function(s){return s.at&&s.at.seconds>wk}).length;
+    $('gBody').innerHTML=SUBS.length?SUBS.map(function(s){
+      var d=s.at?new Date(s.at.seconds*1000).toLocaleDateString('ar-EG',{day:'numeric',month:'short'}):'';
+      return '<tr><td><a href="lesson.html?id='+s.lesson+'#exam"><span class="num">'+s.lesson+'</span> '+E(TITLES[s.lesson]||'')+'</a></td><td>'+setName(s.set)+'</td><td class="num">'+(s.score==null?'⏳':s.score+'/'+s.total)+'</td><td>'+d+'</td></tr>'}).join(''):'<tr><td colspan="4" class="empty">لسه ماحليتش امتحانات. ابدأ من <a href="index.html#chapters">الفصول</a>.</td></tr>';
+  }
+  function link(){return location.origin+location.pathname.replace(/me\.html$/,'')+'parent.html?t='+PROF.ptoken}
+  function drawParent(){
+    if(!PROF.ptoken){$('pBox').innerHTML='<button class="btn btn-teal" id="pMake" type="button">اعمل رابط ولي الأمر</button>';$('pMake').onclick=make;return}
+    var L=link(),txt='تقرير درجات '+(PROF.name||'')+' على منصة 100% PHYSICS (الأستاذ أحمد الطوخي): '+L;
+    var ph=P100.digits(PROF.parentPhone||'');
+    $('pBox').innerHTML='<div class="notice" style="word-break:break-all"><span class="num" style="font-size:.85rem">'+E(L)+'</span></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-line" id="pCopy" type="button">انسخ الرابط</button><a class="btn btn-teal" target="_blank" rel="noopener" href="https://wa.me/'+(ph?'2'+ph:'')+'?text='+encodeURIComponent(txt)+'">ابعته على واتساب</a></div>';
+    $('pCopy').onclick=function(){navigator.clipboard.writeText(L).then(function(){$('pMsg').className='msgline ok';$('pMsg').textContent='اتنسخ.'})};
+  }
+  function make(){
+    var t=P100.token(22);
+    db.collection('users').doc(U.uid).update({ptoken:t}).then(function(){
+      return db.collection('reports').doc(t).set({uid:U.uid,name:PROF.name||''});
+    }).then(function(){PROF.ptoken=t;drawParent();
+      return Promise.all(SUBS.map(function(s){return P100.syncReport(U,PROF,Object.assign({lessonTitle:TITLES[s.lesson]},s))}));
+    }).catch(function(e){$('pMsg').className='msgline err';$('pMsg').textContent='ماتعملش: '+e.message});
+  }
+  $('pSave').onclick=function(){
+    var ph=P100.digits($('pPhone').value);
+    if(ph&&ph.length<10){$('pMsg').className='msgline err';$('pMsg').textContent='الرقم مش كامل.';return}
+    db.collection('users').doc(U.uid).update({parentPhone:ph}).then(function(){PROF.parentPhone=ph;drawParent();$('pMsg').className='msgline ok';$('pMsg').textContent='اتحفظ. الأستاذ كمان هيقدر يبعت التقرير على الرقم ده.'}).catch(function(e){$('pMsg').className='msgline err';$('pMsg').textContent=e.message});
+  };
+})();
+</script>
+</body>
+</html>

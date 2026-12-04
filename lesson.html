@@ -76,9 +76,17 @@
     var h='';
     if(LESSON.hook) h+='<div class="tbox k-orange"><span class="t">سؤال الدرس</span><p>'+LESSON.hook+'</p></div>';
     if(LESSON.obj.length) h+='<div class="tbox k-teal"><span class="t">بعد الدرس ده هتكون قادر إنك:</span><ol>'+LESSON.obj.map(function(o){return '<li>'+o+'</li>'}).join('')+'</ol></div>';
-    h+='<div class="tbox k-navy"><span class="t">فيديو شرح الدرس</span><p style="font-family:var(--f-body);font-size:.95rem">فيديو الشرح هيتحط هنا من قناة <a href="https://www.youtube.com/@100FZX">100% PHYSICS على يوتيوب</a>.</p></div>';
+    h+='<div class="tbox k-navy"><span class="t">فيديو شرح الدرس</span><div id="vids" style="font-family:var(--f-body);font-size:.95rem">جاري التحميل...</div></div>';
+    h+='<div class="tbox k-orange" id="pdfbox" hidden><span class="t">مذكرات الدرس</span><div id="pdfs" class="filelist" style="font-family:var(--f-body);font-size:.95rem"></div></div>';
     h+='<div class="tbox k-teal"><span class="t">اتدرّب</span><p style="font-family:var(--f-body);font-size:.95rem">جرّب <a href="#lab" onclick="document.querySelectorAll(\'#tabs .tab\')[1].click()">المعمل</a>، وبعدها ادخل <a href="#exam" onclick="document.querySelectorAll(\'#tabs .tab\')[2].click()">الامتحانات</a>: '+LESSON.n+' سؤال على الدرس ده.</p></div>';
     document.getElementById('exp').innerHTML=h;
+    P100.videos(LID).then(function(v){
+      document.getElementById('vids').innerHTML=v.length?v.map(function(x){return '<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(x.id)+'" title="'+E(x.t)+'" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe><p>'+E(x.t)+'</p></div>'}).join(''):'فيديو الشرح هيتحط هنا قريب من قناة <a href="https://www.youtube.com/@100FZX">فيزياء من غير تعقيد</a>.';
+    });
+    P100.getJSON('data/pdfs.json').then(function(p){var l=p[LID]||[];if(!l.length)return;
+      document.getElementById('pdfbox').hidden=false;
+      document.getElementById('pdfs').innerHTML=l.map(function(x){return '<a class="file" href="'+encodeURI(x.f)+'" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span><b>'+E(x.t)+'</b><br><small>PDF · نسخة الطالب</small></span><span class="btn btn-line">تحميل</span></a>'}).join('');
+    }).catch(function(){});
 
     var lab='';
     if(LESSON.sim) lab+='<iframe class="simframe" src="'+LESSON.sim+'" title="المعمل" loading="lazy"></iframe><p style="margin-top:8px;font-size:.9rem;color:var(--muted)"><a href="'+LESSON.sim+'" target="_blank" rel="noopener">افتح المعمل في صفحة لوحده</a> (أحسن على الموبايل)</p>';
@@ -143,6 +151,7 @@
       qs.forEach(function(q){if(K[q.id]&&sub.answers[q.id]===K[q.id].a)got++});
       var p=sub.score==null?P100.db.collection('submissions').doc(sid).update({score:got,total:qs.length}):Promise.resolve();
       p.then(function(){
+        if(sub.score==null)P100.syncReport(USER,PROF,Object.assign({},sub,{score:got,total:qs.length,lessonTitle:LESSON.title}));
         run.innerHTML='<div class="score" style="margin-bottom:14px"><span>درجتك: <b>'+got+' / '+qs.length+'</b></span></div><div class="quiz">'+qs.map(function(q,i){
           var right=K[q.id]&&K[q.id].a, mine=sub.answers[q.id];
           return '<div class="q"><h3><span class="badge num">'+(i+1)+'</span>'+E(q.q)+'</h3>'+(q.img?'<img src="'+q.img+'" alt="">':'')+'<div class="opts">'+q.o.map(function(o,j){

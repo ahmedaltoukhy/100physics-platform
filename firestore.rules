@@ -22,11 +22,38 @@ service cloud.firestore {
     match /users/{uid} {
       allow get: if isTeacher() || (signed() && request.auth.uid == uid);
       allow list, update, delete: if isTeacher();
+      // الطالب يقدر يحفظ رقم ولي الأمر، ويعمل رابط التقرير مرة واحدة بس
+      allow update: if signed() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['parentPhone', 'ptoken'])
+        && (!('ptoken' in request.resource.data.diff(resource.data).affectedKeys()) || !('ptoken' in resource.data))
+        && (!('parentPhone' in request.resource.data) || (request.resource.data.parentPhone is string && request.resource.data.parentPhone.size() <= 15));
       allow create: if signed() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['name', 'phone', 'group', 'active', 'createdAt'])
         && request.resource.data.active == true
         && request.resource.data.name is string && request.resource.data.name.size() < 80
         && groupOpen(request.resource.data.group);
+    }
+
+    // فيديوهات الدروس: الكل يشوفها، والمدرس بس يعدّلها
+    match /videos/{lid} {
+      allow get, list: if true;
+      allow write: if isTeacher();
+    }
+
+    // تقرير ولي الأمر: أي حد معاه الرابط السري يقرأه، والطالب صاحبه بس يكتب فيه
+    // ودرجة كل امتحان لازم تكون نفس الدرجة المتسجلة في التسليم
+    function ownsToken(t) { return signed() && exists(userDoc()) && get(userDoc()).data.get('ptoken', '') == t; }
+    match /reports/{t} {
+      allow get: if true;
+      allow create, update: if ownsToken(t) && request.resource.data.uid == request.auth.uid;
+      allow delete: if isTeacher();
+      match /items/{key} {
+        allow get, list: if true;
+        allow create, update: if ownsToken(t)
+          && request.resource.data.score == get(/databases/$(database)/documents/submissions/$(request.auth.uid + '_' + key)).data.score
+          && request.resource.data.total == get(/databases/$(database)/documents/submissions/$(request.auth.uid + '_' + key)).data.total;
+        allow delete: if isTeacher();
+      }
     }
 
     // نماذج الإجابة: الطالب يشوف نموذج امتحان بس بعد ما يسلّمه

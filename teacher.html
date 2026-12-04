@@ -17,7 +17,7 @@
 <div class="page" dir="rtl" lang="ar">
 <header class="top"><div class="wrap nav">
   <a class="brand" href="index.html"><img src="logo-sm.png" alt=""><span><b>100% PHYSICS</b><small>لوحة المدرس</small></span></a>
-  <ul><li><a href="#groups">المجموعات</a></li><li><a href="#students">الطلاب</a></li><li><a href="#results">الدرجات</a></li><li><a href="#keys">نماذج الإجابة</a></li></ul>
+  <ul><li><a href="#groups">المجموعات</a></li><li><a href="#students">الطلاب</a></li><li><a href="#results">الدرجات</a></li><li><a href="#videos">الفيديوهات</a></li><li><a href="#keys">نماذج الإجابة</a></li></ul>
   <span id="userbox"></span>
 </div></header>
 
@@ -34,7 +34,7 @@
     <section class="card" id="students">
       <h3>الطلاب</h3>
       <div class="row"><div class="field"><label for="sFilter">المجموعة</label><select id="sFilter"><option value="">الكل</option></select></div><div class="field"><label for="sSearch">بحث بالاسم أو الرقم</label><input id="sSearch"></div></div>
-      <div class="tablewrap"><table class="grid"><thead><tr><th>الاسم</th><th>الموبايل</th><th>المجموعة</th><th>الحالة</th></tr></thead><tbody id="sBody"></tbody></table></div>
+      <div class="tablewrap"><table class="grid"><thead><tr><th>الاسم</th><th>الموبايل</th><th>المجموعة</th><th>الحالة</th><th>ولي الأمر</th></tr></thead><tbody id="sBody"></tbody></table></div>
       <p style="color:var(--muted);font-size:.85rem;margin-top:8px">طالب نسي الباسورد: امسح حسابه من Firebase Console ← Authentication، وخليه يعمل حساب جديد بنفس الرقم.</p>
     </section>
 
@@ -42,6 +42,15 @@
       <h3>الدرجات</h3>
       <div class="row"><div class="field"><label for="rLesson">الدرس</label><select id="rLesson"></select></div><div class="field"><label for="rGroup">المجموعة</label><select id="rGroup"><option value="">الكل</option></select></div><button class="btn btn-line" id="rCsv" type="button">تنزيل Excel (CSV)</button></div>
       <div class="tablewrap"><table class="grid"><thead id="rHead"></thead><tbody id="rBody"></tbody></table></div>
+    </section>
+
+    <section class="card" id="videos">
+      <h3>فيديوهات الدروس</h3>
+      <p style="color:var(--muted);margin-bottom:12px">اختار الدرس، واكتب كل فيديو في سطر: العنوان، وبعده علامة | وبعدها لينك يوتيوب. اللي بتحفظه هنا بيظهر للطلاب على طول.</p>
+      <div class="row"><div class="field"><label for="vLesson">الدرس</label><select id="vLesson"></select></div></div>
+      <div class="field"><label for="vText">الفيديوهات</label><textarea id="vText" rows="5" dir="auto" style="font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%" placeholder="شرح الدرس | https://youtu.be/xxxxxxxxxxx"></textarea></div>
+      <div class="row"><button class="btn btn-main" id="vSave" type="button">احفظ فيديوهات الدرس</button><span id="vInfo" style="color:var(--muted);font-size:.9rem"></span></div>
+      <p class="msgline" id="vMsg"></p>
     </section>
 
     <section class="card" id="keys">
@@ -88,6 +97,7 @@
       LESSONS=d.lessons;
       $('rLesson').innerHTML=LESSONS.map(function(l){return '<option value="'+l.id+'">'+l.id+' · '+E(l.title)+'</option>'}).join('');
       $('rLesson').onchange=$('rGroup').onchange=results;
+      $('vLesson').innerHTML=$('rLesson').innerHTML;$('vLesson').onchange=loadVideos;loadVideos();
       loadAll();
     });
   }
@@ -118,10 +128,17 @@
     var f=$('sFilter').value,q=P100.digits($('sSearch').value)||$('sSearch').value.trim();
     var list=STUDENTS.filter(function(s){return(!f||s.group===f)&&(!q||(s.name||'').indexOf(q)>-1||(s.phone||'').indexOf(q)>-1)});
     var gn=function(c){var g=GROUPS.filter(function(x){return x.code===c})[0];return g?g.name:c};
-    $('sBody').innerHTML=list.length?list.map(function(s){return '<tr><td>'+E(s.name)+'</td><td class="num">'+E(s.phone)+'</td><td>'+E(gn(s.group))+'</td><td><button type="button" class="btn btn-line" data-u="'+s.uid+'"><span class="pill '+(s.active?'on':'off')+'">'+(s.active?'مفعّل':'موقوف')+'</span></button></td></tr>'}).join(''):'<tr><td colspan="4" class="empty">مفيش طلاب.</td></tr>';
+    $('sBody').innerHTML=list.length?list.map(function(s){return '<tr><td>'+E(s.name)+'</td><td class="num">'+E(s.phone)+'</td><td>'+E(gn(s.group))+'</td><td><button type="button" class="btn btn-line" data-u="'+s.uid+'"><span class="pill '+(s.active?'on':'off')+'">'+(s.active?'مفعّل':'موقوف')+'</span></button></td><td>'+waBtn(s)+'</td></tr>'}).join(''):'<tr><td colspan="5" class="empty">مفيش طلاب.</td></tr>';
     [].forEach.call($('sBody').querySelectorAll('[data-u]'),function(b){b.onclick=function(){
       var s=STUDENTS.filter(function(x){return x.uid===b.dataset.u})[0];
       db.collection('users').doc(s.uid).update({active:!s.active}).then(function(){s.active=!s.active;drawStudents()})}});
+  }
+  function waBtn(s){
+    if(!s.ptoken)return '<small style="color:var(--muted)">لسه ماعملش رابط</small>';
+    var L=location.origin+location.pathname.replace(/teacher\.html$/,'')+'parent.html?t='+s.ptoken;
+    var txt='السلام عليكم، ده تقرير درجات '+(s.name||'')+' في الفيزياء على منصة 100% PHYSICS (آخر 7 أيام وكل الامتحانات): '+L+' \nالأستاذ أحمد الطوخي';
+    var ph=P100.digits(s.parentPhone||'');
+    return '<a class="btn btn-line" target="_blank" rel="noopener" href="https://wa.me/'+(ph?'2'+ph:'')+'?text='+encodeURIComponent(txt)+'">'+(ph?'ابعت التقرير':'ابعت (من غير رقم)')+'</a>';
   }
   $('sFilter').onchange=drawStudents;$('sSearch').oninput=drawStudents;
 
@@ -145,6 +162,23 @@
     var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='درجات-'+$('rLesson').value+'.csv';a.click();
   };
 
+  function loadVideos(){
+    var lid=$('vLesson').value;$('vMsg').textContent='';
+    db.collection('videos').doc(lid).get().then(function(d){
+      if(d.exists){$('vInfo').textContent='محفوظ من اللوحة';return d.data().items||[]}
+      $('vInfo').textContent='مقترح من فيديوهات المدونة (مش محفوظ لسه)';
+      return P100.getJSON('data/videos.json').then(function(j){return j[lid]||[]});
+    }).then(function(items){$('vText').value=items.map(function(x){return x.t+' | https://youtu.be/'+x.id}).join('\n')});
+  }
+  $('vSave').onclick=function(){
+    var lid=$('vLesson').value,bad=[],items=[];
+    $('vText').value.split('\n').forEach(function(line){line=line.trim();if(!line)return;
+      var parts=line.split('|'),url=parts.pop(),title=parts.join('|').trim(),id=P100.ytId(url);
+      if(!id)bad.push(line);else items.push({id:id,t:title||'فيديو شرح الدرس'})});
+    if(bad.length){$('vMsg').className='msgline err';$('vMsg').textContent='السطر ده مفيهوش لينك يوتيوب صحيح: '+bad[0];return}
+    db.collection('videos').doc(lid).set({items:items}).then(function(){$('vMsg').className='msgline ok';$('vMsg').textContent='اتحفظ: '+items.length+' فيديو لدرس '+lid+'.';$('vInfo').textContent='محفوظ من اللوحة'})
+      .catch(function(e){$('vMsg').className='msgline err';$('vMsg').textContent=e.message});
+  };
   $('kUp').onclick=function(){
     var f=$('kFile').files[0],m=$('kMsg');if(!f){m.className='msgline err';m.textContent='اختار ملف answer-keys.json الأول.';return}
     m.className='msgline';m.textContent='جاري الرفع...';

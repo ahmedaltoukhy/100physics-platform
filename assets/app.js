@@ -60,7 +60,7 @@
       }
       var name = p && p.name ? p.name.split(' ')[0] : 'حسابي';
       box.innerHTML = '<span class="user-chip">' +
-        (p && p.teacher ? '<a class="btn btn-line" href="teacher.html">لوحة المدرس</a>' : '<b>' + esc(name) + '</b>') +
+        (p && p.teacher ? '<a class="btn btn-line" href="teacher.html">لوحة المدرس</a>' : '<a class="btn btn-line" href="me.html">' + esc(name) + ' · درجاتي</a>') +
         '<button class="btn btn-line" type="button" id="logout">خروج</button></span>';
       document.getElementById('logout').onclick = function () {
         auth.signOut().then(function () { location.href = 'index.html'; });
@@ -81,7 +81,37 @@
     return 'K';
   }
 
+  function ytId(u) {
+    u = String(u || '').trim();
+    var m = u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/);
+    if (m) return m[1];
+    return /^[\w-]{11}$/.test(u) ? u : null;
+  }
+  // فيديوهات الدرس: من لوحة المدرس (Firestore) لو موجودة، وإلا من data/videos.json
+  function videos(lid) {
+    var seed = getJSON('data/videos.json').then(function (d) { return d[lid] || []; }).catch(function () { return []; });
+    if (!ready) return seed;
+    return db.collection('videos').doc(lid).get().then(function (d) {
+      return d.exists ? (d.data().items || []) : seed;
+    }).catch(function () { return seed; });
+  }
+  // نسخة من الدرجة في تقرير ولي الأمر (لو الطالب عامل رابط)
+  function syncReport(user, prof, sub) {
+    if (!ready || !user || !prof || !prof.ptoken || sub.score == null) return Promise.resolve();
+    return db.collection('reports').doc(prof.ptoken).collection('items').doc(sub.key).set({
+      lesson: sub.lesson, set: sub.set, title: sub.lessonTitle || '', score: sub.score, total: sub.total,
+      at: sub.at || firebase.firestore.FieldValue.serverTimestamp()
+    }).catch(function () {});
+  }
+  function token(n) {
+    var A = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789', b = new Uint8Array(n || 20), s = '';
+    crypto.getRandomValues(b);
+    for (var i = 0; i < b.length; i++) s += A[b[i] % A.length];
+    return s;
+  }
+
   window.P100 = {
+    ytId: ytId, videos: videos, syncReport: syncReport, token: token,
     ready: ready, auth: auth, db: db, config: C,
     sha256: sha256, digits: digits, phoneEmail: phoneEmail, esc: esc, isTeacher: isTeacher,
     getJSON: getJSON, onUser: onUser, header: header, SETS: SETS, setOf: setOf,
