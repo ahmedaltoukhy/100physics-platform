@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>السبورة · 100% PHYSICS</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1E3A8A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/board.css">
+</head>
+<body class="bd">
+<div class="bd-app" dir="rtl" lang="ar">
+
+<header class="bd-top">
+  <a class="brand" href="teacher.html" title="لوحة المدرس"><img src="logo-sm.png" alt=""><span><b>100% PHYSICS</b><small>السبورة</small></span></a>
+  <input id="bName" class="bd-name" aria-label="اسم السبورة" placeholder="اسم السبورة">
+  <div class="bd-grp" role="group" aria-label="الصفحات">
+    <button class="ib" id="pPrev" title="الصفحة اللي قبلها (Page Up)" data-ic="chevR"></button>
+    <button class="bd-pnum" id="pNum" title="كل الصفحات"><span class="num" id="pCur">1</span> / <span class="num" id="pTot">1</span></button>
+    <button class="ib" id="pNext" title="الصفحة اللي بعدها (Page Down)" data-ic="chevL"></button>
+    <button class="ib" id="pAdd" title="صفحة جديدة" data-ic="plus"></button>
+  </div>
+  <div class="bd-grp">
+    <button class="ib" id="uUndo" title="تراجع (Ctrl+Z)" data-ic="undo"></button>
+    <button class="ib" id="uRedo" title="إعادة (Ctrl+Y)" data-ic="redo"></button>
+  </div>
+  <div class="bd-grp bd-end">
+    <button class="tb" id="mFiles" data-ic="folder"><span>سبوراتي</span></button>
+    <button class="tb" id="mExport" data-ic="download"><span>تصدير</span></button>
+    <button class="ib" id="mFull" title="ملء الشاشة (F)" data-ic="full"></button>
+  </div>
+</header>
+
+<div class="bd-body">
+  <nav class="bd-rail" id="rail" aria-label="الأدوات">
+    <button data-tool="select" title="تحديد وتحريك (V)" data-ic="select"><span>تحديد</span></button>
+    <button data-tool="pen" title="قلم (P)" data-ic="pen"><span>قلم</span></button>
+    <button data-tool="hl" title="هايلايت (H)" data-ic="hl"><span>هايلايت</span></button>
+    <button data-tool="eraser" title="أستيكة (E)" data-ic="eraser"><span>أستيكة</span></button>
+    <button data-tool="laser" title="مؤشر ليزر (L)" data-ic="laser"><span>ليزر</span></button>
+    <hr>
+    <button data-tool="text" title="نص ومعادلات (T)" data-ic="text"><span>نص</span></button>
+    <button data-tool="shape" title="أشكال (S)" data-ic="shapes"><span>أشكال</span></button>
+    <button data-tool="vec" title="متجه بمركباته (A)" data-ic="vec"><span>متجه</span></button>
+    <button data-tool="axes" title="محاور ورسم بياني (G)" data-ic="axes"><span>محاور</span></button>
+    <button data-tool="stamp" title="رموز ورسومات جاهزة (R)" data-ic="stamp"><span>رموز</span></button>
+    <button id="imgBtn" title="صورة أو سؤال من جهازك" data-ic="image"><span>صورة</span></button>
+  </nav>
+
+  <main class="bd-stage" id="stage">
+    <div class="bd-sheet" id="sheet">
+      <canvas id="cBase" aria-label="السبورة"></canvas>
+      <canvas id="cLive"></canvas>
+    </div>
+    <div class="bd-float" id="floatNav">
+      <button class="ib" id="fPrev" data-ic="chevR" title="اللي قبلها"></button>
+      <span class="num" id="fNum">1/1</span>
+      <button class="ib" id="fNext" data-ic="chevL" title="اللي بعدها"></button>
+      <button class="ib" id="fUndo" data-ic="undo" title="تراجع"></button>
+      <button class="ib" id="fExit" data-ic="exitfull" title="خروج من ملء الشاشة"></button>
+    </div>
+  </main>
+</div>
+
+<footer class="bd-opts" id="opts">
+  <div class="og" id="oColors" role="group" aria-label="الألوان"></div>
+  <div class="og" id="oSizes" role="group" aria-label="السُمك"></div>
+  <div class="og" id="oShape" hidden>
+    <button data-shape="line" title="خط" data-ic="sLine"></button>
+    <button data-shape="arrow" title="سهم" data-ic="sArrow"></button>
+    <button data-shape="darrow" title="سهم من الناحيتين" data-ic="sDarrow"></button>
+    <button data-shape="rect" title="مستطيل" data-ic="sRect"></button>
+    <button data-shape="ellipse" title="دايرة" data-ic="sEllipse"></button>
+    <button data-shape="tri" title="مثلث قائم" data-ic="sTri"></button>
+    <button data-shape="arc" title="قوس زاوية" data-ic="sArc"></button>
+    <label class="tg"><input type="checkbox" id="oDash"> متقطع</label>
+    <label class="tg"><input type="checkbox" id="oFill"> مظلل</label>
+  </div>
+  <div class="og" id="oVec" hidden>
+    <label class="fld">اسم المتجه <input id="vLabel" class="ltr" value="F" size="4"></label>
+    <label class="tg"><input type="checkbox" id="vComp" checked> المركبتين</label>
+    <label class="tg"><input type="checkbox" id="vAng" checked> الزاوية</label>
+    <label class="tg"><input type="checkbox" id="vDeg"> قيمة الزاوية</label>
+  </div>
+  <div class="og" id="oAxes" hidden>
+    <label class="fld">السيني <input id="aX" class="ltr" value="t (s)" size="7"></label>
+    <label class="fld">الصادي <input id="aY" class="ltr" value="v (m/s)" size="7"></label>
+    <label class="tg"><input type="checkbox" id="aGrid" checked> شبكة</label>
+    <label class="tg"><input type="checkbox" id="aQuad"> 4 أرباع</label>
+  </div>
+  <div class="og" id="oStamp" hidden>
+    <span class="cur-stamp" id="stampName"></span>
+    <button class="tb" id="stampOpen" data-ic="stamp"><span>اختار رمز</span></button>
+  </div>
+  <div class="og" id="oSel" hidden>
+    <button class="tb" id="sEdit" data-ic="text"><span>تعديل</span></button>
+    <button class="ib" id="sRot" title="لف 90°" data-ic="rotate"></button>
+    <button class="ib" id="sFlip" title="اقلب" data-ic="flip"></button>
+    <button class="ib" id="sDup" title="نسخة (Ctrl+D)" data-ic="copy"></button>
+    <button class="ib" id="sFront" title="قدّام الكل" data-ic="front"></button>
+    <button class="ib danger" id="sDel" title="امسح (Delete)" data-ic="trash"></button>
+  </div>
+  <div class="og" id="oText" hidden><span class="hint">دوس على السبورة مكان ما عايز تكتب.</span></div>
+  <div class="og og-end">
+    <label class="fld" title="خلفية الصفحة">الخلفية
+      <select id="pBg">
+        <option value="plain">أبيض</option>
+        <option value="grid">مربعات</option>
+        <option value="lines">سطور</option>
+        <option value="dots">نقط</option>
+        <option value="board">سبورة كحلي</option>
+        <option value="boardgrid">كحلي بمربعات</option>
+      </select>
+    </label>
+    <input id="pTitle" class="bd-ptitle" placeholder="عنوان الصفحة (اختياري)" aria-label="عنوان الصفحة">
+    <label class="tg" id="penOnlyWrap" hidden title="الإيد على الشاشة مش بترسم، القلم بس"><input type="checkbox" id="penOnly"> القلم بس</label>
+    <button class="ib danger" id="pClear" title="امسح الصفحة كلها" data-ic="clear"></button>
+  </div>
+</footer>
+
+<!-- Stamps drawer -->
+<div class="bd-drawer" id="stampDrawer" hidden>
+  <div class="dr-head">
+    <div class="tabs" role="tablist">
+      <button role="tab" data-cat="circuit" aria-selected="true">الدوائر الكهربية</button>
+      <button role="tab" data-cat="mech">ميكانيكا وموجات</button>
+      <button role="tab" data-cat="field">كهربية ومغناطيسية وحديثة</button>
+    </div>
+    <button class="ib" data-close="stampDrawer" data-ic="x" title="اقفل"></button>
+  </div>
+  <div class="dr-grid" id="stampGrid"></div>
+  <p class="hint">دوس على الرمز، وبعدين دوس على السبورة (أو اسحب عشان تحدد حجمه). بأداة التحديد تقدر تلفّه وتكبّره.</p>
+</div>
+
+<!-- Text editor -->
+<div class="bd-modal" id="textDlg" hidden>
+  <div class="md-card md-text">
+    <div class="md-row">
+      <div class="seg" role="group" aria-label="نوع الكتابة">
+        <button id="tModeText" aria-pressed="true">نص عربي</button>
+        <button id="tModeMath" aria-pressed="false">معادلة</button>
+      </div>
+      <label class="fld">الحجم
+        <select id="tSize"><option value="28">صغير</option><option value="38" selected>متوسط</option><option value="52">كبير</option><option value="72">عنوان</option></select>
+      </label>
+    </div>
+    <textarea id="tInput" rows="3" dir="auto" placeholder="اكتب هنا… وللمعادلة جوه النص حطها بين علامتين $ زي: السرعة $v=\frac{d}{t}$"></textarea>
+    <div class="md-syms" id="tSyms"></div>
+    <div class="md-prev"><canvas id="tPrev"></canvas></div>
+    <div class="md-row md-actions">
+      <button class="btn btn-main" id="tOk">تمام</button>
+      <button class="btn btn-line" id="tCancel">إلغاء</button>
+      <span class="hint">Ctrl+Enter = تمام</span>
+    </div>
+  </div>
+</div>
+
+<!-- Files -->
+<div class="bd-modal" id="filesDlg" hidden>
+  <div class="md-card">
+    <div class="md-row"><h3>سبوراتي</h3><button class="ib" data-close="filesDlg" data-ic="x" title="اقفل" style="margin-inline-start:auto"></button></div>
+    <p class="hint">كل سبورة بتتحفظ لوحدها على الجهاز ده. حضّر سبورة لكل درس قبل الحصة، وافتحها في الفصل.</p>
+    <div class="md-row">
+      <button class="btn btn-main" id="fNew">سبورة جديدة</button>
+      <button class="btn btn-line" id="fSave">نزّل السبورة كملف</button>
+      <button class="btn btn-line" id="fOpen">افتح ملف سبورة</button>
+    </div>
+    <ul class="flist" id="fList"></ul>
+  </div>
+</div>
+
+<!-- Export -->
+<div class="bd-modal" id="expDlg" hidden>
+  <div class="md-card">
+    <div class="md-row"><h3>تصدير</h3><button class="ib" data-close="expDlg" data-ic="x" title="اقفل" style="margin-inline-start:auto"></button></div>
+    <div class="exp-grid">
+      <button class="btn btn-main" id="ePng">صورة PNG للصفحة دي</button>
+      <button class="btn btn-teal" id="ePdf">ملف PDF لكل الصفحات</button>
+    </div>
+    <label class="tg"><input type="checkbox" id="eBrand" checked> اسمي ولوجو المنصة في ركن كل صفحة</label>
+    <p class="hint">الـ PDF ينفع تبعته للطلاب على الواتساب بعد الحصة.</p>
+  </div>
+</div>
+
+<!-- Pages -->
+<div class="bd-modal" id="pagesDlg" hidden>
+  <div class="md-card md-wide">
+    <div class="md-row"><h3>الصفحات</h3><button class="ib" data-close="pagesDlg" data-ic="x" title="اقفل" style="margin-inline-start:auto"></button></div>
+    <div class="pgrid" id="pGrid"></div>
+  </div>
+</div>
+
+<!-- Confirm -->
+<div class="bd-modal" id="askDlg" hidden>
+  <div class="md-card md-ask">
+    <p id="askText"></p>
+    <div class="md-row md-actions"><button class="btn btn-main" id="askYes">أيوه</button><button class="btn btn-line" id="askNo">لأ</button></div>
+  </div>
+</div>
+
+<div class="bd-toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="imgFile" accept="image/*" hidden>
+<input type="file" id="boardFile" accept=".json,application/json" hidden>
+</div>
+<script src="assets/board.js"></script>
+</body>
+</html>
