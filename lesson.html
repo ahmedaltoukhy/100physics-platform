@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>الدرس · 100% PHYSICS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<style>*,*::before,*::after{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body>
+<div class="page" dir="rtl" lang="ar">
+<header class="top">
+  <div class="wrap nav">
+    <a class="brand" href="index.html"><img src="logo-sm.png" alt=""><span><b>100% PHYSICS</b><small>إعداد الأستاذ/ أحمد الطوخي</small></span></a>
+    <ul><li><a href="index.html#chapters">الفصول</a></li><li><a href="#" id="prevL">الدرس السابق</a></li><li><a href="#" id="nextL">الدرس التالي</a></li></ul>
+    <span id="userbox"><a class="btn btn-main" href="login.html">دخول الطالب</a></span>
+  </div>
+</header>
+
+<main class="wrap" style="padding-bottom:48px">
+  <p class="crumbs"><a href="index.html#chapters">الفصول</a> · <span id="crumbCh"></span></p>
+  <div class="lp" id="lp">
+    <div class="lp-head">
+      <div class="ttl"><span class="badge num" id="lid"></span><div><h3 id="ltitle">...</h3><small id="len"></small></div></div>
+      <span style="color:var(--muted);font-size:.9rem" id="lch"></span>
+    </div>
+    <div class="tabs" role="tablist" id="tabs">
+      <button class="tab" role="tab" aria-selected="true" data-p="p-exp">الشرح</button>
+      <button class="tab" role="tab" aria-selected="false" data-p="p-lab">المعمل</button>
+      <button class="tab" role="tab" aria-selected="false" data-p="p-exam">الامتحانات</button>
+    </div>
+    <div class="panel" id="p-exp"><div class="notes-body" id="exp"></div></div>
+    <div class="panel" id="p-lab" hidden></div>
+    <div class="panel" id="p-exam" hidden><div id="exam"></div></div>
+  </div>
+</main>
+
+<footer><div class="wrap foot"><span>إعداد الأستاذ/ أحمد الطوخي · <span class="num">100% PHYSICS</span></span><span><a href="https://www.youtube.com/@100FZX">يوتيوب</a> · <a href="https://www.facebook.com/share/1DSS9dBS4S/">فيسبوك</a></span></div></footer>
+</div>
+
+<script src="assets/config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function(){
+  var E=P100.esc, LID=P100.qs('id')||'1-1', L=['أ','ب','جـ','د'];
+  var USER=null, PROF=null, LESSON=null, QS=[];
+  P100.header();
+
+  // tabs
+  var tabs=document.querySelectorAll('#tabs .tab');
+  [].forEach.call(tabs,function(t){t.onclick=function(){[].forEach.call(tabs,function(x){x.setAttribute('aria-selected',x===t);document.getElementById(x.dataset.p).hidden=x!==t})}});
+  if(location.hash==='#exam') tabs[2].click();
+  if(location.hash==='#lab') tabs[1].click();
+
+  Promise.all([P100.getJSON('data/lessons.json'),P100.getJSON('data/q/'+LID+'.json')]).then(function(r){
+    var all=r[0].lessons, i=all.findIndex(function(l){return l.id===LID});
+    LESSON=all[i]; QS=r[1];
+    if(!LESSON){document.getElementById('lp').innerHTML='<p class="empty">الدرس ده مش موجود.</p>';return}
+    var chName=r[0].chapters[LESSON.ch];
+    document.title=LESSON.title+' · 100% PHYSICS';
+    document.getElementById('lid').textContent=LESSON.id;
+    document.getElementById('ltitle').textContent=LESSON.title;
+    document.getElementById('len').textContent=LESSON.en;
+    document.getElementById('lch').textContent=chName;
+    document.getElementById('crumbCh').textContent=chName;
+    var pv=all[i-1], nx=all[i+1];
+    var a=document.getElementById('prevL'), b=document.getElementById('nextL');
+    if(pv)a.href='lesson.html?id='+pv.id;else a.parentNode.hidden=true;
+    if(nx)b.href='lesson.html?id='+nx.id;else b.parentNode.hidden=true;
+
+    var h='';
+    if(LESSON.hook) h+='<div class="tbox k-orange"><span class="t">سؤال الدرس</span><p>'+LESSON.hook+'</p></div>';
+    if(LESSON.obj.length) h+='<div class="tbox k-teal"><span class="t">بعد الدرس ده هتكون قادر إنك:</span><ol>'+LESSON.obj.map(function(o){return '<li>'+o+'</li>'}).join('')+'</ol></div>';
+    h+='<div class="tbox k-navy"><span class="t">فيديو شرح الدرس</span><p style="font-family:var(--f-body);font-size:.95rem">فيديو الشرح هيتحط هنا من قناة <a href="https://www.youtube.com/@100FZX">100% PHYSICS على يوتيوب</a>.</p></div>';
+    h+='<div class="tbox k-teal"><span class="t">اتدرّب</span><p style="font-family:var(--f-body);font-size:.95rem">جرّب <a href="#lab" onclick="document.querySelectorAll(\'#tabs .tab\')[1].click()">المعمل</a>، وبعدها ادخل <a href="#exam" onclick="document.querySelectorAll(\'#tabs .tab\')[2].click()">الامتحانات</a>: '+LESSON.n+' سؤال على الدرس ده.</p></div>';
+    document.getElementById('exp').innerHTML=h;
+
+    var lab='';
+    if(LESSON.sim) lab+='<iframe class="simframe" src="'+LESSON.sim+'" title="المعمل" loading="lazy"></iframe><p style="margin-top:8px;font-size:.9rem;color:var(--muted)"><a href="'+LESSON.sim+'" target="_blank" rel="noopener">افتح المعمل في صفحة لوحده</a> (أحسن على الموبايل)</p>';
+    if(LESSON.phet) lab+='<p style="margin-top:10px"><a class="btn btn-line" href="'+E(LESSON.phet[1])+'" target="_blank" rel="noopener">'+E(LESSON.phet[0])+'</a></p>';
+    document.getElementById('p-lab').innerHTML=lab||'<p class="empty">الدرس ده مالوش معمل.</p>';
+
+    P100.onUser(function(u,p){USER=u;PROF=p;examHome()});
+  }).catch(function(e){document.getElementById('exp').innerHTML='<p class="empty">'+E(e.message)+'</p>'});
+
+  var box=document.getElementById('exam');
+  function counts(){var c={};QS.forEach(function(q){var k=P100.setOf(q.src);c[k]=(c[k]||0)+1});return c}
+
+  function examHome(){
+    var c=counts();
+    var list=P100.SETS.filter(function(s){return c[s.k]}).map(function(s){return '<button class="btn btn-line" type="button" data-k="'+s.k+'">'+s.name+' · '+c[s.k]+' سؤال<span class="st" data-s="'+s.k+'"></span></button>'}).join('');
+    if(!P100.ready){box.innerHTML='<div class="notice warn">الامتحانات بالدرجات هتشتغل أول ما نربط قاعدة البيانات. لحد ده الأسئلة موجودة ومتقسمة كده:</div><div class="sets" style="margin-top:12px">'+list+'</div>';
+      [].forEach.call(box.querySelectorAll('[data-k]'),function(b){b.disabled=true});return}
+    if(!USER){box.innerHTML='<div class="notice">سجّل دخول بحسابك عشان تمتحن وتتسجل درجتك. <a href="login.html?next='+encodeURIComponent('lesson.html?id='+LID+'#exam')+'">دخول / حساب جديد</a></div>';return}
+    if(PROF&&PROF.teacher){box.innerHTML='<div class="notice">إنت داخل بحساب المدرس. الدرجات في <a href="teacher.html">لوحة المدرس</a>.</div>';return}
+    if(!PROF||!PROF.active){box.innerHTML='<div class="notice warn">حسابك موقوف أو لسه ماتفعّلش. كلّم الأستاذ.</div>';return}
+    box.innerHTML='<p style="margin-bottom:10px;color:var(--muted)">كل امتحان بيتحل مرة واحدة، والدرجة بتتسجل عند الأستاذ.</p><div class="sets">'+list+'</div><div id="run"></div>';
+    P100.db.collection('submissions').where('uid','==',USER.uid).where('lesson','==',LID).get().then(function(s){
+      s.forEach(function(d){var x=d.data(),el=box.querySelector('[data-s="'+x.set+'"]');if(el)el.textContent=x.score==null?' · مستني التصحيح':' · '+x.score+'/'+x.total});
+    });
+    [].forEach.call(box.querySelectorAll('[data-k]'),function(b){b.onclick=function(){openSet(b.dataset.k)}});
+  }
+
+  function openSet(k){
+    var run=document.getElementById('run'), qs=QS.filter(function(q){return P100.setOf(q.src)===k}), key=LID+'_'+k, sid=USER.uid+'_'+key;
+    var setName=P100.SETS.filter(function(s){return s.k===k})[0].name;
+    run.innerHTML='<p class="empty">جاري التحميل...</p>';
+    P100.db.collection('submissions').doc(sid).get().then(function(d){
+      if(d.exists) return review(qs,d.data(),sid,key);
+      var ans={};
+      run.innerHTML='<h3 style="color:var(--navy);margin-block:8px 12px">'+setName+'</h3><div class="quiz">'+qs.map(function(q,i){
+        return '<div class="q"><h3><span class="badge num">'+(i+1)+'</span>'+E(q.q)+'</h3>'+(q.img?'<img src="'+q.img+'" alt="">':'')+
+          '<div class="opts">'+q.o.map(function(o,j){return '<button type="button" class="opt" data-q="'+q.id+'" data-a="'+L[j]+'"><b>'+L[j]+'</b><span>'+E(o)+'</span></button>'}).join('')+'</div>'+
+          (q.c?'<p class="const">'+E(q.c)+'</p>':'')+'</div>'}).join('')+
+        '</div><div class="score"><span>جاوبت <b id="cnt">0</b> من '+qs.length+'</span><button class="btn btn-main" id="send" type="button">سلّم الإجابات</button></div><p class="msgline" id="sendmsg"></p>';
+      [].forEach.call(run.querySelectorAll('.opt'),function(b){b.onclick=function(){
+        [].forEach.call(b.parentNode.children,function(o){o.classList.remove('ok')});b.classList.add('ok');ans[b.dataset.q]=b.dataset.a;
+        document.getElementById('cnt').textContent=Object.keys(ans).length}});
+      var armed=false,send=document.getElementById('send'),msg=document.getElementById('sendmsg');
+      send.onclick=function(){
+        var left=qs.length-Object.keys(ans).length;
+        if(!armed){armed=true;send.textContent='متأكد؟ اضغط تاني للتسليم';msg.className='msgline err';msg.textContent=left?('لسه فاضل '+left+' سؤال من غير إجابة. التسليم مرة واحدة بس.'):'التسليم مرة واحدة بس.';return}
+        send.disabled=true;msg.className='msgline';msg.textContent='جاري التسليم...';
+        var doc={uid:USER.uid,key:key,lesson:LID,set:k,answers:ans,score:null,total:qs.length,name:PROF.name||'',group:PROF.group||'',at:firebase.firestore.FieldValue.serverTimestamp()};
+        P100.db.collection('submissions').doc(sid).set(doc).then(function(){return P100.db.collection('submissions').doc(sid).get()})
+          .then(function(d){review(qs,d.data(),sid,key);examHome()})
+          .catch(function(e){send.disabled=false;msg.className='msgline err';msg.textContent='التسليم ماتمّش: '+e.message});
+      };
+      run.scrollIntoView({behavior:'smooth',block:'start'});
+    });
+  }
+
+  function review(qs,sub,sid,key){
+    var run=document.getElementById('run');
+    P100.db.collection('keys').doc(key).get().then(function(kd){
+      if(!kd.exists){run.innerHTML='<div class="notice warn">إجاباتك اتسجلت. الدرجة هتظهر أول ما الأستاذ يرفع نموذج الإجابة.</div>';return}
+      var K=kd.data().answers||{},got=0;
+      qs.forEach(function(q){if(K[q.id]&&sub.answers[q.id]===K[q.id].a)got++});
+      var p=sub.score==null?P100.db.collection('submissions').doc(sid).update({score:got,total:qs.length}):Promise.resolve();
+      p.then(function(){
+        run.innerHTML='<div class="score" style="margin-bottom:14px"><span>درجتك: <b>'+got+' / '+qs.length+'</b></span></div><div class="quiz">'+qs.map(function(q,i){
+          var right=K[q.id]&&K[q.id].a, mine=sub.answers[q.id];
+          return '<div class="q"><h3><span class="badge num">'+(i+1)+'</span>'+E(q.q)+'</h3>'+(q.img?'<img src="'+q.img+'" alt="">':'')+'<div class="opts">'+q.o.map(function(o,j){
+            var c=L[j]===right?' ok':(L[j]===mine?' bad':'');return '<div class="opt'+c+'"><b>'+L[j]+'</b><span>'+E(o)+'</span></div>'}).join('')+'</div>'+
+            (K[q.id]&&K[q.id].e?'<p class="expl">'+E(K[q.id].e)+'</p>':'')+'</div>'}).join('')+'</div>';
+      });
+    }).catch(function(e){run.innerHTML='<div class="notice warn">'+E(e.message)+'</div>'});
+  }
+})();
+</script>
+</body>
+</html>

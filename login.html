@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>دخول الطالب · 100% PHYSICS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<style>*,*::before,*::after{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body>
+<div class="page" dir="rtl" lang="ar">
+<header class="top"><div class="wrap nav">
+  <a class="brand" href="index.html"><img src="logo-sm.png" alt=""><span><b>100% PHYSICS</b><small>إعداد الأستاذ/ أحمد الطوخي</small></span></a>
+  <ul><li><a href="index.html#chapters">الفصول</a></li></ul>
+</div></header>
+
+<main class="wrap">
+  <div class="form">
+    <div class="seg" role="group"><button type="button" id="tLogin" aria-pressed="true">دخول</button><button type="button" id="tReg" aria-pressed="false">حساب جديد</button></div>
+
+    <form id="fLogin" novalidate>
+      <h2>أهلًا بيك</h2>
+      <p class="hint">ادخل برقم موبايلك والباسورد اللي عملته.</p>
+      <div class="field"><label for="lPhone">رقم الموبايل</label><input id="lPhone" inputmode="tel" autocomplete="username" placeholder="01xxxxxxxxx" dir="ltr"></div>
+      <div class="field"><label for="lPass">الباسورد</label><input id="lPass" type="password" autocomplete="current-password" dir="ltr"></div>
+      <button class="btn btn-main" type="submit" style="width:100%;justify-content:center">دخول</button>
+      <p class="msgline" id="lMsg"></p>
+    </form>
+
+    <form id="fReg" novalidate hidden>
+      <h2>حساب جديد</h2>
+      <p class="hint">المنصة مجانية لطلاب الأستاذ أحمد الطوخي. خُد <b>كود المجموعة</b> من الأستاذ.</p>
+      <div class="field"><label for="rName">اسمك ثلاثي</label><input id="rName" autocomplete="name"></div>
+      <div class="field"><label for="rPhone">رقم موبايلك</label><input id="rPhone" inputmode="tel" autocomplete="username" placeholder="01xxxxxxxxx" dir="ltr"></div>
+      <div class="field"><label for="rGroup">كود المجموعة</label><input id="rGroup" dir="ltr" autocomplete="off" style="text-transform:uppercase"></div>
+      <div class="field"><label for="rPass">باسورد (6 حروف أو أرقام على الأقل)</label><input id="rPass" type="password" autocomplete="new-password" dir="ltr"></div>
+      <button class="btn btn-teal" type="submit" style="width:100%;justify-content:center">اعمل الحساب</button>
+      <p class="msgline" id="rMsg"></p>
+    </form>
+    <p class="hint" style="margin-top:14px;text-align:center">نسيت الباسورد؟ كلّم الأستاذ يعملك واحد جديد.</p>
+  </div>
+</main>
+</div>
+
+<script src="assets/config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function(){
+  var next=P100.qs('next')||'index.html';
+  if(!/^[\w\-./?=#%]+$/.test(next)||next.indexOf('//')>-1) next='index.html';
+  var $=function(id){return document.getElementById(id)};
+  function tab(reg){$('tLogin').setAttribute('aria-pressed',!reg);$('tReg').setAttribute('aria-pressed',reg);$('fLogin').hidden=reg;$('fReg').hidden=!reg}
+  $('tLogin').onclick=function(){tab(false)};$('tReg').onclick=function(){tab(true)};
+  function say(el,t,ok){el.className='msgline '+(ok?'ok':'err');el.textContent=t}
+  var ERR={'auth/invalid-credential':'الرقم أو الباسورد غلط.','auth/wrong-password':'الباسورد غلط.','auth/user-not-found':'مفيش حساب بالرقم ده. اعمل حساب جديد.','auth/email-already-in-use':'في حساب بالرقم ده بالفعل. ادخل من "دخول".','auth/weak-password':'الباسورد قصير. خليه 6 على الأقل.','auth/too-many-requests':'محاولات كتير. استنى شوية وجرّب تاني.','permission-denied':'كود المجموعة غلط أو مقفول.'};
+  function msg(e){return ERR[e.code]||e.message}
+  if(!P100.ready){say($('lMsg'),'تسجيل الدخول هيشتغل أول ما الأستاذ يربط قاعدة البيانات.');[].forEach.call(document.querySelectorAll('form button'),function(b){b.disabled=true});return}
+
+  $('fLogin').onsubmit=function(e){e.preventDefault();
+    var ph=P100.digits($('lPhone').value);
+    if(ph.length<10)return say($('lMsg'),'اكتب رقم الموبايل صح.');
+    say($('lMsg'),'جاري الدخول...',true);
+    P100.auth.signInWithEmailAndPassword(P100.phoneEmail(ph),$('lPass').value).then(function(){location.href=next}).catch(function(e){say($('lMsg'),msg(e))});
+  };
+  $('fReg').onsubmit=function(e){e.preventDefault();
+    var name=$('rName').value.trim(),ph=P100.digits($('rPhone').value),code=$('rGroup').value.trim().toUpperCase(),pw=$('rPass').value;
+    if(name.split(/\s+/).length<2)return say($('rMsg'),'اكتب اسمك ثلاثي.');
+    if(ph.length<10)return say($('rMsg'),'اكتب رقم الموبايل صح.');
+    if(!code)return say($('rMsg'),'اكتب كود المجموعة.');
+    if(pw.length<6)return say($('rMsg'),'الباسورد لازم 6 على الأقل.');
+    say($('rMsg'),'جاري عمل الحساب...',true);
+    var created=null;
+    P100.auth.createUserWithEmailAndPassword(P100.phoneEmail(ph),pw).then(function(c){created=c.user;
+      return P100.db.collection('users').doc(c.user.uid).set({name:name,phone:ph,group:code,active:true,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    }).then(function(){location.href=next}).catch(function(e){
+      if(created&&e.code==='permission-denied'){created.delete().catch(function(){})}
+      say($('rMsg'),msg(e));
+    });
+  };
+})();
+</script>
+</body>
+</html>

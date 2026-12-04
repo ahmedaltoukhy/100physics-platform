@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>لوحة المدرس · 100% PHYSICS</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<style>*,*::before,*::after{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px}.row .field{margin:0;flex:1 1 180px}
+.code{font-family:var(--f-num);font-weight:600;color:var(--navy);letter-spacing:.05em}
+.card+.card{margin-top:18px}</style>
+</head>
+<body>
+<div class="page" dir="rtl" lang="ar">
+<header class="top"><div class="wrap nav">
+  <a class="brand" href="index.html"><img src="logo-sm.png" alt=""><span><b>100% PHYSICS</b><small>لوحة المدرس</small></span></a>
+  <ul><li><a href="#groups">المجموعات</a></li><li><a href="#students">الطلاب</a></li><li><a href="#results">الدرجات</a></li><li><a href="#keys">نماذج الإجابة</a></li></ul>
+  <span id="userbox"></span>
+</div></header>
+
+<main class="wrap" style="padding-block:24px 48px">
+  <div id="gate"></div>
+  <div id="app" hidden>
+    <section class="card" id="groups">
+      <h3>المجموعات وأكوادها</h3>
+      <p class="hint" style="color:var(--muted);margin-bottom:12px">اعمل مجموعة لكل فصل أو سنتر، وادّي الكود للطلاب. لما تقفل المجموعة، محدش جديد يقدر يسجل بكودها.</p>
+      <div class="row"><div class="field"><label for="gName">اسم المجموعة</label><input id="gName" placeholder="مثال: 2 ث بكالوريا - مدرسة ..."></div><button class="btn btn-main" id="gAdd" type="button">اعمل كود</button></div>
+      <div class="tablewrap"><table class="grid"><thead><tr><th>المجموعة</th><th>الكود</th><th>عدد الطلاب</th><th>التسجيل</th></tr></thead><tbody id="gBody"></tbody></table></div>
+    </section>
+
+    <section class="card" id="students">
+      <h3>الطلاب</h3>
+      <div class="row"><div class="field"><label for="sFilter">المجموعة</label><select id="sFilter"><option value="">الكل</option></select></div><div class="field"><label for="sSearch">بحث بالاسم أو الرقم</label><input id="sSearch"></div></div>
+      <div class="tablewrap"><table class="grid"><thead><tr><th>الاسم</th><th>الموبايل</th><th>المجموعة</th><th>الحالة</th></tr></thead><tbody id="sBody"></tbody></table></div>
+      <p style="color:var(--muted);font-size:.85rem;margin-top:8px">طالب نسي الباسورد: امسح حسابه من Firebase Console ← Authentication، وخليه يعمل حساب جديد بنفس الرقم.</p>
+    </section>
+
+    <section class="card" id="results">
+      <h3>الدرجات</h3>
+      <div class="row"><div class="field"><label for="rLesson">الدرس</label><select id="rLesson"></select></div><div class="field"><label for="rGroup">المجموعة</label><select id="rGroup"><option value="">الكل</option></select></div><button class="btn btn-line" id="rCsv" type="button">تنزيل Excel (CSV)</button></div>
+      <div class="tablewrap"><table class="grid"><thead id="rHead"></thead><tbody id="rBody"></tbody></table></div>
+    </section>
+
+    <section class="card" id="keys">
+      <h3>نماذج الإجابة</h3>
+      <p style="color:var(--muted);margin-bottom:12px">الإجابات الصحيحة مش موجودة في الموقع نفسه عشان الطلاب مايشوفوهاش. ارفع ملف <span class="num">answer-keys.json</span> مرة واحدة، وكل امتحان بيتصحح بيها بعد ما الطالب يسلّم.</p>
+      <div class="row"><input type="file" id="kFile" accept=".json,application/json"><button class="btn btn-main" id="kUp" type="button">ارفع نماذج الإجابة</button></div>
+      <p class="msgline" id="kMsg"></p>
+    </section>
+  </div>
+</main>
+</div>
+
+<script src="assets/config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function(){
+  var E=P100.esc,$=function(id){return document.getElementById(id)},gate=$('gate');
+  if(!P100.ready){gate.innerHTML='<div class="notice warn">لوحة المدرس هتشتغل بعد ربط Firebase وكتابة إيميلك في <span class="num">assets/config.js</span>.</div>';return}
+  P100.header();
+  var db=P100.db, LESSONS=[], GROUPS=[], STUDENTS=[];
+
+  P100.onUser(function(u,p){
+    if(u&&p&&p.teacher){gate.innerHTML='';$('app').hidden=false;start();return}
+    if(u){gate.innerHTML='<div class="notice warn">الحساب ده مش حساب المدرس.</div>';return}
+    gate.innerHTML='<form class="form" id="tf"><h2>دخول المدرس</h2><p class="hint">أول مرة: اكتب إيميلك وباسورد جديد واضغط "أول مرة".</p>'+
+      '<div class="field"><label for="te">الإيميل</label><input id="te" type="email" dir="ltr" autocomplete="username"></div>'+
+      '<div class="field"><label for="tp">الباسورد</label><input id="tp" type="password" dir="ltr" autocomplete="current-password"></div>'+
+      '<div class="row"><button class="btn btn-main" type="submit">دخول</button><button class="btn btn-line" type="button" id="tnew">أول مرة: اعمل الحساب</button></div><p class="msgline" id="tm"></p></form>';
+    var m=$('tm');
+    $('tf').onsubmit=function(e){e.preventDefault();P100.auth.signInWithEmailAndPassword($('te').value.trim(),$('tp').value).catch(function(x){m.className='msgline err';m.textContent=x.message})};
+    $('tnew').onclick=function(){P100.auth.createUserWithEmailAndPassword($('te').value.trim(),$('tp').value).catch(function(x){m.className='msgline err';m.textContent=x.message})};
+  });
+
+  function start(){
+    P100.getJSON('data/lessons.json').then(function(d){
+      LESSONS=d.lessons;
+      $('rLesson').innerHTML=LESSONS.map(function(l){return '<option value="'+l.id+'">'+l.id+' · '+E(l.title)+'</option>'}).join('');
+      $('rLesson').onchange=$('rGroup').onchange=results;
+      loadAll();
+    });
+  }
+  function loadAll(){
+    Promise.all([db.collection('groups').get(),db.collection('users').get()]).then(function(r){
+      GROUPS=[];r[0].forEach(function(d){GROUPS.push(Object.assign({code:d.id},d.data()))});
+      STUDENTS=[];r[1].forEach(function(d){STUDENTS.push(Object.assign({uid:d.id},d.data()))});
+      STUDENTS.sort(function(a,b){return (a.name||'').localeCompare(b.name||'','ar')});
+      var opts='<option value="">الكل</option>'+GROUPS.map(function(g){return '<option value="'+g.code+'">'+E(g.name)+'</option>'}).join('');
+      $('sFilter').innerHTML=opts;$('rGroup').innerHTML=opts;
+      drawGroups();drawStudents();results();
+    });
+  }
+  function drawGroups(){
+    $('gBody').innerHTML=GROUPS.length?GROUPS.map(function(g){
+      var n=STUDENTS.filter(function(s){return s.group===g.code}).length;
+      return '<tr><td>'+E(g.name)+'</td><td class="code">'+g.code+'</td><td class="num">'+n+'</td><td><button class="btn btn-line" data-g="'+g.code+'" type="button">'+(g.open?'مفتوح · اقفل':'مقفول · افتح')+'</button></td></tr>'}).join(''):'<tr><td colspan="4" class="empty">لسه مفيش مجموعات. اعمل أول واحدة فوق.</td></tr>';
+    [].forEach.call($('gBody').querySelectorAll('[data-g]'),function(b){b.onclick=function(){
+      var g=GROUPS.filter(function(x){return x.code===b.dataset.g})[0];
+      db.collection('groups').doc(g.code).update({open:!g.open}).then(loadAll)}});
+  }
+  $('gAdd').onclick=function(){
+    var n=$('gName').value.trim();if(!n)return;
+    var A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',c='';for(var i=0;i<6;i++)c+=A[Math.floor(Math.random()*A.length)];
+    db.collection('groups').doc(c).set({name:n,open:true,createdAt:firebase.firestore.FieldValue.serverTimestamp()}).then(function(){$('gName').value='';loadAll()});
+  };
+  function drawStudents(){
+    var f=$('sFilter').value,q=P100.digits($('sSearch').value)||$('sSearch').value.trim();
+    var list=STUDENTS.filter(function(s){return(!f||s.group===f)&&(!q||(s.name||'').indexOf(q)>-1||(s.phone||'').indexOf(q)>-1)});
+    var gn=function(c){var g=GROUPS.filter(function(x){return x.code===c})[0];return g?g.name:c};
+    $('sBody').innerHTML=list.length?list.map(function(s){return '<tr><td>'+E(s.name)+'</td><td class="num">'+E(s.phone)+'</td><td>'+E(gn(s.group))+'</td><td><button type="button" class="btn btn-line" data-u="'+s.uid+'"><span class="pill '+(s.active?'on':'off')+'">'+(s.active?'مفعّل':'موقوف')+'</span></button></td></tr>'}).join(''):'<tr><td colspan="4" class="empty">مفيش طلاب.</td></tr>';
+    [].forEach.call($('sBody').querySelectorAll('[data-u]'),function(b){b.onclick=function(){
+      var s=STUDENTS.filter(function(x){return x.uid===b.dataset.u})[0];
+      db.collection('users').doc(s.uid).update({active:!s.active}).then(function(){s.active=!s.active;drawStudents()})}});
+  }
+  $('sFilter').onchange=drawStudents;$('sSearch').oninput=drawStudents;
+
+  var LAST=[];
+  function results(){
+    var lid=$('rLesson').value,g=$('rGroup').value;if(!lid)return;
+    db.collection('submissions').where('lesson','==',lid).get().then(function(s){
+      var by={};s.forEach(function(d){var x=d.data();(by[x.uid]=by[x.uid]||{})[x.set]=x});
+      var sets=P100.SETS;
+      $('rHead').innerHTML='<tr><th>الطالب</th>'+sets.map(function(x){return '<th>'+x.name+'</th>'}).join('')+'</tr>';
+      var rows=STUDENTS.filter(function(st){return !g||st.group===g});
+      LAST=[['الطالب','الموبايل'].concat(sets.map(function(x){return x.name}))];
+      $('rBody').innerHTML=rows.length?rows.map(function(st){
+        var r=by[st.uid]||{};
+        LAST.push([st.name,st.phone].concat(sets.map(function(x){var v=r[x.k];return v?(v.score==null?'اتسلم':v.score+'/'+v.total):''})));
+        return '<tr><td>'+E(st.name)+'</td>'+sets.map(function(x){var v=r[x.k];return '<td class="num">'+(v?(v.score==null?'⏳':v.score+'/'+v.total):'—')+'</td>'}).join('')+'</tr>'}).join(''):'<tr><td colspan="6" class="empty">مفيش طلاب في المجموعة دي.</td></tr>';
+    });
+  }
+  $('rCsv').onclick=function(){
+    var csv='﻿'+LAST.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(',')}).join('\n');
+    var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='درجات-'+$('rLesson').value+'.csv';a.click();
+  };
+
+  $('kUp').onclick=function(){
+    var f=$('kFile').files[0],m=$('kMsg');if(!f){m.className='msgline err';m.textContent='اختار ملف answer-keys.json الأول.';return}
+    m.className='msgline';m.textContent='جاري الرفع...';
+    f.text().then(function(t){
+      var K=JSON.parse(t),ids=Object.keys(K),done=0,writes=0;
+      return ids.reduce(function(p,lid){return p.then(function(){
+        return P100.getJSON('data/q/'+lid+'.json').then(function(qs){
+          var b=db.batch(),per={};
+          qs.forEach(function(q){var k=P100.setOf(q.src);if(K[lid][q.id])(per[k]=per[k]||{})[q.id]=K[lid][q.id]});
+          Object.keys(per).forEach(function(k){b.set(db.collection('keys').doc(lid+'_'+k),{answers:per[k]});writes++});
+          return b.commit().then(function(){done++;m.textContent='اترفع '+done+' من '+ids.length+' درس...'});
+        })})},Promise.resolve()).then(function(){m.className='msgline ok';m.textContent='تمام: اترفعت نماذج إجابة '+done+' درس ('+writes+' امتحان).'});
+    }).catch(function(e){m.className='msgline err';m.textContent='حصل خطأ: '+e.message});
+  };
+})();
+</script>
+</body>
+</html>
