@@ -62,12 +62,17 @@
 <script>
 (function(){
   var E=P100.esc,$=function(id){return document.getElementById(id)},gate=$('gate');
-  if(!P100.ready){gate.innerHTML='<div class="notice warn">لوحة المدرس هتشتغل بعد ربط Firebase وكتابة إيميلك في <span class="num">assets/config.js</span>.</div>';return}
+  if(!P100.ready){gate.innerHTML='<div class="notice warn">لوحة المدرس هتشتغل بعد ربط Firebase وإعداد حساب المدرس.</div>';return}
   P100.header();
   var db=P100.db, LESSONS=[], GROUPS=[], STUDENTS=[];
 
   P100.onUser(function(u,p){
     if(u&&p&&p.teacher){gate.innerHTML='';$('app').hidden=false;start();return}
+    if(u&&!u.emailVerified&&u.email&&u.email.indexOf('@students.')<0){
+      gate.innerHTML='<div class="notice warn">بعتنا رسالة تأكيد على <b>'+E(u.email)+'</b>. افتح الإيميل واضغط على اللينك، وبعدها ارجع هنا واضغط <button class="btn btn-line" type="button" id="rv">أكدت الإيميل</button> <button class="btn btn-line" type="button" id="rs">ابعت الرسالة تاني</button></div><p class="msgline" id="vm"></p>';
+      $('rv').onclick=function(){u.reload().then(function(){return u.getIdToken(true)}).then(function(){location.reload()})};
+      $('rs').onclick=function(){u.sendEmailVerification().then(function(){$('vm').className='msgline ok';$('vm').textContent='اتبعتت. بص في Spam كمان.'})};
+      return}
     if(u){gate.innerHTML='<div class="notice warn">الحساب ده مش حساب المدرس.</div>';return}
     gate.innerHTML='<form class="form" id="tf"><h2>دخول المدرس</h2><p class="hint">أول مرة: اكتب إيميلك وباسورد جديد واضغط "أول مرة".</p>'+
       '<div class="field"><label for="te">الإيميل</label><input id="te" type="email" dir="ltr" autocomplete="username"></div>'+
@@ -75,7 +80,7 @@
       '<div class="row"><button class="btn btn-main" type="submit">دخول</button><button class="btn btn-line" type="button" id="tnew">أول مرة: اعمل الحساب</button></div><p class="msgline" id="tm"></p></form>';
     var m=$('tm');
     $('tf').onsubmit=function(e){e.preventDefault();P100.auth.signInWithEmailAndPassword($('te').value.trim(),$('tp').value).catch(function(x){m.className='msgline err';m.textContent=x.message})};
-    $('tnew').onclick=function(){P100.auth.createUserWithEmailAndPassword($('te').value.trim(),$('tp').value).catch(function(x){m.className='msgline err';m.textContent=x.message})};
+    $('tnew').onclick=function(){P100.auth.createUserWithEmailAndPassword($('te').value.trim(),$('tp').value).then(function(c){return c.user.sendEmailVerification().then(function(){location.reload()})}).catch(function(x){m.className='msgline err';m.textContent=x.message})};
   });
 
   function start(){

@@ -19,8 +19,15 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
     });
   }
+  function sha256(s) {
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function (b) {
+      return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+    });
+  }
+  // Promise<boolean>
   function isTeacher(user) {
-    return !!(user && C.teacherEmail && user.email && user.email.toLowerCase() === C.teacherEmail.toLowerCase());
+    if (!user || !user.email || !user.emailVerified || !C.teacherEmailHash) return Promise.resolve(false);
+    return sha256(user.email.trim().toLowerCase()).then(function (h) { return h === C.teacherEmailHash; });
   }
   function getJSON(url) {
     return fetch(url, { cache: 'no-cache' }).then(function (r) {
@@ -34,10 +41,12 @@
     if (!ready) { cb(null, null); return; }
     auth.onAuthStateChanged(function (user) {
       if (!user) return cb(null, null);
-      if (isTeacher(user)) return cb(user, { name: 'الأستاذ أحمد الطوخي', teacher: true, active: true });
-      db.collection('users').doc(user.uid).get().then(function (d) {
-        cb(user, d.exists ? d.data() : null);
-      }).catch(function () { cb(user, null); });
+      isTeacher(user).then(function (t) {
+        if (t) return cb(user, { name: 'الأستاذ أحمد الطوخي', teacher: true, active: true });
+        db.collection('users').doc(user.uid).get().then(function (d) {
+          cb(user, d.exists ? d.data() : null);
+        }).catch(function () { cb(user, null); });
+      });
     });
   }
 
@@ -74,7 +83,7 @@
 
   window.P100 = {
     ready: ready, auth: auth, db: db, config: C,
-    digits: digits, phoneEmail: phoneEmail, esc: esc, isTeacher: isTeacher,
+    sha256: sha256, digits: digits, phoneEmail: phoneEmail, esc: esc, isTeacher: isTeacher,
     getJSON: getJSON, onUser: onUser, header: header, SETS: SETS, setOf: setOf,
     qs: function (k) { return new URLSearchParams(location.search).get(k); }
   };

@@ -10,6 +10,6 @@ window.P100_CONFIG = {
     messagingSenderId: "471320596870",
     appId: "1:471320596870:web:988587faa202ee49701c07"
   },
-  // إيميل حساب المدرس (نفس الإيميل المكتوب في firestore.rules)
-  teacherEmail: ""
+  // بصمة SHA-256 لإيميل حساب المدرس (الإيميل نفسه مش مكتوب هنا عشان المستودع عام)
+  teacherEmailHash: "06770f88dbb102c42ac5200970072ed16016827350e425ab1523fbfbee4c9f01"
 };
