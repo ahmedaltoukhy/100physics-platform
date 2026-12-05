@@ -1,0 +1,6 @@
+(async()=>{const jobs=await (await fetch('https://raw.githubusercontent.com/ahmedaltoukhy/100physics-platform/claude/project-thread-h2nt2w/youtube/jobs.json?'+Date.now())).json();const ids=window.__ids||jobs.map(x=>x[0]);const log=[];const sl=ms=>new Promise(r=>setTimeout(r,ms));
+for(const id of ids){const job=jobs.find(x=>x[0]===id);const fr=document.createElement('iframe');fr.style.cssText='position:fixed;left:0;top:0;width:1200px;height:900px;opacity:0.01;z-index:-1';fr.src='/video/'+id+'/edit';document.body.appendChild(fr);
+try{let n=0;let d;while(n++<60){await sl(500);d=fr.contentDocument;if(d&&d.querySelectorAll('#textbox').length>=2)break;}
+await sl(1500);const tb=[...d.querySelectorAll('#textbox')];const put=(el,t)=>{el.focus();d.execCommand('selectAll',false,null);d.execCommand('insertText',false,t);el.dispatchEvent(new Event('input',{bubbles:true}));};const oldD=tb[1].innerText.trim();put(tb[0],job[1]);if(oldD==='')put(tb[1],job[2]);await sl(1000);d.querySelector('ytcp-button#save')?.click();let m=0;while(m++<20){await sl(500);if(d.querySelector('ytcp-button#save')?.hasAttribute('disabled'))break;}
+log.push(id+(d.querySelector('ytcp-button#save')?.hasAttribute('disabled')&&tb[0].innerText===job[1]?' OK':' FAIL')+(oldD===''?'':' (desc kept)'));}catch(e){log.push(id+' ERR '+e.message)}fr.remove();}
+window.__log=log;return log.join('\n');})()
