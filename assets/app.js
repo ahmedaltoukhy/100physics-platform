@@ -198,7 +198,9 @@
     ov.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     ov.addEventListener('dragstart', function (e) { e.preventDefault(); });
     Promise.all([pdfjs(), pdfGet(x.id).then(function (b) { return b.arrayBuffer(); })]).then(function (r) {
-      return r[0].getDocument({ data: new Uint8Array(r[1]) }).promise;
+      // الخطوط بترسمها pdf.js بنفسها (disableFontFace) عشان العربي مايتقطّعش على موبايلات أندرويد
+      var CDN = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+      return r[0].getDocument({ data: new Uint8Array(r[1]), disableFontFace: true, useSystemFonts: false, cMapUrl: CDN + 'cmaps/', cMapPacked: true, standardFontDataUrl: CDN + 'standard_fonts/' }).promise;
     }).then(function (doc) {
       st.textContent = doc.numPages + ' صفحة';
       var chain = Promise.resolve();
