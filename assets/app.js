@@ -210,7 +210,7 @@
           return doc.getPage(n).then(function (pg) {
             var w = Math.min(pages.clientWidth - 16, 1100), v1 = pg.getViewport({ scale: 1 }), sc = w / v1.width, dpr = Math.min(window.devicePixelRatio || 1, 2);
             var vp = pg.getViewport({ scale: sc * dpr }), wrap = document.createElement('div'), c = document.createElement('canvas');
-            wrap.className = 'pv-page'; c.width = vp.width; c.height = vp.height; c.style.width = (vp.width / dpr) + 'px';
+            wrap.className = 'pv-page'; wrap.style.flex = 'none'; c.width = vp.width; c.height = vp.height; c.style.width = (vp.width / dpr) + 'px';
             wrap.appendChild(c);
             if (mark) { var m = document.createElement('div'); m.className = 'pv-mark'; m.textContent = mark + ' · ' + mark; wrap.appendChild(m); }
             pages.appendChild(wrap);

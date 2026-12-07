@@ -1,5 +1,5 @@
 /* 100% PHYSICS — يخلّي المنصة تتسطب كتطبيق، وتفتح الدروس والمعامل والقوانين حتى لو النت ضعيف */
-var V = 'p100-v1';
+var V = 'p100-v2';
 var SHELL = ['./', 'index.html', 'lesson.html', 'login.html', 'me.html', 'plan.html', 'formulas.html', 'mock.html', 'app.html',
   'assets/style.css', 'assets/app.js', 'assets/config.js', 'data/lessons.json', 'data/plan.json', 'data/mock.json', 'data/videos.json',
   'logo.png', 'logo-sm.png', 'icons/icon-192.png', 'offline.html'];
@@ -14,7 +14,7 @@ self.addEventListener('activate', function (e) {
 self.addEventListener('fetch', function (e) {
   var req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return; // Firebase ويوتيوب دايمًا من النت
-  var staticFile = /\/(img|sims|icons)\//.test(url.pathname) || /\.(png|jpg|jpeg|webp|css)$/.test(url.pathname);
+  var staticFile = /\/(img|sims|icons)\//.test(url.pathname) || /\.(png|jpg|jpeg|webp)$/.test(url.pathname); // الـ CSS من النت الأول عشان التعديلات توصل على طول
   if (staticFile) {
     e.respondWith(caches.match(req).then(function (hit) {
       return hit || fetch(req).then(function (res) {
