@@ -68,7 +68,14 @@
     var ph=P100.digits($('lPhone').value);
     if(ph.length<10)return say($('lMsg'),'اكتب رقم الموبايل صح.');
     say($('lMsg'),'جاري الدخول...',true);
-    P100.auth.signInWithEmailAndPassword(P100.phoneEmail(ph),$('lPass').value).then(function(){location.href=next}).catch(function(e){say($('lMsg'),msg(e))});
+    P100.auth.signInWithEmailAndPassword(P100.phoneEmail(ph),$('lPass').value).then(function(c){
+      // حساب اتعمل من غير ملف طالب (مثلًا التسجيل وقف في النص): نكمّل بياناته بدل ما يتقفل عليه كل حاجة
+      return P100.db.collection('users').doc(c.user.uid).get().then(function(d){
+        if(d.exists){location.href=next;return}
+        tab(true);$('rPhone').value=ph;$('rPass').value=$('lPass').value;
+        say($('rMsg'),'حسابك ناقصه بيانات. اكتب اسمك ثلاثي وكود المجموعة ودوس "اعمل الحساب".');
+      });
+    }).catch(function(e){say($('lMsg'),msg(e))});
   };
   $('fReg').onsubmit=function(e){e.preventDefault();
     var name=$('rName').value.trim(),ph=P100.digits($('rPhone').value),code=$('rGroup').value.trim().toUpperCase(),pw=$('rPass').value;
@@ -78,9 +85,19 @@
     if(pw.length<6)return say($('rMsg'),'الباسورد لازم 6 على الأقل.');
     say($('rMsg'),'جاري عمل الحساب...',true);
     var created=null;
-    P100.auth.createUserWithEmailAndPassword(P100.phoneEmail(ph),pw).then(function(c){created=c.user;
-      return P100.db.collection('users').doc(c.user.uid).set({name:name,phone:ph,group:code,active:true,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-    }).then(function(){location.href=next}).catch(function(e){
+    function profile(u){
+      return P100.db.collection('users').doc(u.uid).get().then(function(d){
+        if(d.exists) return;
+        return P100.db.collection('users').doc(u.uid).set({name:name,phone:ph,group:code,active:true,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+      });
+    }
+    var cur=P100.auth.currentUser;
+    var start=cur&&cur.email===P100.phoneEmail(ph)?Promise.resolve({user:cur}):P100.auth.createUserWithEmailAndPassword(P100.phoneEmail(ph),pw).then(function(c){created=c.user;return c},function(e){
+      // الرقم ليه حساب بالفعل: لو الباسورد صح وملف الطالب ناقص، نكمّله
+      if(e.code!=='auth/email-already-in-use') throw e;
+      return P100.auth.signInWithEmailAndPassword(P100.phoneEmail(ph),pw).catch(function(){throw e});
+    });
+    start.then(function(c){return profile(c.user)}).then(function(){location.href=next}).catch(function(e){
       if(created&&e.code==='permission-denied'){created.delete().catch(function(){})}
       say($('rMsg'),msg(e));
     });
