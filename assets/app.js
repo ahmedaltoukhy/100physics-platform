@@ -212,8 +212,8 @@
       return chain;
     }).catch(function (e) { st.textContent = e && e.message === 'net' ? 'العارض ماتحمّلش، جرّب تاني' : errText(e); });
   }
-  function pdfList(box, items, teacher) {
-    items = items.filter(function (x) { return x.m !== 'teacher' || teacher; });
+  function pdfList(box, items) {
+    items = items.filter(function (x) { return x.m !== 'teacher'; }); // الشرائح للمدرس بس، ومكانها لوحة المدرس
     box.innerHTML = items.map(function (x, i) {
       var dl = x.m === 'dl';
       return '<div class="file"><span><b>' + esc(x.t) + '</b><br><small>' + (dl ? 'PDF للتحميل · ' : (x.m === 'teacher' ? 'للعرض في الفصل · ' : 'للقراءة على المنصة · ')) + '<span class="num">' + x.kb + ' KB</span></small></span>' +

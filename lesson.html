@@ -53,7 +53,7 @@
   var E=P100.esc, LID=P100.qs('id')||'1-1', L=['أ','ب','جـ','د'];
   var USER=null, PROF=null, LESSON=null, QS=[], PDFS=[];
   function drawPdfs(){var box=document.getElementById('pdfs');if(!box||!PDFS.length)return;
-    document.getElementById('pdfbox').hidden=!P100.pdfList(box,PDFS,!!(PROF&&PROF.teacher))}
+    document.getElementById('pdfbox').hidden=!P100.pdfList(box,PDFS,false)}
   P100.header();
 
   // tabs
