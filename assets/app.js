@@ -161,7 +161,14 @@
     location.href = 'login.html?next=' + encodeURIComponent(location.pathname.split('/').pop() + location.search);
     return true;
   }
-  function errText(e) { return e && e.code === 'permission-denied' ? 'حسابك مش متفعّل' : (e && e.code === 'not-found' ? 'لسه مارفعتش' : 'جرّب تاني'); }
+  // رسالة الرفض بتقول السبب الحقيقي: حساب موقوف، ولا مالوش ملف طالب، ولا قاعدة البيانات هي اللي رفضت
+  function errText(e) {
+    if (e && e.code === 'not-found') return 'لسه مارفعتش';
+    if (!e || e.code !== 'permission-denied') return 'جرّب تاني';
+    if (!ME) return 'حسابك مالوش ملف طالب. اخرج وادخل تاني، ولو فضلت كلّم الأستاذ (كود 1)';
+    if (!ME.teacher && ME.active !== true) return 'حسابك موقوف. كلّم الأستاذ (كود 2)';
+    return 'الملف مقفول من قاعدة البيانات. كلّم الأستاذ (كود 3)';
+  }
   // عارض للقراءة بس: الصفحات بتترسم صور جوه المنصة، من غير زرار تحميل أو طباعة
   var pdfjsP = null;
   function pdfjs() {
