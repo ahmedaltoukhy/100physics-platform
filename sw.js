@@ -1,5 +1,5 @@
 /* 100% PHYSICS — يخلّي المنصة تتسطب كتطبيق، وتفتح الدروس والمعامل والقوانين حتى لو النت ضعيف */
-var V = 'p100-v2';
+var V = 'p100-v3'; // غيّر الرقم ده مع أي تعديل كبير عشان الموبايلات تمسح النسخة القديمة
 var SHELL = ['./', 'index.html', 'lesson.html', 'login.html', 'me.html', 'plan.html', 'formulas.html', 'mock.html', 'app.html',
   'assets/style.css', 'assets/app.js', 'assets/config.js', 'data/lessons.json', 'data/plan.json', 'data/mock.json', 'data/videos.json',
   'logo.png', 'logo-sm.png', 'icons/icon-192.png', 'offline.html'];
@@ -16,11 +16,14 @@ self.addEventListener('fetch', function (e) {
   if (req.method !== 'GET' || url.origin !== location.origin) return; // Firebase ويوتيوب دايمًا من النت
   var staticFile = /\/(img|sims|icons)\//.test(url.pathname) || /\.(png|jpg|jpeg|webp)$/.test(url.pathname); // الـ CSS من النت الأول عشان التعديلات توصل على طول
   if (staticFile) {
+    // الصور والمعامل: من النسخة المحفوظة على طول (أسرع)، وفي نفس الوقت بتتحدث من النت للمرة الجاية
     e.respondWith(caches.match(req).then(function (hit) {
-      return hit || fetch(req).then(function (res) {
+      var net = fetch(req).then(function (res) {
         if (res.ok) { var copy = res.clone(); caches.open(V).then(function (c) { c.put(req, copy); }); }
         return res;
       });
+      if (hit) { e.waitUntil(net.catch(function () {})); return hit; }
+      return net;
     }));
     return;
   }

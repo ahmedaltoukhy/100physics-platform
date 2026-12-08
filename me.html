@@ -57,7 +57,7 @@
   P100.onUser(function(u,p){
     if(!u){location.href='login.html?next=me.html';return}
     if(p&&p.teacher){location.href='teacher.html';return}
-    if(!p){$('gate').innerHTML='<div class="notice warn">مش لاقيين بيانات حسابك. كلّم الأستاذ.</div>';return}
+    if(!p){$('gate').innerHTML='<div class="notice warn">حسابك ناقصه بيانات. <a href="login.html?next=me.html">كمّل اسمك وكود المجموعة من هنا</a>.</div>';return}
     U=u;PROF=p;$('app').hidden=false;$('hi').textContent='أهلًا '+(p.name||'').split(' ')[0];
     $('pPhone').value=p.parentPhone||'';
     Promise.all([P100.getJSON('data/lessons.json'),db.collection('submissions').where('uid','==',u.uid).get()]).then(function(r){
@@ -65,6 +65,8 @@
       r[1].forEach(function(d){SUBS.push(d.data())});
       SUBS.sort(function(a,b){return (b.at&&b.at.seconds||0)-(a.at&&a.at.seconds||0)});
       draw();drawParent();
+      // لو رابط ولي الأمر اتعمل والتقرير نفسه ماتحفظش (النت فصل في النص)، نكمّله
+      if(PROF.ptoken)db.collection('reports').doc(PROF.ptoken).get().then(function(d){if(!d.exists)return db.collection('reports').doc(PROF.ptoken).set({uid:U.uid,name:PROF.name||''})}).catch(function(){});
       if(PROF.ptoken)SUBS.forEach(function(s){P100.syncReport(U,PROF,Object.assign({lessonTitle:TITLES[s.lesson]},s))});
     });
   });

@@ -175,16 +175,24 @@ if(m&amp;&amp;L.indexOf(m[1])&gt;-1){location.replace(&#x27;https://ahmedaltoukh
   var LAST=[];
   function results(){
     var lid=$('rLesson').value,g=$('rGroup').value;if(!lid)return;
-    db.collection('submissions').where('lesson','==',lid).get().then(function(s){
-      var by={};s.forEach(function(d){var x=d.data();(by[x.uid]=by[x.uid]||{})[x.set]=x});
-      var sets=lid.indexOf('mock-')===0?[{k:'M',name:'الاختيار من متعدد (من 24)'}]:P100.SETS;
+    var sets=lid.indexOf('mock-')===0?[{k:'M',name:'الاختيار من متعدد (من 24)'}]:P100.SETS;
+    // الدرجة بتتحسب على جهاز الطالب، فاللوحة بتصححها تاني من نموذج الإجابة، ولو مختلفة بتظهر علامة ⚠
+    var keys={};
+    Promise.all([db.collection('submissions').where('lesson','==',lid).get()].concat(sets.map(function(x){
+      return db.collection('keys').doc(lid+'_'+x.k).get().then(function(d){if(d.exists)keys[x.k]=d.data().answers||{}}).catch(function(){});
+    }))).then(function(res){
+      var s=res[0];
+      var by={};s.forEach(function(d){var x=d.data(),K=keys[x.set];
+        if(K&&x.score!=null){var got=0,a=x.answers||{};Object.keys(K).forEach(function(q){if(K[q]&&K[q].a&&a[q]===K[q].a)got++});
+          if(got!==x.score){x.claimed=x.score;x.score=got}}
+        (by[x.uid]=by[x.uid]||{})[x.set]=x});
       $('rHead').innerHTML='<tr><th>الطالب</th>'+sets.map(function(x){return '<th>'+x.name+'</th>'}).join('')+'</tr>';
       var rows=STUDENTS.filter(function(st){return !g||st.group===g});
       LAST=[['الطالب','الموبايل'].concat(sets.map(function(x){return x.name}))];
       $('rBody').innerHTML=rows.length?rows.map(function(st){
         var r=by[st.uid]||{};
-        LAST.push([st.name,st.phone].concat(sets.map(function(x){var v=r[x.k];return v?(v.score==null?'اتسلم':v.score+'/'+v.total):''})));
-        return '<tr><td>'+E(st.name)+'</td>'+sets.map(function(x){var v=r[x.k];return '<td class="num">'+(v?(v.score==null?'⏳':v.score+'/'+v.total):'—')+'</td>'}).join('')+'</tr>'}).join(''):'<tr><td colspan="6" class="empty">مفيش طلاب في المجموعة دي.</td></tr>';
+        LAST.push([st.name,st.phone].concat(sets.map(function(x){var v=r[x.k];return v?(v.score==null?'اتسلم':v.score+'/'+v.total+(v.claimed!=null?' (الطالب سجّل '+v.claimed+')':'')):''})));
+        return '<tr><td>'+E(st.name)+'</td>'+sets.map(function(x){var v=r[x.k];return '<td class="num">'+(v?(v.score==null?'⏳':v.score+'/'+v.total+(v.claimed!=null?' <span title="الدرجة المتسجلة من جهاز الطالب '+v.claimed+'، والتصحيح الحقيقي '+v.score+'" style="color:var(--red,#C0392B)">⚠ '+v.claimed+'</span>':'')):'—')+'</td>'}).join('')+'</tr>'}).join(''):'<tr><td colspan="6" class="empty">مفيش طلاب في المجموعة دي.</td></tr>';
     });
   }
   $('rCsv').onclick=function(){

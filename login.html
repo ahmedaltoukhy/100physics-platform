@@ -64,6 +64,13 @@
   function msg(e){return ERR[e.code]||e.message}
   if(!P100.ready){say($('lMsg'),'تسجيل الدخول هيشتغل أول ما الأستاذ يربط قاعدة البيانات.');[].forEach.call(document.querySelectorAll('form button'),function(b){b.disabled=true});return}
 
+  // داخل بالفعل بحساب طالب من غير ملف (جاي من صفحة تانية): نفتح له "حساب جديد" بالرقم بتاعه عشان يكمّل اسمه وكود المجموعة
+  var once=false;
+  P100.onUser(function(u,p){
+    if(once||!u||p||!/@students\./.test(u.email||''))return;once=true;
+    tab(true);$('rPhone').value=u.email.split('@')[0];
+    say($('rMsg'),'حسابك ناقصه بيانات. اكتب اسمك ثلاثي وكود المجموعة والباسورد بتاعك ودوس "اعمل الحساب".');
+  });
   $('fLogin').onsubmit=function(e){e.preventDefault();
     var ph=P100.digits($('lPhone').value);
     if(ph.length<10)return say($('lMsg'),'اكتب رقم الموبايل صح.');
