@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تدريب حر · 100% PHYSICS</title>
+<meta name="theme-color" content="#1E3A8A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+*,*::before,*::after{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}
+.pr-setup{display:grid;gap:16px}
+.pr-step h3{font-family:var(--f-display);color:var(--navy);font-size:1.05rem;margin-bottom:8px}
+.pr-step h3 .badge{height:24px;min-width:24px;font-size:.8rem;margin-inline-end:8px;vertical-align:middle;background:var(--teal)}
+.pr-lessons{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px}
+.pr-lessons label{display:flex;gap:8px;align-items:center;border:1.3px solid var(--line);background:var(--bg);border-radius:8px;padding:7px 10px;cursor:pointer;font-size:.92rem}
+.pr-lessons label:has(input:checked){border-color:var(--teal);background:color-mix(in srgb,var(--teal) 10%,var(--panel))}
+.pr-lessons input{accent-color:var(--teal);width:18px;height:18px;flex:none}
+.pr-lessons .num{color:var(--muted);font-size:.8rem;margin-inline-start:auto}
+.pr-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pr-row .seg{margin:0;max-width:360px;flex:1}
+.pr-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;font-size:.95rem;color:var(--muted)}
+.pr-bar b{font-family:var(--f-num);color:var(--navy)}
+.pr-prog{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:14px}
+.pr-prog i{display:block;height:100%;background:var(--teal);transition:width .25s}
+.pr-q{max-width:760px;margin-inline:auto}
+.pr-q .q{border-top:4px solid var(--teal)}
+.pr-q .opt[disabled]{cursor:default}
+.pr-q .opt.ok b,.pr-q .opt.bad b{color:inherit}
+.pr-from{font-size:.8rem;color:var(--muted);margin-bottom:6px}
+.pr-verdict{margin-top:12px;border-radius:8px;padding:10px 14px;font-weight:600}
+.pr-verdict.ok{background:color-mix(in srgb,var(--teal) 12%,var(--panel));color:var(--teal);border:1.3px solid var(--teal)}
+.pr-verdict.bad{background:color-mix(in srgb,var(--red) 9%,var(--panel));color:var(--red);border:1.3px solid var(--red)}
+.pr-verdict .expl{display:block;margin-top:6px;font-weight:500;color:var(--ink);direction:ltr;text-align:right}
+.pr-next{display:flex;justify-content:flex-end;margin-top:12px}
+.pr-end{text-align:center}
+.pr-end .big{font-family:var(--f-num);font-size:2.6rem;color:var(--navy);display:block;margin-block:6px}
+.pr-end .pr-row{justify-content:center;margin-top:14px}
+.pr-wrong{margin-top:18px;text-align:right}
+</style>
+</head>
+<body>
+<div class="page" dir="rtl" lang="ar">
+<header class="top"><div class="wrap nav">
+  <a class="brand" href="index.html"><img src="logo-sm.png" alt=""><span><b>100% PHYSICS</b><small>إعداد الأستاذ/ أحمد الطوخي</small></span></a>
+  <ul id="navlinks"></ul>
+  <span id="userbox"><a class="btn btn-main" href="login.html">دخول الطالب</a></span>
+</div></header>
+<main class="wrap" style="padding-block:20px 48px">
+<div class="sec-head"><h2>تدريب حر</h2><p>اختار الدروس، وحل أسئلة عشوائية، وكل سؤال بيتصحح أول ما تجاوب. التدريب مش بدرجة، فاتعلّم من غلطك براحتك.</p></div>
+<div id="app"><p class="empty">جاري التحميل...</p></div>
+</main>
+<footer><div class="wrap foot"><span>إعداد الأستاذ/ أحمد الطوخي · <span class="num">100% PHYSICS</span></span><span><a href="https://www.youtube.com/@100FZX">يوتيوب</a> · <a href="https://www.facebook.com/share/1DSS9dBS4S/">فيسبوك</a></span></div></footer>
+</div>
+<script src="assets/config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function(){
+  var E=P100.esc, L=['أ','ب','جـ','د'], app=document.getElementById('app');
+  var USER=null, PROF=null, DATA=null, CH=1, PICK={}, COUNT=10, DONE=null;
+  var CACHE_Q={}, CACHE_K={};
+  P100.header();
+  var start=P100.qs('l');
+
+  P100.getJSON('data/lessons.json').then(function(d){
+    DATA=d;
+    var l=start&&d.lessons.filter(function(x){return x.id===start})[0];
+    if(l){CH=l.ch;PICK[l.id]=true}
+    P100.onUser(function(u,p){USER=u;PROF=p;DONE=null;home()});
+  }).catch(function(e){app.innerHTML='<div class="notice warn">'+E(e.message)+'</div>'});
+
+  function gate(){
+    if(!P100.ready) return '<div class="notice warn">التدريب هيشتغل أول ما نربط قاعدة البيانات.</div>';
+    if(!USER) return '<div class="notice">سجّل دخول بحسابك عشان تتدرب. <a href="login.html?next='+encodeURIComponent(location.pathname.split('/').pop()+location.search)+'">دخول / حساب جديد</a></div>';
+    if(!PROF) return '<div class="notice warn">حسابك ناقصه بيانات. <a href="login.html?next=practice.html">كمّل اسمك وكود المجموعة من هنا</a>.</div>';
+    if(!PROF.active) return '<div class="notice warn">حسابك موقوف أو لسه ماتفعّلش. كلّم الأستاذ.</div>';
+    return '';
+  }
+
+  // الامتحانات اللي الطالب سلّمها: { '1-1': {A:true,...} }
+  function submitted(){
+    if(DONE) return Promise.resolve(DONE);
+    if(PROF.teacher) return Promise.resolve(DONE={});
+    return P100.db.collection('submissions').where('uid','==',USER.uid).get().then(function(s){
+      DONE={};s.forEach(function(d){var x=d.data();if(x.lesson&&x.set){(DONE[x.lesson]=DONE[x.lesson]||{})[x.set]=true}});return DONE;
+    }).catch(function(){return DONE={}});
+  }
+  // التدريب: بنك الأسئلة دايمًا، وأي امتحان الطالب سلّمه (المدرس: كله)
+  function allowed(lid,k){return PROF.teacher||k==='K'||!!(DONE[lid]&&DONE[lid][k])}
+
+  function home(){
+    var g=gate();if(g){app.innerHTML=g;return}
+    app.innerHTML='<p class="empty">جاري التحميل...</p>';
+    submitted().then(function(){
+      var chips=Object.keys(DATA.chapters).map(function(c){
+        return '<button type="button" class="chip" style="--c:var(--teal)" data-ch="'+c+'" aria-pressed="'+(+c===CH)+'"><span class="num">'+c+'</span> '+E(DATA.chapters[c].replace(/^الفصل [^:]+: /,''))+'</button>'}).join('');
+      app.innerHTML='<div class="card pr-setup">'+
+        '<div class="pr-step"><h3><span class="badge">1</span>اختار الفصل</h3><div class="chips" style="margin:0">'+chips+'</div></div>'+
+        '<div class="pr-step"><h3><span class="badge">2</span>علّم على الدروس</h3><div class="pr-row" style="margin-bottom:8px"><button type="button" class="btn btn-line" id="all">كل دروس الفصل</button><button type="button" class="btn btn-line" id="none">شيل العلامات</button></div><div class="pr-lessons" id="ls"></div></div>'+
+        '<div class="pr-step"><h3><span class="badge">3</span>عدد الأسئلة</h3><div class="pr-row"><div class="seg" role="group" id="cnt">'+[10,20,0].map(function(n){return '<button type="button" data-n="'+n+'" aria-pressed="'+(n===COUNT)+'">'+(n?'<span class="num">'+n+'</span> سؤال':'كل المتاح')+'</button>'}).join('')+'</div>'+
+        '<button type="button" class="btn btn-teal" id="go">ابدأ التدريب</button></div><p class="msgline" id="msg"></p></div>'+
+        '<p style="color:var(--muted);font-size:.88rem">الأسئلة بتيجي من <b>بنك الأسئلة</b> في كل درس، وكمان من أي كويز أو امتحان إنت سلّمته قبل كده. الكويزات والامتحانات اللي لسه ماحلّتهاش مش بتدخل التدريب عشان تفضل امتحان بجد.</p></div>';
+      [].forEach.call(app.querySelectorAll('[data-ch]'),function(b){b.onclick=function(){CH=+b.dataset.ch;PICK={};home()}});
+      [].forEach.call(app.querySelectorAll('#cnt button'),function(b){b.onclick=function(){COUNT=+b.dataset.n;[].forEach.call(b.parentNode.children,function(x){x.setAttribute('aria-pressed',x===b)})}});
+      drawLessons();
+      document.getElementById('all').onclick=function(){lessons().forEach(function(l){PICK[l.id]=true});drawLessons()};
+      document.getElementById('none').onclick=function(){PICK={};drawLessons()};
+      document.getElementById('go').onclick=go;
+    });
+  }
+  function lessons(){return DATA.lessons.filter(function(l){return l.ch===CH})}
+  function drawLessons(){
+    var box=document.getElementById('ls');
+    box.innerHTML=lessons().map(function(l){
+      var extra=DONE[l.id]?Object.keys(DONE[l.id]).filter(function(k){return k!=='K'}).length:0;
+      return '<label><input type="checkbox" data-l="'+l.id+'"'+(PICK[l.id]?' checked':'')+'><span><span class="num">'+l.id+'</span> '+E(l.title)+'</span>'+(extra?'<span class="num" title="امتحانات سلّمتها">+'+extra+'</span>':'')+'</label>'}).join('');
+    [].forEach.call(box.querySelectorAll('input'),function(i){i.onchange=function(){if(i.checked)PICK[i.dataset.l]=true;else delete PICK[i.dataset.l]}});
+  }
+
+  function loadLesson(lid){
+    var q=CACHE_Q[lid]?Promise.resolve(CACHE_Q[lid]):P100.getJSON('data/q/'+lid+'.json').then(function(x){return CACHE_Q[lid]=x});
+    return q.then(function(qs){
+      var need={};qs.forEach(function(x){var k=P100.setOf(x.src);if(allowed(lid,k))need[k]=true});
+      return Promise.all(Object.keys(need).map(function(k){
+        var id=lid+'_'+k;
+        if(CACHE_K[id]) return CACHE_K[id];
+        return P100.db.collection('keys').doc(id).get().then(function(d){return CACHE_K[id]=d.exists?(d.data().answers||{}):{}}).catch(function(){return {}});
+      })).then(function(ks){
+        var K={};ks.forEach(function(m){Object.keys(m).forEach(function(i){K[i]=m[i]})});
+        return qs.filter(function(x){return allowed(lid,P100.setOf(x.src))&&K[x.id]&&K[x.id].a}).map(function(x){return {q:x,k:K[x.id],lid:lid}});
+      });
+    });
+  }
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+
+  function go(){
+    var ids=Object.keys(PICK),msg=document.getElementById('msg'),btn=document.getElementById('go');
+    if(!ids.length){msg.className='msgline err';msg.textContent='علّم على درس واحد على الأقل.';return}
+    btn.disabled=true;msg.className='msgline';msg.textContent='بنجهّز الأسئلة...';
+    Promise.all(ids.map(loadLesson)).then(function(rs){
+      var pool=[].concat.apply([],rs);
+      if(!pool.length){btn.disabled=false;msg.className='msgline err';msg.textContent='مفيش أسئلة تدريب جاهزة للدروس دي لسه. كلّم الأستاذ.';return}
+      shuffle(pool);
+      run(COUNT?pool.slice(0,COUNT):pool);
+    }).catch(function(e){btn.disabled=false;msg.className='msgline err';msg.textContent='حصلت مشكلة: '+e.message});
+  }
+
+  function titleOf(lid){var l=DATA.lessons.filter(function(x){return x.id===lid})[0];return l?l.title:lid}
+
+  function run(list){
+    var i=0,right=0,wrong=[];
+    function show(){
+      var it=list[i],q=it.q;
+      app.innerHTML='<div class="pr-q"><div class="pr-bar"><span>سؤال <b>'+(i+1)+'</b> من <b>'+list.length+'</b></span><span>صح <b>'+right+'</b> · غلط <b>'+wrong.length+'</b></span><button type="button" class="btn btn-line" id="stop">إنهاء</button></div>'+
+        '<div class="pr-prog"><i style="width:'+(i/list.length*100)+'%"></i></div>'+
+        '<div class="q"><p class="pr-from"><span class="num">'+it.lid+'</span> '+E(titleOf(it.lid))+'</p><h3>'+E(q.q)+'</h3>'+(q.img?'<img src="'+q.img+'" alt="">':'')+
+        '<div class="opts">'+q.o.map(function(o,j){return '<button type="button" class="opt" data-a="'+L[j]+'"><b>'+L[j]+'</b><span>'+E(o)+'</span></button>'}).join('')+'</div>'+
+        (q.c?'<p class="const">'+E(q.c)+'</p>':'')+'<div id="after"></div></div></div>';
+      document.getElementById('stop').onclick=function(){end(list.slice(0,i),right,wrong)};
+      var opts=app.querySelectorAll('.opt');
+      [].forEach.call(opts,function(b){b.onclick=function(){
+        var ok=b.dataset.a===it.k.a;
+        [].forEach.call(opts,function(o){o.disabled=true;if(o.dataset.a===it.k.a)o.classList.add('ok')});
+        if(ok)right++;else{b.classList.add('bad');wrong.push(it)}
+        var last=i===list.length-1;
+        document.getElementById('after').innerHTML='<div class="pr-verdict '+(ok?'ok':'bad')+'">'+(ok?'صح، برافو عليك':'غلط، الإجابة الصح هي ('+E(it.k.a)+')')+
+          (it.k.e?'<span class="expl">'+E(it.k.e)+'</span>':'')+'</div><div class="pr-next"><button type="button" class="btn btn-main" id="next">'+(last?'شوف النتيجة':'السؤال اللي بعده')+'</button></div>';
+        var nx=document.getElementById('next');nx.focus({preventScroll:true});
+        nx.onclick=function(){if(last)end(list,right,wrong);else{i++;show();window.scrollTo({top:app.offsetTop-80,behavior:'smooth'})}};
+      }});
+    }
+    show();
+  }
+
+  function end(done,right,wrong){
+    var n=done.length;
+    if(!n){home();return}
+    var pct=Math.round(right/n*100);
+    var word=pct>=90?'ممتاز!':pct>=75?'كويس جدًا':pct>=50?'محتاج تراجع شوية':'راجع الدرس وحاول تاني';
+    app.innerHTML='<div class="card pr-end"><h3>خلّصت التدريب</h3><span class="big">'+right+' / '+n+'</span><p>'+word+'</p>'+
+      '<div class="pr-row">'+(wrong.length?'<button type="button" class="btn btn-teal" id="redo">عيد الأسئلة اللي غلطت فيها ('+wrong.length+')</button>':'')+
+      '<button type="button" class="btn btn-main" id="again">تدريب جديد</button></div>'+
+      (wrong.length?'<div class="pr-wrong"><p style="color:var(--muted);margin-bottom:8px">الدروس اللي محتاج تراجعها:</p><div class="sets">'+
+        Object.keys(wrong.reduce(function(m,x){m[x.lid]=1;return m},{})).map(function(l){return '<a class="btn btn-line" href="lesson.html?id='+l+'"><span class="num">'+l+'</span> '+E(titleOf(l))+'</a>'}).join('')+'</div></div>':'')+'</div>';
+    var r=document.getElementById('redo');if(r)r.onclick=function(){run(shuffle(wrong.slice()))};
+    document.getElementById('again').onclick=home;
+  }
+})();
+</script>
+</body>
+</html>

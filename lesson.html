@@ -103,14 +103,15 @@
 
   function examHome(){
     var c=counts();
-    var list=P100.SETS.filter(function(s){return c[s.k]}).map(function(s){return '<button class="btn btn-line" type="button" data-k="'+s.k+'">'+s.name+' · '+c[s.k]+' سؤال<span class="st" data-s="'+s.k+'"></span></button>'}).join('');
+    var list=P100.SETS.filter(function(s){return c[s.k]&&!s.practice}).map(function(s){return '<button class="btn btn-line" type="button" data-k="'+s.k+'">'+s.name+' · '+c[s.k]+' سؤال<span class="st" data-s="'+s.k+'"></span></button>'}).join('');
     if(!P100.ready){box.innerHTML='<div class="notice warn">الامتحانات بالدرجات هتشتغل أول ما نربط قاعدة البيانات. لحد ده الأسئلة موجودة ومتقسمة كده:</div><div class="sets" style="margin-top:12px">'+list+'</div>';
       [].forEach.call(box.querySelectorAll('[data-k]'),function(b){b.disabled=true});return}
     if(!USER){box.innerHTML='<div class="notice">سجّل دخول بحسابك عشان تمتحن وتتسجل درجتك. <a href="login.html?next='+encodeURIComponent('lesson.html?id='+LID+'#exam')+'">دخول / حساب جديد</a></div>';return}
     if(PROF&&PROF.teacher){box.innerHTML='<div class="notice">إنت داخل بحساب المدرس. الدرجات في <a href="teacher.html">لوحة المدرس</a>.</div>';return}
     if(!PROF){box.innerHTML='<div class="notice warn">حسابك ناقصه بيانات. <a href="login.html?next='+encodeURIComponent('lesson.html?id='+LID+'#exam')+'">كمّل اسمك وكود المجموعة من هنا</a>.</div>';return}
     if(!PROF.active){box.innerHTML='<div class="notice warn">حسابك موقوف أو لسه ماتفعّلش. كلّم الأستاذ.</div>';return}
-    box.innerHTML='<p style="margin-bottom:10px;color:var(--muted)">كل امتحان بيتحل مرة واحدة، والدرجة بتتسجل عند الأستاذ.</p><div class="sets">'+list+'</div><div id="run"></div>';
+    box.innerHTML='<div class="notice" style="margin-bottom:12px;border-color:var(--teal)"><b>تدريب حر:</b> '+(c.K||0)+' سؤال من بنك الأسئلة بيتصححوا أول ما تجاوب، ومش بدرجة. <a href="practice.html?l='+LID+'">ابدأ التدريب</a></div>'+
+      '<p style="margin-bottom:10px;color:var(--muted)">كل امتحان بيتحل مرة واحدة، والدرجة بتتسجل عند الأستاذ.</p><div class="sets">'+list+'</div><div id="run"></div>';
     P100.db.collection('submissions').where('uid','==',USER.uid).where('lesson','==',LID).get().then(function(s){
       s.forEach(function(d){var x=d.data(),el=box.querySelector('[data-s="'+x.set+'"]');if(el)el.textContent=x.score==null?' · مستني التصحيح':' · '+x.score+'/'+x.total});
     });

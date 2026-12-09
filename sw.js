@@ -1,6 +1,6 @@
 /* 100% PHYSICS — يخلّي المنصة تتسطب كتطبيق، وتفتح الدروس والمعامل والقوانين حتى لو النت ضعيف */
-var V = 'p100-v3'; // غيّر الرقم ده مع أي تعديل كبير عشان الموبايلات تمسح النسخة القديمة
-var SHELL = ['./', 'index.html', 'lesson.html', 'login.html', 'me.html', 'plan.html', 'formulas.html', 'mock.html', 'app.html',
+var V = 'p100-v4'; // غيّر الرقم ده مع أي تعديل كبير عشان الموبايلات تمسح النسخة القديمة
+var SHELL = ['./', 'index.html', 'lesson.html', 'login.html', 'me.html', 'plan.html', 'formulas.html', 'mock.html', 'practice.html', 'app.html',
   'assets/style.css', 'assets/app.js', 'assets/config.js', 'data/lessons.json', 'data/plan.json', 'data/mock.json', 'data/videos.json',
   'logo.png', 'logo-sm.png', 'icons/icon-192.png', 'offline.html'];
 self.addEventListener('install', function (e) {

@@ -75,9 +75,11 @@ service cloud.firestore {
     }
 
     // نماذج الإجابة: الطالب يشوف نموذج امتحان بس بعد ما يسلّمه
+    // ما عدا بنك الأسئلة (_K): ده للتدريب الحر، والطالب المتفعّل يشوفه على طول
     match /keys/{key} {
       allow write: if isTeacher();
       allow get: if isTeacher()
+        || (active() && key.matches('.*_K'))
         || (active() && exists(/databases/$(database)/documents/submissions/$(request.auth.uid + '_' + key)));
     }
 
