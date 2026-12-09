@@ -67,6 +67,7 @@
     var pages='';for(var i=1;i<=m.pages;i++)pages+='<img class="sheet" src="img/mock/'+N+'/p-'+(i<10?'0':'')+i+'.jpg" alt="صفحة '+i+'" loading="'+(i<3?'eager':'lazy')+'">';
     if(!U||!P100.ready){$('startbox').innerHTML='<div class="notice">تقدر تتفرج على الامتحان، بس عشان تحله وتتسجل درجتك <a href="login.html?next='+encodeURIComponent('mock.html?n='+N)+'">ادخل بحسابك</a>.</div>';$('mw').hidden=false;$('pages').innerHTML=pages;$('send').hidden=true;drawSheet(true);$('timer').textContent='';return}
     if(PROF&&PROF.teacher){$('startbox').innerHTML='<div class="notice">إنت داخل بحساب المدرس. الدرجات في لوحة المدرس.</div>';$('mw').hidden=false;$('pages').innerHTML=pages;$('send').hidden=true;drawSheet(true);return}
+    if(!PROF||!PROF.active){$('startbox').innerHTML='<div class="notice warn">'+(PROF?'حسابك موقوف أو لسه ماتفعّلش. كلّم الأستاذ.':'حسابك ناقصه بيانات. <a href="login.html?next='+encodeURIComponent('mock.html?n='+N)+'">كمّل اسمك وكود المجموعة من هنا</a>.')+'</div>';$('mw').hidden=false;$('pages').innerHTML=pages;$('send').hidden=true;drawSheet(true);$('timer').textContent='';return}
     var sid=U.uid+'_'+key(N);
     P100.db.collection('submissions').doc(sid).get().then(function(d){
       $('pages').innerHTML=pages;
@@ -113,15 +114,15 @@
     P100.db.collection('keys').doc(key(N)).get().then(function(kd){
       if(!kd.exists){$('sendmsg').className='msgline';$('sendmsg').textContent='اتسلم. الدرجة هتظهر أول ما الأستاذ يرفع نموذج الإجابة.';return}
       var K=kd.data().answers||{},got=0;
-      for(var q=1;q<=24;q++){var r=K[q]&&K[q].a;if(ANS[q]===r)got++;
+      for(var q=1;q<=24;q++){var r=K[q]&&K[q].a;if(r&&ANS[q]===r)got++;
         [].forEach.call(document.querySelectorAll('.bub[data-q="'+q+'"]'),function(b){b.classList.remove('on');if(b.dataset.a===r)b.classList.add(ANS[q]===r?'right':'miss');else if(b.dataset.a===ANS[q])b.classList.add('wrong')})}
       var p=sub.score==null?P100.db.collection('submissions').doc(sid).update({score:got,total:24}):Promise.resolve();
-      p.then(function(){
+      return p.then(function(){
         if(sub.score==null)P100.syncReport(U,PROF,Object.assign({},sub,{score:got,total:24,lessonTitle:'امتحان تجريبي '+N}));
         try{localStorage.removeItem('p100-mock-'+N+'-start');localStorage.removeItem('p100-mock-'+N+'-ans')}catch(e){}
         $('timer').textContent=got+' / 24';$('sendmsg').className='msgline ok';$('sendmsg').textContent='درجة الاختيار من متعدد. الأخضر إجابتك الصح، والأحمر الغلط، والدايرة المحددة بالأخضر هي الإجابة الصح اللي فاتتك. المقالي (36 درجة) بيتصحح مع الأستاذ.';
       });
-    });
+    }).catch(function(e){$('sendmsg').className='msgline err';$('sendmsg').textContent='الدرجة ماظهرتش، افتح الصفحة تاني: '+e.message});
   }
 })();
 

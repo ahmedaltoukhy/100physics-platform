@@ -62,10 +62,10 @@
   if(location.hash==='#exam') tabs[2].click();
   if(location.hash==='#lab') tabs[1].click();
 
-  Promise.all([P100.getJSON('data/lessons.json'),P100.getJSON('data/q/'+LID+'.json')]).then(function(r){
+  Promise.all([P100.getJSON('data/lessons.json'),P100.getJSON('data/q/'+LID+'.json').catch(function(){return []})]).then(function(r){
     var all=r[0].lessons, i=all.findIndex(function(l){return l.id===LID});
     LESSON=all[i]; QS=r[1];
-    if(!LESSON){document.getElementById('lp').innerHTML='<p class="empty">الدرس ده مش موجود.</p>';return}
+    if(!LESSON){document.getElementById('exp').innerHTML='<p class="empty">الدرس ده مش موجود. ارجع <a href="index.html#chapters">للفصول</a>.</p>';return}
     var chName=r[0].chapters[LESSON.ch];
     document.title=LESSON.title+' · 100% PHYSICS';
     document.getElementById('lid').textContent=LESSON.id;
@@ -86,7 +86,7 @@
     h+='<div class="tbox k-teal"><span class="t">اتدرّب</span><p style="font-family:var(--f-body);font-size:.95rem">جرّب <a href="#lab" onclick="document.querySelectorAll(\'#tabs .tab\')[1].click()">المعمل</a>، وبعدها ادخل <a href="#exam" onclick="document.querySelectorAll(\'#tabs .tab\')[2].click()">الامتحانات</a>: '+LESSON.n+' سؤال على الدرس ده.</p></div>';
     document.getElementById('exp').innerHTML=h;
     P100.videos(LID).then(function(v){
-      document.getElementById('vids').innerHTML=v.length?v.map(function(x){return '<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(x.id)+'" title="'+E(x.t)+'" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe><p>'+E(x.t)+'</p></div>'}).join(''):'فيديو الشرح هيتحط هنا قريب من قناة <a href="https://www.youtube.com/@100FZX">فيزياء من غير تعقيد</a>.';
+      document.getElementById('vids').innerHTML=v.length?v.map(function(x){return '<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(x.id)+'" title="'+E(x.t)+'" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" loading="lazy"></iframe><p>'+E(x.t)+'</p></div>'}).join(''):'فيديو الشرح هيتحط هنا قريب من قناة <a href="https://www.youtube.com/@100FZX">فيزياء من غير تعقيد</a>.';
     });
     P100.getJSON('data/pdfs.json').then(function(p){PDFS=p[LID]||[];drawPdfs()}).catch(function(){});
 
@@ -108,7 +108,8 @@
       [].forEach.call(box.querySelectorAll('[data-k]'),function(b){b.disabled=true});return}
     if(!USER){box.innerHTML='<div class="notice">سجّل دخول بحسابك عشان تمتحن وتتسجل درجتك. <a href="login.html?next='+encodeURIComponent('lesson.html?id='+LID+'#exam')+'">دخول / حساب جديد</a></div>';return}
     if(PROF&&PROF.teacher){box.innerHTML='<div class="notice">إنت داخل بحساب المدرس. الدرجات في <a href="teacher.html">لوحة المدرس</a>.</div>';return}
-    if(!PROF||!PROF.active){box.innerHTML='<div class="notice warn">حسابك موقوف أو لسه ماتفعّلش. كلّم الأستاذ.</div>';return}
+    if(!PROF){box.innerHTML='<div class="notice warn">حسابك ناقصه بيانات. <a href="login.html?next='+encodeURIComponent('lesson.html?id='+LID+'#exam')+'">كمّل اسمك وكود المجموعة من هنا</a>.</div>';return}
+    if(!PROF.active){box.innerHTML='<div class="notice warn">حسابك موقوف أو لسه ماتفعّلش. كلّم الأستاذ.</div>';return}
     box.innerHTML='<p style="margin-bottom:10px;color:var(--muted)">كل امتحان بيتحل مرة واحدة، والدرجة بتتسجل عند الأستاذ.</p><div class="sets">'+list+'</div><div id="run"></div>';
     P100.db.collection('submissions').where('uid','==',USER.uid).where('lesson','==',LID).get().then(function(s){
       s.forEach(function(d){var x=d.data(),el=box.querySelector('[data-s="'+x.set+'"]');if(el)el.textContent=x.score==null?' · مستني التصحيح':' · '+x.score+'/'+x.total});
@@ -152,7 +153,7 @@
       var K=kd.data().answers||{},got=0;
       qs.forEach(function(q){if(K[q.id]&&sub.answers[q.id]===K[q.id].a)got++});
       var p=sub.score==null?P100.db.collection('submissions').doc(sid).update({score:got,total:qs.length}):Promise.resolve();
-      p.then(function(){
+      return p.then(function(){
         if(sub.score==null)P100.syncReport(USER,PROF,Object.assign({},sub,{score:got,total:qs.length,lessonTitle:LESSON.title}));
         run.innerHTML='<div class="score" style="margin-bottom:14px"><span>درجتك: <b>'+got+' / '+qs.length+'</b></span></div><div class="quiz">'+qs.map(function(q,i){
           var right=K[q.id]&&K[q.id].a, mine=sub.answers[q.id];
