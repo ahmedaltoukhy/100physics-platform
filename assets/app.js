@@ -53,7 +53,7 @@
     });
   }
 
-  var NAV = [['index.html#chapters', 'الفصول'], ['plan.html', 'خطة المذاكرة'], ['formulas.html', 'القوانين'], ['mock.html', 'امتحانات تجريبية'], ['board.html', 'السبورة']];
+  var NAV = [['index.html#chapters', 'الفصول'], ['plan.html', 'خطة المذاكرة'], ['formulas.html', 'القوانين'], ['practice.html', 'تدريب حر'], ['mock.html', 'امتحانات تجريبية'], ['board.html', 'السبورة']];
   function nav() {
     var ul = document.getElementById('navlinks');
     if (!ul) return;
@@ -105,7 +105,7 @@
     { k: 'A', name: 'كويز ربع ساعة (أ)', src: 'كويز (أ)' },
     { k: 'B', name: 'كويز ربع ساعة (ب)', src: 'كويز (ب)' },
     { k: 'E', name: 'امتحان الدرس', src: 'امتحان الدرس' },
-    { k: 'K', name: 'بنك الأسئلة', src: 'بنك الأسئلة' },
+    { k: 'K', name: 'بنك الأسئلة', src: 'بنك الأسئلة', practice: true }, // تدريب حر مش بدرجة (practice.html)
     { k: 'C', name: 'من امتحان الفصل', src: 'امتحان الفصل' }
   ];
   var MOCKSET = { k: 'M', name: 'امتحان تجريبي (اختيار من متعدد)', src: '__mock__' };
