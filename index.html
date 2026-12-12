@@ -164,8 +164,10 @@ const QUIZ=[["قوة ⁦20 N⁩ عمودية على ذراع، على بعد ⁦
     tt.innerHTML='<span>الفصل '+ORD[i]+': '+CH[i][0]+'</span><em>'+ls.length+' دروس</em>';
     grid.innerHTML=ls.map(function(l){return '<a class="lesson" href="lesson.html?id='+l[0]+'"><span class="badge num">'+l[0]+'</span><span><b>'+l[1]+'</b><small>شرح · فيديو · معمل · '+l[2]+' سؤال</small></span></a>'}).join('');
   }
-  CH.forEach(function(c,i){var b=document.createElement('button');b.className='chip';b.type='button';b.style.setProperty('--c',c[1]);b.innerHTML='<span class="num">'+(i+1)+'</span> '+c[0];b.onclick=function(){show(i)};chips.appendChild(b)});
-  show(0);
+  CH.forEach(function(c,i){var b=document.createElement('button');b.className='chip';b.type='button';b.style.setProperty('--c',c[1]);b.innerHTML='<span class="num">'+(i+1)+'</span> '+c[0];b.onclick=function(){show(i);if(history.replaceState)history.replaceState(null,'','?ch='+(i+1)+'#chapters')};chips.appendChild(b)});
+  // رابط مباشر لفصل: index.html?ch=3 (أكواد QR في مذكرات الفصل بتفتحه)
+  var chq=parseInt(new URLSearchParams(location.search).get('ch')||'0',10);
+  if(chq>=1&&chq<=CH.length){show(chq-1);var sec=document.getElementById('chapters');if(sec)setTimeout(function(){sec.scrollIntoView({block:'start'})},0)}else show(0);
 
   var tabs=document.querySelectorAll('#tabs .tab');
   [].forEach.call(tabs,function(t){t.onclick=function(){[].forEach.call(tabs,function(x){x.setAttribute('aria-selected',x===t);document.getElementById(x.dataset.p).hidden=x!==t})}});
