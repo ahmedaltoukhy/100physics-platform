@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>أخطائي · 100% PHYSICS</title>
+<meta name="theme-color" content="#1E3A8A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<style>*,*::before,*::after{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}.card+.card{margin-top:18px}
+.ms-l{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+.ms-l:last-child{border-bottom:0}
+.ms-l .num{color:var(--muted)}
+.ms-tag{font-size:.78rem;color:var(--muted);margin-bottom:6px}
+.pr-q{max-width:760px;margin-inline:auto}.pr-q .q{border-top:4px solid var(--red)}
+.pr-q .opt[disabled]{cursor:default}
+.pr-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;color:var(--muted)}
+.pr-bar b{font-family:var(--f-num);color:var(--navy)}
+.pr-verdict{margin-top:12px;border-radius:8px;padding:10px 14px;font-weight:600}
+.pr-verdict.ok{background:color-mix(in srgb,var(--teal) 12%,var(--panel));color:var(--teal);border:1.3px solid var(--teal)}
+.pr-verdict.bad{background:color-mix(in srgb,var(--red) 9%,var(--panel));color:var(--red);border:1.3px solid var(--red)}
+.pr-verdict .expl{display:block;margin-top:6px;font-weight:500;color:var(--ink);direction:ltr;text-align:right}
+.pr-next{display:flex;justify-content:flex-end;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="page" dir="rtl" lang="ar">
+<header class="top"><div class="wrap nav">
+  <a class="brand" href="index.html"><img src="logo-sm.png" alt=""><span><b>100% PHYSICS</b><small>إعداد الأستاذ/ أحمد الطوخي</small></span></a>
+  <ul id="navlinks"></ul>
+  <span id="userbox"><a class="btn btn-main" href="login.html">دخول الطالب</a></span>
+</div></header>
+<main class="wrap" style="padding-block:20px 48px">
+<div class="sec-head"><h2>أخطائي</h2><p>كل سؤال غلطت فيه في كويز أو امتحان أو في التدريب الحر بيتجمع هنا. حلّه تاني، ولما تجاوبه صح بيخرج من القائمة.</p></div>
+<div id="app"><p class="empty">جاري التحميل...</p></div>
+</main>
+<footer><div class="wrap foot"><span>إعداد الأستاذ/ أحمد الطوخي · <span class="num">100% PHYSICS</span></span><span><a href="https://www.youtube.com/@100FZX">يوتيوب</a> · <a href="https://www.facebook.com/share/1DSS9dBS4S/">فيسبوك</a></span></div></footer>
+</div>
+<script src="assets/config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function(){
+  var E=P100.esc,L=['أ','ب','جـ','د'],app=document.getElementById('app'),db=P100.db,U,PROF,DATA,ITEMS=[],FIXED={};
+  P100.header();
+  if(!P100.ready){app.innerHTML='<div class="notice warn">المنصة مش متوصلة بقاعدة البيانات.</div>';return}
+  P100.onUser(function(u,p){
+    U=u;PROF=p;
+    if(!u){app.innerHTML='<div class="notice">سجّل دخول بحسابك عشان تشوف أخطائك. <a href="login.html?next=mistakes.html">دخول / حساب جديد</a></div>';return}
+    if(p&&p.teacher){app.innerHTML='<div class="notice">الصفحة دي للطلاب: كل طالب بيشوف الأسئلة اللي غلط فيها ويحلها تاني.</div>';return}
+    if(!p){app.innerHTML='<div class="notice warn">حسابك ناقصه بيانات. <a href="login.html?next=mistakes.html">كمّل اسمك وكود المجموعة من هنا</a>.</div>';return}
+    if(!p.active){app.innerHTML='<div class="notice warn">حسابك موقوف أو لسه ماتفعّلش. كلّم الأستاذ.</div>';return}
+    collect().then(home).catch(function(e){app.innerHTML='<div class="notice warn">حصلت مشكلة: '+E(e.message)+'</div>'});
+  });
+  function titleOf(lid){var l=DATA.lessons.filter(function(x){return x.id===lid})[0];return l?l.title:lid}
+  function setName(k){var s=P100.SETS.filter(function(x){return x.k===k})[0];return s?s.name:k}
+  // بيجمع: الأسئلة الغلط من الامتحانات المتصححة + أخطاء التدريب الحر، ويشيل اللي اتصلح
+  function collect(){
+    return Promise.all([P100.getJSON('data/lessons.json'),db.collection('submissions').where('uid','==',U.uid).get(),db.collection('mistakes').doc(U.uid).get()]).then(function(r){
+      DATA=r[0];var subs=[];r[1].forEach(function(d){var x=d.data();if(x.score!=null&&x.set!=='M')subs.push(x)});
+      var m=r[2].exists?r[2].data():{};FIXED=m.fixed||{};var prac=m.prac||{};
+      var need={},lids={};
+      subs.forEach(function(s){need[s.key]=1;lids[s.lesson]=1});
+      Object.keys(prac).forEach(function(q){lids[prac[q]]=1;need[prac[q]+'_K']=1});
+      var Q={},K={};
+      return Promise.all(Object.keys(lids).map(function(l){return P100.getJSON('data/q/'+l+'.json').then(function(a){a.forEach(function(q){Q[q.id]=q})}).catch(function(){})})
+        .concat(Object.keys(need).map(function(k){return db.collection('keys').doc(k).get().then(function(d){if(d.exists){var a=d.data().answers||{};Object.keys(a).forEach(function(i){K[i]=a[i]})}}).catch(function(){})})))
+      .then(function(){
+        var seen={};ITEMS=[];
+        subs.forEach(function(s){
+          Object.keys(Q).forEach(function(id){var q=Q[id];
+            if(q.id.indexOf(s.lesson+'-')!==0||P100.setOf(q.src)!==s.set||!K[id]||!K[id].a)return;
+            if(s.answers[id]===K[id].a||seen[id])return;
+            seen[id]=1;ITEMS.push({q:q,k:K[id],lid:s.lesson,from:setName(s.set),mine:s.answers[id]||null});
+          })});
+        Object.keys(prac).forEach(function(id){if(seen[id]||!Q[id]||!K[id]||!K[id].a)return;seen[id]=1;ITEMS.push({q:Q[id],k:K[id],lid:prac[id],from:'التدريب الحر',mine:null})});
+        ITEMS.sort(function(a,b){return a.q.id.localeCompare(b.q.id,'en',{numeric:true})});
+      });
+    });
+  }
+  function open(){return ITEMS.filter(function(x){return !FIXED[x.q.id]})}
+  function home(){
+    var o=open(),fixedN=ITEMS.length-o.length;
+    if(!ITEMS.length){app.innerHTML='<div class="card" style="text-align:center"><h3>مفيش أخطاء متسجلة 👏</h3><p>لما تحل كويزات وامتحانات أو تتدرب، الأسئلة اللي هتغلط فيها هتتجمع هنا.</p><p style="margin-top:12px"><a class="btn btn-main" href="practice.html">ابدأ تدريب حر</a></p></div>';return}
+    var by={};o.forEach(function(x){(by[x.lid]=by[x.lid]||[]).push(x)});
+    var h='<div class="stats4"><div><small>أسئلة محتاجة تتحل تاني</small><div class="big">'+o.length+'</div></div><div><small>أخطاء صلّحتها</small><div class="big">'+fixedN+'</div></div><div><small>دروس فيها أخطاء</small><div class="big">'+Object.keys(by).length+'</div></div></div>';
+    if(o.length)h+='<p style="margin-bottom:14px"><button class="btn btn-teal" type="button" data-run="*">حل كل الأخطاء ('+o.length+')</button></p>';
+    else h+='<div class="notice" style="margin-bottom:14px;border-color:var(--teal)">صلّحت كل أخطائك. برافو عليك!</div>';
+    h+='<section class="card"><h3>الأخطاء حسب الدرس</h3>'+(Object.keys(by).length?Object.keys(by).sort(function(a,b){return a.localeCompare(b,'en',{numeric:true})}).map(function(l){
+      return '<div class="ms-l"><span><span class="num">'+l+'</span> '+E(titleOf(l))+' · <b>'+by[l].length+'</b> سؤال</span><span style="display:flex;gap:8px"><a class="btn btn-line" href="lesson.html?id='+l+'">راجع الدرس</a><button class="btn btn-main" type="button" data-run="'+l+'">حلّها</button></span></div>'}).join(''):'<p class="empty">مفيش.</p>')+'</section>';
+    if(fixedN)h+='<p style="margin-top:12px"><button class="btn btn-line" type="button" id="again">رجّع الأسئلة اللي صلّحتها عشان أراجعها ('+fixedN+')</button></p>';
+    app.innerHTML=h;
+    [].forEach.call(app.querySelectorAll('[data-run]'),function(b){b.onclick=function(){var l=b.dataset.run;run(l==='*'?o:by[l])}});
+    var a=document.getElementById('again');if(a)a.onclick=function(){
+      var del={};ITEMS.forEach(function(x){if(FIXED[x.q.id])del[x.q.id]=firebase.firestore.FieldValue.delete()});
+      db.collection('mistakes').doc(U.uid).set({fixed:del},{merge:true}).then(function(){FIXED={};home()});
+    };
+  }
+  function run(list){
+    list=list.slice();var i=0,right=0;
+    function show(){
+      var it=list[i],q=it.q;
+      app.innerHTML='<div class="pr-q"><div class="pr-bar"><span>سؤال <b>'+(i+1)+'</b> من <b>'+list.length+'</b></span><span>صلّحت <b>'+right+'</b></span><button type="button" class="btn btn-line" id="stop">رجوع</button></div>'+
+        '<div class="q"><p class="ms-tag"><span class="num">'+it.lid+'</span> '+E(titleOf(it.lid))+' · من '+E(it.from)+(it.mine?' · كنت اخترت ('+E(it.mine)+')':'')+'</p><h3>'+E(q.q)+'</h3>'+(q.img?'<img src="'+q.img+'" alt="">':'')+
+        '<div class="opts">'+q.o.map(function(o,j){return '<button type="button" class="opt" data-a="'+L[j]+'"><b>'+L[j]+'</b><span>'+E(o)+'</span></button>'}).join('')+'</div>'+(q.c?'<p class="const">'+E(q.c)+'</p>':'')+'<div id="after"></div></div></div>';
+      document.getElementById('stop').onclick=home;
+      var opts=app.querySelectorAll('.opt');
+      [].forEach.call(opts,function(b){b.onclick=function(){
+        var ok=b.dataset.a===it.k.a;
+        [].forEach.call(opts,function(o){o.disabled=true;if(o.dataset.a===it.k.a)o.classList.add('ok')});
+        if(ok){right++;FIXED[q.id]=Date.now();P100.mistake(U,q.id,it.lid,true)}else b.classList.add('bad');
+        var last=i===list.length-1;
+        document.getElementById('after').innerHTML='<div class="pr-verdict '+(ok?'ok':'bad')+'">'+(ok?'صح! السؤال ده خرج من أخطائك':'لسه غلط، الإجابة الصح ('+E(it.k.a)+'). هيفضل في القائمة لحد ما تحلّه صح')+(it.k.e?'<span class="expl">'+E(it.k.e)+'</span>':'')+'</div><div class="pr-next"><button type="button" class="btn btn-main" id="next">'+(last?'خلّصت':'السؤال اللي بعده')+'</button></div>';
+        var nx=document.getElementById('next');nx.focus({preventScroll:true});
+        nx.onclick=function(){if(last)home();else{i++;show();window.scrollTo({top:app.offsetTop-80,behavior:'smooth'})}};
+      }});
+    }
+    if(!list.length)return home();
+    show();
+  }
+})();
+</script>
+</body>
+</html>

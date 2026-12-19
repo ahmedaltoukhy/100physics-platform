@@ -36,6 +36,16 @@
     });
   }
 
+  // آخر ظهور للطالب (للوحة المتابعة): مرة كل 6 ساعات بالكتير عشان مانستهلكش الحد المجاني
+  function seen(user) {
+    try {
+      var k = 'p100-seen-' + user.uid, last = +localStorage.getItem(k) || 0;
+      if (Date.now() - last < 6 * 3600e3) return;
+      localStorage.setItem(k, Date.now());
+    } catch (e) { return; }
+    db.collection('users').doc(user.uid).update({ lastSeen: firebase.firestore.FieldValue.serverTimestamp() }).catch(function () {});
+  }
+
   // cb(user, profile) — profile = مستند الطالب في users، أو null
   var ME = null;
   function onUser(cb) {
@@ -47,13 +57,14 @@
         if (t) return cb(user, { name: 'الأستاذ أحمد الطوخي', teacher: true, active: true });
         db.collection('users').doc(user.uid).get().then(function (d) {
           ME = d.exists ? d.data() : null;
+          if (ME && ME.active) seen(user);
           cb(user, d.exists ? d.data() : null);
         }).catch(function () { cb(user, null); });
       });
     });
   }
 
-  var NAV = [['index.html#chapters', 'الفصول'], ['plan.html', 'خطة المذاكرة'], ['formulas.html', 'القوانين'], ['practice.html', 'تدريب حر'], ['mock.html', 'امتحانات تجريبية'], ['board.html', 'السبورة']];
+  var NAV = [['index.html#chapters', 'الفصول'], ['plan.html', 'خطة المذاكرة'], ['formulas.html', 'القوانين'], ['practice.html', 'تدريب حر'], ['mistakes.html', 'أخطائي'], ['mock.html', 'امتحانات تجريبية'], ['top.html', 'الأوائل'], ['board.html', 'السبورة']];
   function nav() {
     var ul = document.getElementById('navlinks');
     if (!ul) return;
@@ -245,7 +256,127 @@
     });
     return items.length;
   }
+  // ===== النقاط والأوائل =====
+  // الأسبوع بيبدأ السبت (بتوقيت جرينتش). كل إجابة صح في كويز أو امتحان = 10 نقط
+  var PTS = 10;
+  function weekId(d) {
+    d = d || new Date();
+    var t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()), back = (new Date(t).getUTCDay() + 1) % 7;
+    return new Date(t - back * 864e5).toISOString().slice(0, 10);
+  }
+  function prevWeek(w) { return weekId(new Date(Date.parse(w + 'T00:00:00Z') - 864e5)); }
+  // بيضيف درجات الأسبوع ده (اللي لسه ماتحسبتش) لجدول الأوائل. subs = تسليمات الطالب نفسه
+  function syncPoints(user, prof, subs) {
+    if (!ready || !user || !prof || prof.teacher || !prof.active) return Promise.resolve(null);
+    var w = weekId(), ws = Date.parse(w + 'T00:00:00Z') / 1000, ref = db.collection('lb').doc(w + '_' + user.uid);
+    return ref.get().then(function (d) {
+      var e = d.exists ? d.data() : null;
+      var todo = subs.filter(function (s) {
+        return s.score != null && s.at && s.at.seconds >= ws && s.key && !(e && e.done.indexOf(s.key) > -1);
+      });
+      return todo.reduce(function (p, s) {
+        return p.then(function () {
+          var w2;
+          if (!e) {
+            w2 = { uid: user.uid, week: w, name: prof.name || '', group: prof.group || '', pts: s.score * PTS, done: [s.key], last: s.key };
+            return ref.set(w2).then(function () { e = w2; });
+          }
+          w2 = { pts: e.pts + s.score * PTS, done: e.done.concat([s.key]), last: s.key, name: prof.name || '', group: prof.group || '' };
+          return ref.update(w2).then(function () { e = Object.assign({}, e, w2); });
+        }).catch(function () {});
+      }, Promise.resolve()).then(function () { return e; });
+    }).catch(function () { return null; });
+  }
+  // بعد تصحيح امتحان: بيجيب تسليمات الطالب ويحدّث نقطه
+  function scored(user, prof) {
+    if (!ready || !user || !prof || prof.teacher) return Promise.resolve(null);
+    return db.collection('submissions').where('uid', '==', user.uid).get().then(function (s) {
+      var a = []; s.forEach(function (d) { a.push(d.data()); });
+      return syncPoints(user, prof, a);
+    }).catch(function () { return null; });
+  }
+
+  // ===== أخطائي: أسئلة غلط فيها الطالب في التدريب الحر =====
+  function mistake(user, qid, lid, ok) {
+    if (!ready || !user) return;
+    var m = {}, f = {};
+    if (ok) { f[qid] = Date.now(); m = { fixed: f }; }
+    else { m.prac = {}; m.prac[qid] = lid; f[qid] = firebase.firestore.FieldValue.delete(); m.fixed = f; }
+    m.at = firebase.firestore.FieldValue.serverTimestamp();
+    db.collection('mistakes').doc(user.uid).set(m, { merge: true }).catch(function () {});
+  }
+
+  // ===== الإشعارات =====
+  function b64u(s) {
+    var p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')), a = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i);
+    return a;
+  }
+  function pushState() {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+      var ios = /iphone|ipad|ipod/i.test(navigator.userAgent), standalone = window.navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+      return Promise.resolve(ios && !standalone ? 'ios-install' : 'unsupported');
+    }
+    if (!C.vapidPublicKey) return Promise.resolve('unsupported');
+    if (Notification.permission === 'denied') return Promise.resolve('denied');
+    return navigator.serviceWorker.ready.then(function (r) { return r.pushManager.getSubscription(); })
+      .then(function (s) { return s && Notification.permission === 'granted' ? 'on' : 'off'; });
+  }
+  function pushOn(user, prof) {
+    return Notification.requestPermission().then(function (p) {
+      if (p !== 'granted') throw new Error('denied');
+      return navigator.serviceWorker.ready;
+    }).then(function (r) {
+      return r.pushManager.getSubscription().then(function (s) {
+        return s || r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(C.vapidPublicKey) });
+      });
+    }).then(function (s) {
+      var j = s.toJSON();
+      return sha256(j.endpoint).then(function (h) {
+        return db.collection('push').doc(h.slice(0, 40)).set({
+          uid: user.uid, group: (prof && prof.group) || '', teacher: !!(prof && prof.teacher),
+          endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth,
+          at: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      });
+    });
+  }
+  function pushOff() {
+    return navigator.serviceWorker.ready.then(function (r) { return r.pushManager.getSubscription(); }).then(function (s) {
+      if (!s) return;
+      return sha256(s.endpoint).then(function (h) {
+        return db.collection('push').doc(h.slice(0, 40)).delete().catch(function () {});
+      }).then(function () { return s.unsubscribe(); });
+    });
+  }
+  // إشعار جديد: aud = 'all' أو 'g:كود المجموعة' أو 'u:رقم الطالب' أو 'teacher'
+  function notify(aud, title, body, url) {
+    return db.collection('notices').add({
+      aud: aud, title: String(title).slice(0, 80), body: String(body || '').slice(0, 300), url: url || '',
+      sent: false, at: firebase.firestore.FieldValue.serverTimestamp()
+    });
+  }
+  // إشعارات الطالب جوه المنصة (حتى لو الموبايل مش مفعّل عليه الإشعارات)
+  function notices(user, prof) {
+    var auds = ['all', 'u:' + user.uid];
+    if (prof && prof.group) auds.push('g:' + prof.group);
+    return Promise.all(auds.map(function (a) {
+      return db.collection('notices').where('aud', '==', a).get().catch(function () { return null; });
+    })).then(function (rs) {
+      var out = [];
+      rs.forEach(function (s) { if (s) s.forEach(function (d) { out.push(Object.assign({ id: d.id }, d.data())); }); });
+      out.sort(function (a, b) { return (b.at && b.at.seconds || 0) - (a.at && a.at.seconds || 0); });
+      return out;
+    });
+  }
+  function when(ts) {
+    if (!ts || !ts.seconds) return '';
+    return new Date(ts.seconds * 1000).toLocaleDateString('ar-EG', { weekday: 'short', day: 'numeric', month: 'short' });
+  }
+
   window.P100 = {
+    weekId: weekId, prevWeek: prevWeek, syncPoints: syncPoints, scored: scored, PTS: PTS, mistake: mistake,
+    pushState: pushState, pushOn: pushOn, pushOff: pushOff, notify: notify, notices: notices, when: when,
     install: install, nav: nav, pdfGet: pdfGet, pdfList: pdfList, pdfView: pdfView, ytId: ytId, videos: videos, syncReport: syncReport, token: token,
     ready: ready, auth: auth, db: db, config: C,
     sha256: sha256, digits: digits, phoneEmail: phoneEmail, esc: esc, isTeacher: isTeacher,

@@ -33,10 +33,12 @@
       <button class="tab" role="tab" aria-selected="true" data-p="p-exp">الشرح</button>
       <button class="tab" role="tab" aria-selected="false" data-p="p-lab">المعمل</button>
       <button class="tab" role="tab" aria-selected="false" data-p="p-exam">الامتحانات</button>
+      <button class="tab" role="tab" aria-selected="false" data-p="p-qa">اسأل الأستاذ</button>
     </div>
     <div class="panel" id="p-exp"><div class="notes-body" id="exp"></div></div>
     <div class="panel" id="p-lab" hidden></div>
     <div class="panel" id="p-exam" hidden><div id="exam"></div></div>
+    <div class="panel" id="p-qa" hidden><div id="qa"></div></div>
   </div>
 </main>
 
@@ -61,6 +63,7 @@
   [].forEach.call(tabs,function(t){t.onclick=function(){[].forEach.call(tabs,function(x){x.setAttribute('aria-selected',x===t);document.getElementById(x.dataset.p).hidden=x!==t})}});
   if(location.hash==='#exam') tabs[2].click();
   if(location.hash==='#lab') tabs[1].click();
+  if(location.hash==='#qa') tabs[3].click();
 
   Promise.all([P100.getJSON('data/lessons.json'),P100.getJSON('data/q/'+LID+'.json').catch(function(){return []})]).then(function(r){
     var all=r[0].lessons, i=all.findIndex(function(l){return l.id===LID});
@@ -95,9 +98,47 @@
     if(LESSON.phet) lab+='<p style="margin-top:10px"><a class="btn btn-line" href="'+E(LESSON.phet[1])+'" target="_blank" rel="noopener">'+E(LESSON.phet[0])+'</a></p>';
     document.getElementById('p-lab').innerHTML=lab||'<p class="empty">الدرس ده مالوش معمل.</p>';
 
-    P100.onUser(function(u,p){USER=u;PROF=p;examHome();drawPdfs()});
+    P100.onUser(function(u,p){USER=u;PROF=p;examHome();drawPdfs();qaHome()});
   }).catch(function(e){document.getElementById('exp').innerHTML='<p class="empty">'+E(e.message)+'</p>'});
 
+
+  // ===== أسئلة الطلاب على الدرس =====
+  var qa=document.getElementById('qa');
+  function qaItem(x,mine){
+    return '<div class="qa-it'+(x.answered?'':' wait')+'"><p class="qa-q"><b>'+E(mine?'سؤالك':(x.name||'').split(' ')[0])+':</b> '+E(x.text)+'</p>'+
+      (x.answered?'<p class="qa-a"><b>رد الأستاذ:</b> '+E(x.reply)+'</p>':'<p class="qa-w">مستني رد الأستاذ...</p>')+
+      '<small>'+P100.when(x.at)+(mine&&x.answered&&!x.shared?' · الرد ليك إنت بس':'')+'</small></div>';
+  }
+  function qaHome(){
+    if(!P100.ready){qa.innerHTML='<p class="empty">الأسئلة هتشتغل أول ما نربط قاعدة البيانات.</p>';return}
+    if(!USER){qa.innerHTML='<div class="notice">عندك سؤال في الدرس ده؟ <a href="login.html?next='+encodeURIComponent('lesson.html?id='+LID+'#qa')+'">ادخل بحسابك</a> واسأل الأستاذ.</div>';return}
+    if(PROF&&PROF.teacher){qa.innerHTML='<div class="notice">أسئلة الطلاب والرد عليها في <a href="teacher.html#qa">لوحة المدرس</a>.</div>';return}
+    if(!PROF||!PROF.active){qa.innerHTML='<div class="notice warn">حسابك لازم يكون متفعّل عشان تسأل.</div>';return}
+    qa.innerHTML='<form id="qaf" class="qa-form"><label for="qat"><b>اسأل الأستاذ في الدرس ده</b></label><textarea id="qat" rows="3" maxlength="1000" placeholder="اكتب سؤالك بوضوح، ولو في مسألة اكتب رقمها أو اكتبها"></textarea>'+
+      '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn btn-main" type="submit">ابعت السؤال</button><span class="msgline" id="qam"></span></div></form>'+
+      '<h3 class="qa-h">أسئلتك</h3><div id="qaMine"><p class="empty">جاري التحميل...</p></div><h3 class="qa-h">أسئلة زمايلك وردود الأستاذ</h3><div id="qaAll"><p class="empty">جاري التحميل...</p></div>';
+    var db=P100.db;
+    function load(){
+      db.collection('questions').where('uid','==',USER.uid).get().then(function(s){
+        var a=[];s.forEach(function(d){var x=d.data();if(x.lesson===LID)a.push(x)});a.sort(function(x,y){return (y.at&&y.at.seconds||0)-(x.at&&x.at.seconds||0)});
+        document.getElementById('qaMine').innerHTML=a.length?a.map(function(x){return qaItem(x,true)}).join(''):'<p class="empty">لسه ماسألتش في الدرس ده.</p>';
+      }).catch(function(e){document.getElementById('qaMine').innerHTML='<p class="empty">'+E(e.message)+'</p>'});
+      db.collection('questions').where('lesson','==',LID).where('shared','==',true).get().then(function(s){
+        var a=[];s.forEach(function(d){var x=d.data();if(x.uid!==USER.uid)a.push(x)});a.sort(function(x,y){return (y.at&&y.at.seconds||0)-(x.at&&x.at.seconds||0)});
+        document.getElementById('qaAll').innerHTML=a.length?a.map(function(x){return qaItem(x,false)}).join(''):'<p class="empty">لسه مفيش أسئلة متجاوب عليها في الدرس ده.</p>';
+      }).catch(function(e){document.getElementById('qaAll').innerHTML='<p class="empty">'+E(e.message)+'</p>'});
+    }
+    load();
+    document.getElementById('qaf').onsubmit=function(e){
+      e.preventDefault();var t=document.getElementById('qat').value.trim(),m=document.getElementById('qam'),b=this.querySelector('button');
+      if(t.length<5){m.className='msgline err';m.textContent='اكتب السؤال بوضوح الأول.';return}
+      b.disabled=true;m.className='msgline';m.textContent='جاري الإرسال...';
+      db.collection('questions').add({uid:USER.uid,name:PROF.name||'',group:PROF.group||'',lesson:LID,text:t,answered:false,shared:false,at:firebase.firestore.FieldValue.serverTimestamp()}).then(function(){
+        P100.notify('teacher','سؤال جديد في درس '+LID,(PROF.name||'').split(' ')[0]+': '+t,'teacher.html#qa').catch(function(){});
+        document.getElementById('qat').value='';m.className='msgline ok';m.textContent='وصل للأستاذ. الرد هيظهر هنا وهيوصلك إشعار.';load();
+      }).catch(function(x){m.className='msgline err';m.textContent='ماوصلش: '+x.message}).then(function(){b.disabled=false});
+    };
+  }
   var box=document.getElementById('exam');
   function counts(){var c={};QS.forEach(function(q){var k=P100.setOf(q.src);c[k]=(c[k]||0)+1});return c}
 
@@ -155,7 +196,7 @@
       qs.forEach(function(q){if(K[q.id]&&sub.answers[q.id]===K[q.id].a)got++});
       var p=sub.score==null?P100.db.collection('submissions').doc(sid).update({score:got,total:qs.length}):Promise.resolve();
       return p.then(function(){
-        if(sub.score==null)P100.syncReport(USER,PROF,Object.assign({},sub,{score:got,total:qs.length,lessonTitle:LESSON.title}));
+        if(sub.score==null){P100.syncReport(USER,PROF,Object.assign({},sub,{score:got,total:qs.length,lessonTitle:LESSON.title}));P100.scored(USER,PROF)}
         run.innerHTML='<div class="score" style="margin-bottom:14px"><span>درجتك: <b>'+got+' / '+qs.length+'</b></span></div><div class="quiz">'+qs.map(function(q,i){
           var right=K[q.id]&&K[q.id].a, mine=sub.answers[q.id];
           return '<div class="q"><h3><span class="badge num">'+(i+1)+'</span>'+E(q.q)+'</h3>'+(q.img?'<img src="'+q.img+'" alt="">':'')+'<div class="opts">'+q.o.map(function(o,j){

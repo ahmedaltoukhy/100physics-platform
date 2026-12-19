@@ -20,7 +20,7 @@
 <div class="page" dir="rtl" lang="ar">
 <header class="top"><div class="wrap nav">
   <a class="brand" href="index.html"><img src="logo-sm.png" alt=""><span><b>100% PHYSICS</b><small>لوحة المدرس</small></span></a>
-  <ul><li><a href="#groups">المجموعات</a></li><li><a href="#students">الطلاب</a></li><li><a href="#results">الدرجات</a></li><li><a href="#videos">الفيديوهات</a></li><li><a href="#keys">نماذج الإجابة</a></li><li><a href="board.html">السبورة</a></li></ul>
+  <ul><li><a href="#follow">المتابعة</a></li><li><a href="#qa">الأسئلة</a></li><li><a href="#notify">الإشعارات</a></li><li><a href="top.html">الأوائل</a></li><li><a href="#groups">المجموعات</a></li><li><a href="#students">الطلاب</a></li><li><a href="#results">الدرجات</a></li><li><a href="#videos">الفيديوهات</a></li><li><a href="#keys">نماذج الإجابة</a></li><li><a href="board.html">السبورة</a></li></ul>
   <span id="userbox"></span>
 </div></header>
 
@@ -28,6 +28,39 @@
   <div id="gate"></div>
   <div id="app" hidden>
     <section class="card" id="boardcard" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><div style="flex:1 1 260px"><h3>السبورة</h3><p style="color:var(--muted)">للشرح في الفصل أو تسجيل الفيديوهات: قلم، متجهات، رسوم بيانية، رموز دوائر، ومعادلات. بتتحفظ على الجهاز وتتصدّر PDF.</p></div><a class="btn btn-main" href="board.html">افتح السبورة</a></section>
+
+
+    <section class="card" id="follow">
+      <h3>متابعة الطلاب</h3>
+      <p style="color:var(--muted);margin-bottom:12px">مين ماحلّش حاجة الأسبوع ده، ومين درجاته نازلة. زرار واتساب بيفتح رسالة جاهزة للطالب (تقدر تعدّلها قبل ما تبعت).</p>
+      <div class="row"><div class="field"><label for="fGroup">المجموعة</label><select id="fGroup"><option value="">الكل</option></select></div><button class="btn btn-line" id="fLoad" type="button">حدّث</button></div>
+      <div class="stats4" id="fStats"></div>
+      <h3 class="qa-h">ماحلّش أي امتحان آخر 7 أيام</h3>
+      <div class="tablewrap"><table class="grid"><thead><tr><th>الطالب</th><th>آخر ظهور</th><th>آخر امتحان</th><th>تواصل</th></tr></thead><tbody id="fIdle"><tr><td colspan="4" class="empty">جاري التحميل...</td></tr></tbody></table></div>
+      <h3 class="qa-h">درجاته نازلة</h3>
+      <p style="color:var(--muted);font-size:.85rem;margin-bottom:6px">متوسط آخر 3 امتحانات أقل من متوسط الـ 3 اللي قبلهم بـ 15% أو أكتر، أو متوسطه العام تحت 50%.</p>
+      <div class="tablewrap"><table class="grid"><thead><tr><th>الطالب</th><th>قبل</th><th>دلوقتي</th><th>آخر الدرجات</th><th>تواصل</th></tr></thead><tbody id="fDown"></tbody></table></div>
+    </section>
+
+    <section class="card" id="qa">
+      <h3>أسئلة الطلاب</h3>
+      <p style="color:var(--muted);margin-bottom:12px">الأسئلة اللي الطلاب بيكتبوها تحت الدروس. لما ترد، الطالب بيوصله إشعار. "اعرضه للكل" بيخلي السؤال والرد يظهروا لكل الطلاب تحت الدرس.</p>
+      <div class="seg" role="group" id="qaTabs" style="max-width:360px"><button type="button" data-v="0" aria-pressed="true">مستني رد</button><button type="button" data-v="1" aria-pressed="false">اتردّ عليه</button></div>
+      <div id="qaList"><p class="empty">جاري التحميل...</p></div>
+    </section>
+
+    <section class="card" id="notify">
+      <h3>إشعار للطلاب</h3>
+      <p style="color:var(--muted);margin-bottom:12px">بيوصل على موبايلات الطلاب اللي فعّلوا الإشعارات (خلال 10 دقايق تقريبًا)، وبيظهر كمان في صفحة "درجاتي" لكل الطلاب.</p>
+      <div class="row"><button class="btn btn-line" type="button" data-tpl="v">فيديو جديد</button><button class="btn btn-line" type="button" data-tpl="e">امتحان جديد</button><button class="btn btn-line" type="button" data-tpl="r">تذكير</button></div>
+      <div class="row"><div class="field"><label for="nTo">لمين</label><select id="nTo"><option value="all">كل الطلاب</option></select></div><div class="field"><label for="nLesson">الدرس (اختياري)</label><select id="nLesson"><option value="">من غير درس</option></select></div></div>
+      <div class="field"><label for="nTitle">العنوان</label><input id="nTitle" maxlength="80"></div>
+      <div class="field"><label for="nBody">الرسالة</label><textarea id="nBody" rows="2" maxlength="300" style="font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%"></textarea></div>
+      <div class="row"><button class="btn btn-main" id="nSend" type="button">ابعت الإشعار</button><span id="nPush"></span></div>
+      <p class="msgline" id="nMsg"></p>
+      <h3 class="qa-h">آخر الإشعارات</h3>
+      <div id="nList"></div>
+    </section>
 
     <section class="card" id="groups">
       <h3>المجموعات وأكوادها</h3>
@@ -128,7 +161,8 @@ if(m&amp;&amp;L.indexOf(m[1])&gt;-1){location.replace(&#x27;https://ahmedaltoukh
       $('rLesson').innerHTML=LESSONS.map(function(l){return '<option value="'+l.id+'">'+l.id+' · '+E(l.title)+'</option>'}).join('')+[1,2,3].map(function(n){return '<option value="mock-'+n+'">امتحان تجريبي '+n+'</option>'}).join('');
       $('rLesson').onchange=$('rGroup').onchange=results;
       $('vLesson').innerHTML=LESSONS.map(function(l){return '<option value="'+l.id+'">'+l.id+' · '+E(l.title)+'</option>'}).join('');$('vLesson').onchange=loadVideos;loadVideos();
-      loadAll();
+      $('nLesson').innerHTML='<option value="">من غير درس</option>'+LESSONS.map(function(l){return '<option value="'+l.id+'">'+l.id+' · '+E(l.title)+'</option>'}).join('');
+      loadAll();loadQA();loadNotices();drawTeacherPush();
     });
   }
   function loadAll(){
@@ -137,8 +171,9 @@ if(m&amp;&amp;L.indexOf(m[1])&gt;-1){location.replace(&#x27;https://ahmedaltoukh
       STUDENTS=[];r[1].forEach(function(d){STUDENTS.push(Object.assign({uid:d.id},d.data()))});
       STUDENTS.sort(function(a,b){return (a.name||'').localeCompare(b.name||'','ar')});
       var opts='<option value="">الكل</option>'+GROUPS.map(function(g){return '<option value="'+g.code+'">'+E(g.name)+'</option>'}).join('');
-      $('sFilter').innerHTML=opts;$('rGroup').innerHTML=opts;
-      drawGroups();drawStudents();results();
+      $('sFilter').innerHTML=opts;$('rGroup').innerHTML=opts;$('fGroup').innerHTML=opts;
+      $('nTo').innerHTML='<option value="all">كل الطلاب</option>'+GROUPS.map(function(g){return '<option value="g:'+g.code+'">مجموعة '+E(g.name)+'</option>'}).join('');
+      drawGroups();drawStudents();results();follow();
     });
   }
   function drawGroups(){
@@ -169,6 +204,107 @@ if(m&amp;&amp;L.indexOf(m[1])&gt;-1){location.replace(&#x27;https://ahmedaltoukh
     var txt='السلام عليكم، ده تقرير درجات '+(s.name||'')+' في الفيزياء على منصة 100% PHYSICS (آخر 7 أيام وكل الامتحانات): '+L+' \nالأستاذ أحمد الطوخي';
     var ph=P100.digits(s.parentPhone||'');
     return '<a class="btn btn-line" target="_blank" rel="noopener" href="https://wa.me/'+(ph?'2'+ph:'')+'?text='+encodeURIComponent(txt)+'">'+(ph?'ابعت التقرير':'ابعت (من غير رقم)')+'</a>';
+  }
+
+  // ===== متابعة الطلاب =====
+  var FSUBS=null;
+  function pct(x){return x.total?x.score/x.total:0}
+  function ago(sec){if(!sec)return 'مافيش';var d=Math.floor((Date.now()/1000-sec)/86400);return d<=0?'النهارده':d===1?'امبارح':'من '+d+' يوم'}
+  function wa(st,kind,extra){
+    var ph=P100.digits(st.phone||''),first=(st.name||'').split(' ')[0];
+    var t=kind==='idle'?'أهلًا يا '+first+'، واخد بالي إنك ماحلّتش امتحانات على المنصة الأسبوع ده. يلا ادخل كمّل، ولو في حاجة واقفة قدامك كلّمني.':
+      'أهلًا يا '+first+'، لاحظت إن درجاتك في آخر امتحانات '+extra+'. خلينا نشوف إيه اللي محتاج تراجعه: ادخل صفحة "أخطائي" على المنصة وحل الأسئلة اللي غلطت فيها، ولو في درس مش واضح ابعتلي.';
+    t+='\nhttps://ahmedaltoukhy.github.io/100physics-platform/\nالأستاذ أحمد الطوخي';
+    var a=ph?'<a class="btn btn-line" target="_blank" rel="noopener" href="https://wa.me/2'+ph+'?text='+encodeURIComponent(t)+'">واتساب الطالب</a>':'';
+    var pp=P100.digits(st.parentPhone||'');
+    if(pp)a+=' <a class="btn btn-line" target="_blank" rel="noopener" href="https://wa.me/2'+pp+'?text='+encodeURIComponent('السلام عليكم، بخصوص '+(st.name||'')+' في الفيزياء: '+(kind==='idle'?'ماحلّش امتحانات على المنصة الأسبوع ده':'درجاته في آخر الامتحانات '+extra)+'. ياريت نتابعه سوا.\nالأستاذ أحمد الطوخي')+'">ولي الأمر</a>';
+    return a||'<small style="color:var(--muted)">مفيش رقم</small>';
+  }
+  function follow(force){
+    var since=firebase.firestore.Timestamp.fromMillis(Date.now()-35*864e5);
+    (FSUBS&&!force?Promise.resolve(FSUBS):db.collection('submissions').where('at','>=',since).get().then(function(s){FSUBS=[];s.forEach(function(d){FSUBS.push(d.data())});return FSUBS}))
+    .then(function(subs){
+      var g=$('fGroup').value,wk=Date.now()/1000-7*86400,by={};
+      subs.forEach(function(x){(by[x.uid]=by[x.uid]||[]).push(x)});
+      var list=STUDENTS.filter(function(s){return s.active&&(!g||s.group===g)}),idle=[],down=[];
+      list.forEach(function(st){
+        var a=(by[st.uid]||[]).filter(function(x){return x.at}).sort(function(x,y){return x.at.seconds-y.at.seconds});
+        var last=a.length?a[a.length-1].at.seconds:0;
+        if(!a.some(function(x){return x.at.seconds>wk}))idle.push({st:st,last:last,seen:st.lastSeen&&st.lastSeen.seconds});
+        var gr=a.filter(function(x){return x.score!=null&&x.total});
+        if(gr.length>=3){
+          var r=gr.slice(-3),p=gr.slice(-6,-3),ra=r.reduce(function(s,x){return s+pct(x)},0)/r.length,pa=p.length?p.reduce(function(s,x){return s+pct(x)},0)/p.length:null;
+          var all=gr.reduce(function(s,x){return s+pct(x)},0)/gr.length;
+          if((pa!=null&&pa-ra>=.15)||all<.5)down.push({st:st,ra:ra,pa:pa,r:r});
+        }
+      });
+      idle.sort(function(a,b){return (a.seen||a.last||0)-(b.seen||b.last||0)});
+      down.sort(function(a,b){return a.ra-b.ra});
+      $('fStats').innerHTML='<div><small>طلاب متفعّلين</small><div class="big">'+list.length+'</div></div><div><small>ماحلّوش الأسبوع ده</small><div class="big">'+idle.length+'</div></div><div><small>درجاتهم نازلة</small><div class="big">'+down.length+'</div></div>';
+      $('fIdle').innerHTML=idle.length?idle.map(function(x){return '<tr><td>'+E(x.st.name)+'</td><td>'+(x.seen?ago(x.seen):'<small style="color:var(--muted)">مش معروف</small>')+'</td><td>'+ago(x.last)+'</td><td>'+wa(x.st,'idle')+'</td></tr>'}).join(''):'<tr><td colspan="4" class="empty">كل الطلاب حلّوا امتحانات الأسبوع ده 👏</td></tr>';
+      $('fDown').innerHTML=down.length?down.map(function(x){var P=function(v){return v==null?'—':Math.round(v*100)+'%'};
+        return '<tr><td>'+E(x.st.name)+'</td><td class="num">'+P(x.pa)+'</td><td class="num" style="color:var(--red)">'+P(x.ra)+'</td><td class="num">'+x.r.map(function(s){return s.score+'/'+s.total}).join(' · ')+'</td><td>'+wa(x.st,'down',x.pa!=null?'نزلت من '+P(x.pa)+' لـ '+P(x.ra):'متوسطها '+P(x.ra))+'</td></tr>'}).join(''):'<tr><td colspan="5" class="empty">مفيش حد درجاته نازلة.</td></tr>';
+    }).catch(function(e){$('fIdle').innerHTML='<tr><td colspan="4" class="empty">'+E(e.message)+'</td></tr>'});
+  }
+  $('fGroup').onchange=function(){follow()};$('fLoad').onclick=function(){loadAll();FSUBS=null};
+
+  // ===== أسئلة الطلاب =====
+  var QAV=0,QAS=[];
+  function lt(id){var l=LESSONS.filter(function(x){return x.id===id})[0];return l?l.title:id}
+  function loadQA(){
+    db.collection('questions').where('answered','==',!!QAV).get().then(function(s){
+      QAS=[];s.forEach(function(d){QAS.push(Object.assign({id:d.id},d.data()))});
+      QAS.sort(function(a,b){return QAV?(b.replyAt&&b.replyAt.seconds||0)-(a.replyAt&&a.replyAt.seconds||0):(a.at&&a.at.seconds||0)-(b.at&&b.at.seconds||0)});
+      var gn=function(c){var g=GROUPS.filter(function(x){return x.code===c})[0];return g?g.name:c};
+      $('qaList').innerHTML=QAS.length?QAS.slice(0,60).map(function(q){
+        return '<div class="qa-it'+(q.answered?'':' wait')+'"><p class="qa-q"><b>'+E(q.name)+'</b> <small style="color:var(--muted)">('+E(gn(q.group))+') · <a href="lesson.html?id='+q.lesson+'#qa"><span class="num">'+q.lesson+'</span> '+E(lt(q.lesson))+'</a> · '+P100.when(q.at)+'</small><br>'+E(q.text)+'</p>'+
+          '<textarea data-r="'+q.id+'" rows="2" maxlength="2000" placeholder="اكتب الرد" style="font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%">'+E(q.reply||'')+'</textarea>'+
+          '<div class="row" style="margin:8px 0 0"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-sh="'+q.id+'"'+(q.answered?(q.shared?' checked':''):' checked')+'> اعرضه للكل</label><button class="btn btn-main" type="button" data-send="'+q.id+'">'+(q.answered?'عدّل الرد':'ابعت الرد')+'</button><button class="btn btn-line" type="button" data-del="'+q.id+'">امسح</button><span class="msgline" data-m="'+q.id+'"></span></div></div>'}).join(''):'<p class="empty">'+(QAV?'لسه مارديتش على أسئلة.':'مفيش أسئلة مستنية رد 👏')+'</p>';
+      [].forEach.call($('qaList').querySelectorAll('[data-send]'),function(b){b.onclick=function(){
+        var id=b.dataset.send,q=QAS.filter(function(x){return x.id===id})[0],r=$('qaList').querySelector('[data-r="'+id+'"]').value.trim(),sh=$('qaList').querySelector('[data-sh="'+id+'"]').checked,m=$('qaList').querySelector('[data-m="'+id+'"]');
+        if(!r){m.className='msgline err';m.textContent='اكتب الرد الأول.';return}
+        b.disabled=true;
+        db.collection('questions').doc(id).update({reply:r,shared:sh,answered:true,replyAt:firebase.firestore.FieldValue.serverTimestamp()}).then(function(){
+          if(!q.answered)P100.notify('u:'+q.uid,'الأستاذ رد على سؤالك في درس '+q.lesson,r,'lesson.html?id='+q.lesson+'#qa').catch(function(){});
+          m.className='msgline ok';m.textContent='اتبعت.';setTimeout(loadQA,800);
+        }).catch(function(e){b.disabled=false;m.className='msgline err';m.textContent=e.message});
+      }});
+      [].forEach.call($('qaList').querySelectorAll('[data-del]'),function(b){b.onclick=function(){
+        if(b.dataset.armed){db.collection('questions').doc(b.dataset.del).delete().then(loadQA);return}
+        b.dataset.armed=1;b.textContent='متأكد؟ اضغط تاني';
+      }});
+    }).catch(function(e){$('qaList').innerHTML='<p class="empty">'+E(e.message)+'</p>'});
+  }
+  [].forEach.call($('qaTabs').children,function(b){b.onclick=function(){QAV=+b.dataset.v;[].forEach.call($('qaTabs').children,function(x){x.setAttribute('aria-pressed',x===b)});loadQA()}});
+
+  // ===== الإشعارات =====
+  var TPL={v:['فيديو جديد','نزل فيديو شرح جديد على المنصة، ادخل اتفرج عليه.'],e:['امتحان جديد','في امتحان جديد مستنيك على المنصة، ادخل حلّه.'],r:['تذكير','ماتنساش تحل كويزات الدرس على المنصة النهارده.']};
+  function tplFill(k){var l=$('nLesson').value,t=TPL[k];$('nTitle').value=t[0]+(l?' · درس '+l:'');$('nBody').value=l?t[1].replace('على المنصة','في درس "'+lt(l)+'"'):t[1]}
+  [].forEach.call(document.querySelectorAll('[data-tpl]'),function(b){b.onclick=function(){tplFill(b.dataset.tpl)}});
+  $('nSend').onclick=function(){
+    var t=$('nTitle').value.trim(),m=$('nMsg'),l=$('nLesson').value,btn=this;
+    if(!t){m.className='msgline err';m.textContent='اكتب عنوان.';return}
+    btn.disabled=true;
+    P100.notify($('nTo').value,t,$('nBody').value.trim(),l?'lesson.html?id='+l:'me.html#notif').then(function(){
+      m.className='msgline ok';m.textContent='اتسجل، وهيوصل الموبايلات خلال دقايق.';$('nTitle').value='';$('nBody').value='';loadNotices();
+    }).catch(function(e){m.className='msgline err';m.textContent=e.message}).then(function(){btn.disabled=false});
+  };
+  function loadNotices(){
+    db.collection('notices').orderBy('at','desc').limit(10).get().then(function(s){
+      var a=[];s.forEach(function(d){var x=d.data();if(x.aud!=='teacher')a.push(Object.assign({id:d.id},x))});
+      $('nList').innerHTML=a.length?a.map(function(x){var to=x.aud==='all'?'الكل':x.aud.indexOf('g:')===0?'مجموعة':'طالب';
+        return '<div class="qa-it" style="border-inline-start-color:var(--navy)"><p><b>'+E(x.title)+'</b> <small style="color:var(--muted)">('+to+')</small>'+(x.body?'<br>'+E(x.body):'')+'</p><small>'+P100.when(x.at)+' · '+(x.sent?(x.n>=0?'وصل '+x.n+' جهاز':'ماتبعتش (قديم)'):'⏳ في الطريق')+'</small> <button class="btn btn-line" type="button" data-nd="'+x.id+'" style="padding:2px 10px;font-size:.8rem">امسح</button></div>'}).join(''):'<p class="empty">مفيش إشعارات لسه.</p>';
+      [].forEach.call($('nList').querySelectorAll('[data-nd]'),function(b){b.onclick=function(){db.collection('notices').doc(b.dataset.nd).delete().then(loadNotices)}});
+    }).catch(function(){});
+  }
+  function drawTeacherPush(){
+    var b=$('nPush');
+    P100.pushState().then(function(st){
+      if(st==='on'){b.innerHTML='<small style="color:var(--teal)">إشعارات أسئلة الطلاب شغالة على جهازك</small>';return}
+      if(st!=='off'){b.innerHTML='';return}
+      b.innerHTML='<button class="btn btn-line" type="button" id="tpOn">وصّلني إشعار لما طالب يسأل</button>';
+      $('tpOn').onclick=function(){P100.auth.currentUser&&P100.pushOn(P100.auth.currentUser,{teacher:true}).then(drawTeacherPush).catch(function(e){b.textContent=e.message})};
+    });
   }
   $('sFilter').onchange=drawStudents;$('sSearch').oninput=drawStudents;
 
@@ -214,7 +350,7 @@ if(m&amp;&amp;L.indexOf(m[1])&gt;-1){location.replace(&#x27;https://ahmedaltoukh
       var parts=line.split('|'),url=parts.pop(),title=parts.join('|').trim(),id=P100.ytId(url);
       if(!id)bad.push(line);else items.push({id:id,t:title||'فيديو شرح الدرس'})});
     if(bad.length){$('vMsg').className='msgline err';$('vMsg').textContent='السطر ده مفيهوش لينك يوتيوب صحيح: '+bad[0];return}
-    db.collection('videos').doc(lid).set({items:items}).then(function(){$('vMsg').className='msgline ok';$('vMsg').textContent='اتحفظ: '+items.length+' فيديو لدرس '+lid+'.';$('vInfo').textContent='محفوظ من اللوحة'})
+    db.collection('videos').doc(lid).set({items:items}).then(function(){$('vMsg').className='msgline ok';$('vMsg').innerHTML='اتحفظ: '+items.length+' فيديو لدرس '+lid+'. <a href="#notify" id="vNote">ابعت إشعار للطلاب بالفيديو</a>';$('vInfo').textContent='محفوظ من اللوحة';$('vNote').onclick=function(){$('nLesson').value=lid;tplFill('v')}})
       .catch(function(e){$('vMsg').className='msgline err';$('vMsg').textContent=e.message});
   };
   Promise.all([P100.getJSON('data/lessons.json'),P100.getJSON('data/pdfs.json')]).then(function(r){

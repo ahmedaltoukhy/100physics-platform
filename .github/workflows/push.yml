@@ -1,0 +1,33 @@
+# إشعارات الموبايل للطلاب (مجاني: GitHub Actions للمستودعات العامة)
+# كل 10 دقايق بيشوف لو المدرس بعت إشعار جديد من اللوحة، ويبعته لكل الموبايلات المشتركة
+name: push-notifications
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+concurrency:
+  group: push
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/push
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Send pending notifications
+        working-directory: .github/push
+        env:
+          BOT_EMAIL: ${{ secrets.BOT_EMAIL }}
+          BOT_PASSWORD: ${{ secrets.BOT_PASSWORD }}
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+        run: |
+          if [ -z "$BOT_PASSWORD" ] || [ -z "$VAPID_PRIVATE" ]; then echo "Secrets not set yet; skipping."; exit 0; fi
+          npm install --no-audit --no-fund --silent web-push@3.6.7
+          node send.mjs

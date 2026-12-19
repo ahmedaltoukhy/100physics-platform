@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>الأوائل · 100% PHYSICS</title>
+<meta name="theme-color" content="#1E3A8A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<style>*,*::before,*::after{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}.card+.card{margin-top:18px}
+.lb-me{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.lb-me>div{flex:1 1 150px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+.lb-me small{color:var(--muted)}.lb-me .big{font-family:var(--f-num);font-size:1.7rem;color:var(--navy);font-weight:600}
+.podium{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:end;margin-bottom:16px}
+.podium>div{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:10px;padding:12px 8px;text-align:center}
+.podium .m{font-size:1.8rem;display:block}.podium b{display:block;font-size:.95rem}.podium .num{color:var(--c);font-weight:600}
+.podium .p1{--c:#C9A227;padding-block:22px}.podium .p2{--c:#8A94A6}.podium .p3{--c:#B06A3B}
+.lb-row.me td{background:color-mix(in srgb,var(--teal) 12%,var(--panel));font-weight:600}
+.lb-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.lb-tools .seg{margin:0;flex:1 1 260px;max-width:420px}
+</style>
+</head>
+<body>
+<div class="page" dir="rtl" lang="ar">
+<header class="top"><div class="wrap nav">
+  <a class="brand" href="index.html"><img src="logo-sm.png" alt=""><span><b>100% PHYSICS</b><small>إعداد الأستاذ/ أحمد الطوخي</small></span></a>
+  <ul id="navlinks"></ul>
+  <span id="userbox"><a class="btn btn-main" href="login.html">دخول الطالب</a></span>
+</div></header>
+<main class="wrap" style="padding-block:20px 48px">
+<div class="sec-head"><h2>أوائل الأسبوع</h2><p>كل إجابة صح في كويز أو امتحان = <b class="num">10</b> نقط. الترتيب بيبدأ من جديد كل سبت، فلسه قدامك فرصة.</p></div>
+<div id="app"><p class="empty">جاري التحميل...</p></div>
+</main>
+<footer><div class="wrap foot"><span>إعداد الأستاذ/ أحمد الطوخي · <span class="num">100% PHYSICS</span></span><span><a href="https://www.youtube.com/@100FZX">يوتيوب</a> · <a href="https://www.facebook.com/share/1DSS9dBS4S/">فيسبوك</a></span></div></footer>
+</div>
+<script src="assets/config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function(){
+  var E=P100.esc,app=document.getElementById('app'),U,PROF,WEEK=P100.weekId(),SCOPE='g',GROUPS={},CACHE={};
+  P100.header();
+  if(!P100.ready){app.innerHTML='<div class="notice warn">المنصة مش متوصلة بقاعدة البيانات.</div>';return}
+  P100.onUser(function(u,p){
+    U=u;PROF=p;
+    if(!u){app.innerHTML='<div class="notice">سجّل دخول بحسابك عشان تشوف الترتيب. <a href="login.html?next=top.html">دخول / حساب جديد</a></div>';return}
+    if(!p){app.innerHTML='<div class="notice warn">حسابك ناقصه بيانات. <a href="login.html?next=top.html">كمّل اسمك وكود المجموعة من هنا</a>.</div>';return}
+    if(!p.teacher&&!p.active){app.innerHTML='<div class="notice warn">حسابك موقوف أو لسه ماتفعّلش. كلّم الأستاذ.</div>';return}
+    if(p.teacher){SCOPE='all';P100.db.collection('groups').get().then(function(s){s.forEach(function(d){GROUPS[d.id]=d.data().name});draw()}).catch(draw);return}
+    // الطالب: نحدّث نقطه الأول (لو فيه امتحانات اتصححت ولسه ماتحسبتش) وبعدين نرسم
+    P100.scored(u,p).then(draw);
+  });
+  function load(w){
+    if(CACHE[w])return Promise.resolve(CACHE[w]);
+    return P100.db.collection('lb').where('week','==',w).get().then(function(s){
+      var a=[];s.forEach(function(d){a.push(d.data())});a.sort(function(x,y){return y.pts-x.pts||x.done.length-y.done.length});return CACHE[w]=a});
+  }
+  function short(n){n=String(n||'').trim().split(/\s+/);return n.slice(0,2).join(' ')}
+  function draw(){
+    Promise.all([load(WEEK),load(P100.prevWeek(WEEK))]).then(function(r){
+      var filt=function(a){return SCOPE==='all'?a:a.filter(function(x){return x.group===(SCOPE==='g'?PROF.group:SCOPE)})};
+      var now=filt(r[0]),last=filt(r[1]);
+      var mine=r[0].filter(function(x){return x.uid===U.uid})[0],rank=mine?now.indexOf(mine)+1:0;
+      var h='';
+      if(!PROF.teacher){
+        h+='<div class="lb-me"><div><small>نقطك الأسبوع ده</small><div class="big">'+(mine?mine.pts:0)+'</div></div><div><small>ترتيبك'+(SCOPE==='all'?' بين كل الطلاب':' في مجموعتك')+'</small><div class="big">'+(rank?rank+' <small style="font-size:.9rem">من '+now.length+'</small>':'—')+'</div></div><div><small>امتحانات اتحسبت</small><div class="big">'+(mine?mine.done.length:0)+'</div></div></div>';
+        if(!mine)h+='<div class="notice" style="margin-bottom:14px">لسه مالكش نقط الأسبوع ده. حل أي <a href="index.html#chapters">كويز أو امتحان درس</a> وهتدخل الترتيب على طول.</div>';
+      }
+      var opts=PROF.teacher?[['all','كل الطلاب']].concat(Object.keys(GROUPS).map(function(k){return [k,GROUPS[k]]})):[['g','مجموعتي'],['all','كل الطلاب']];
+      h+='<div class="lb-tools"><div class="seg" role="group">'+opts.map(function(o){return '<button type="button" data-s="'+E(o[0])+'" aria-pressed="'+(o[0]===SCOPE)+'">'+E(o[1])+'</button>'}).join('')+'</div></div>';
+      var top3=now.slice(0,3);
+      if(top3.length)h+='<div class="podium">'+[1,0,2].map(function(i){var x=top3[i];if(!x)return '<span></span>';return '<div class="p'+(i+1)+'"><span class="m">'+['🥇','🥈','🥉'][i]+'</span><b>'+E(short(x.name))+'</b><span class="num">'+x.pts+' نقطة</span></div>'}).join('')+'</div>';
+      h+='<section class="card"><h3>ترتيب الأسبوع ده <small class="num" style="color:var(--muted);font-size:.8rem">(من سبت '+WEEK+')</small></h3><div class="tablewrap"><table class="grid"><thead><tr><th>#</th><th>الطالب</th>'+(PROF.teacher?'<th>المجموعة</th>':'')+'<th>النقط</th><th>امتحانات</th></tr></thead><tbody>'+
+        (now.length?now.slice(0,PROF.teacher?500:30).map(function(x,i){return '<tr class="lb-row'+(x.uid===U.uid?' me':'')+'"><td class="num">'+(i+1)+'</td><td>'+E(PROF.teacher?x.name:short(x.name))+'</td>'+(PROF.teacher?'<td>'+E(GROUPS[x.group]||x.group)+'</td>':'')+'<td class="num">'+x.pts+'</td><td class="num">'+x.done.length+'</td></tr>'}).join(''):'<tr><td colspan="5" class="empty">لسه محدش جمع نقط الأسبوع ده. كن الأول!</td></tr>')+
+        '</tbody></table></div></section>';
+      if(last.length)h+='<section class="card"><h3>أوائل الأسبوع اللي فات</h3><p>'+last.slice(0,3).map(function(x,i){return ['🥇','🥈','🥉'][i]+' '+E(short(x.name))+' <span class="num" style="color:var(--muted)">('+x.pts+')</span>'}).join(' &nbsp; ')+'</p></section>';
+      app.innerHTML=h;
+      [].forEach.call(app.querySelectorAll('[data-s]'),function(b){b.onclick=function(){SCOPE=b.dataset.s;draw()}});
+    }).catch(function(e){app.innerHTML='<div class="notice warn">الترتيب ماظهرش: '+E(e.message)+'</div>'});
+  }
+})();
+</script>
+</body>
+</html>
