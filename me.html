@@ -23,7 +23,13 @@
   <div id="gate"></div>
   <div id="app" hidden>
     <h2 id="hi" style="margin-bottom:6px"></h2>
-    <div class="stats4"><div><small>امتحانات اتحلت</small><div class="big" id="sN">0</div></div><div><small>متوسط درجاتك</small><div class="big" id="sAvg">—</div></div><div><small>آخر 7 أيام</small><div class="big" id="sWeek">0</div></div></div>
+    <div class="stats4"><div><small>امتحانات اتحلت</small><div class="big" id="sN">0</div></div><div><small>متوسط درجاتك</small><div class="big" id="sAvg">—</div></div><div><small>آخر 7 أيام</small><div class="big" id="sWeek">0</div></div><div><small>نقطك الأسبوع ده</small><div class="big"><a href="top.html" id="sPts" style="color:inherit">0</a></div></div><div><small>كل نقطك</small><div class="big" id="sAll">0</div></div><div><small>أخطاء تتحل تاني</small><div class="big"><a href="mistakes.html" style="color:inherit;font-size:1.1rem">افتح أخطائي</a></div></div></div>
+
+    <section class="card" id="notif">
+      <h3>الإشعارات</h3>
+      <div id="pushBox" style="margin-bottom:12px"></div>
+      <div id="nList"><p class="empty">جاري التحميل...</p></div>
+    </section>
 
     <section class="card" id="parent">
       <h3>رابط ولي الأمر</h3>
@@ -58,18 +64,32 @@
     if(!u){location.href='login.html?next=me.html';return}
     if(p&&p.teacher){location.href='teacher.html';return}
     if(!p){$('gate').innerHTML='<div class="notice warn">حسابك ناقصه بيانات. <a href="login.html?next=me.html">كمّل اسمك وكود المجموعة من هنا</a>.</div>';return}
-    U=u;PROF=p;$('app').hidden=false;$('hi').textContent='أهلًا '+(p.name||'').split(' ')[0];
+    U=u;PROF=p;$('app').hidden=false;drawPush();
+    P100.notices(u,p).then(function(a){$('nList').innerHTML=a.length?a.slice(0,15).map(function(x){return '<div class="qa-it" style="border-inline-start-color:var(--navy)"><p><b>'+E(x.title)+'</b>'+(x.body?'<br>'+E(x.body):'')+'</p><small>'+P100.when(x.at)+(x.url?' · <a href="'+E(x.url)+'">افتح</a>':'')+'</small></div>'}).join(''):'<p class="empty">مفيش إشعارات لسه.</p>'});$('hi').textContent='أهلًا '+(p.name||'').split(' ')[0];
     $('pPhone').value=p.parentPhone||'';
     Promise.all([P100.getJSON('data/lessons.json'),db.collection('submissions').where('uid','==',u.uid).get()]).then(function(r){
       r[0].lessons.forEach(function(l){TITLES[l.id]=l.title});[1,2,3].forEach(function(n){TITLES['mock-'+n]='امتحان تجريبي '+n});
       r[1].forEach(function(d){SUBS.push(d.data())});
       SUBS.sort(function(a,b){return (b.at&&b.at.seconds||0)-(a.at&&a.at.seconds||0)});
       draw();drawParent();
+      var all=SUBS.filter(function(s){return s.score!=null}).reduce(function(a,s){return a+s.score*P100.PTS},0);$('sAll').textContent=all;
+      P100.syncPoints(U,PROF,SUBS).then(function(e){$('sPts').textContent=e?e.pts:0});
       // لو رابط ولي الأمر اتعمل والتقرير نفسه ماتحفظش (النت فصل في النص)، نكمّله
       if(PROF.ptoken)db.collection('reports').doc(PROF.ptoken).get().then(function(d){if(!d.exists)return db.collection('reports').doc(PROF.ptoken).set({uid:U.uid,name:PROF.name||''})}).catch(function(){});
       if(PROF.ptoken)SUBS.forEach(function(s){P100.syncReport(U,PROF,Object.assign({lessonTitle:TITLES[s.lesson]},s))});
     });
   });
+  function drawPush(){
+    var b=$('pushBox');
+    P100.pushState().then(function(st){
+      if(st==='on'){b.innerHTML='<span class="pill on">الإشعارات شغالة على الجهاز ده</span> <button class="btn btn-line" type="button" id="pOff">اقفلها</button>';$('pOff').onclick=function(){P100.pushOff().then(drawPush)};return}
+      if(st==='ios-install'){b.innerHTML='<div class="notice">على الآيفون: سطّب المنصة الأول (زرار المشاركة ثم Add to Home Screen)، وافتحها من الأيقونة، وبعدين فعّل الإشعارات من هنا.</div>';return}
+      if(st==='unsupported'){b.innerHTML='<p style="color:var(--muted)">المتصفح ده مش بيدعم الإشعارات. الإشعارات هتفضل تظهر هنا.</p>';return}
+      if(st==='denied'){b.innerHTML='<div class="notice warn">الإشعارات مقفولة من إعدادات المتصفح. افتح إعدادات الموقع (علامة القفل جنب العنوان) واسمح بالإشعارات.</div>';return}
+      b.innerHTML='<div class="notice" style="border-color:var(--teal)">فعّل الإشعارات عشان يوصلك على الموبايل أول ما ينزل امتحان أو فيديو جديد، أو الأستاذ يرد على سؤالك. <button class="btn btn-teal" type="button" id="pOn">فعّل الإشعارات</button></div><p class="msgline" id="pushMsg"></p>';
+      $('pOn').onclick=function(){this.disabled=true;P100.pushOn(U,PROF).then(drawPush).catch(function(e){$('pushMsg').className='msgline err';$('pushMsg').textContent=e.message==='denied'?'لازم تختار "سماح" عشان الإشعارات توصل.':'ماتفعّلتش: '+e.message;$('pOn').disabled=false})};
+    });
+  }
   function setName(k){if(k==='M')return 'الاختيار من متعدد';var s=P100.SETS.filter(function(x){return x.k===k})[0];return s?s.name:k}
   function draw(){
     var done=SUBS.filter(function(s){return s.score!=null}),wk=Date.now()/1000-7*86400;

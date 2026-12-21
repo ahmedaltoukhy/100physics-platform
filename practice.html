@@ -167,7 +167,7 @@
       [].forEach.call(opts,function(b){b.onclick=function(){
         var ok=b.dataset.a===it.k.a;
         [].forEach.call(opts,function(o){o.disabled=true;if(o.dataset.a===it.k.a)o.classList.add('ok')});
-        if(ok)right++;else{b.classList.add('bad');wrong.push(it)}
+        if(ok)right++;else{b.classList.add('bad');wrong.push(it);if(!PROF.teacher)P100.mistake(USER,q.id,it.lid,false)}
         var last=i===list.length-1;
         document.getElementById('after').innerHTML='<div class="pr-verdict '+(ok?'ok':'bad')+'">'+(ok?'صح، برافو عليك':'غلط، الإجابة الصح هي ('+E(it.k.a)+')')+
           (it.k.e?'<span class="expl">'+E(it.k.e)+'</span>':'')+'</div><div class="pr-next"><button type="button" class="btn btn-main" id="next">'+(last?'شوف النتيجة':'السؤال اللي بعده')+'</button></div>';

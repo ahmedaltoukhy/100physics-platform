@@ -7,6 +7,9 @@ service cloud.firestore {
     function isTeacher() { return signed() && request.auth.token.email_verified == true && request.auth.token.email == 'TEACHER_EMAIL_HERE'; }
     function userDoc() { return /databases/$(database)/documents/users/$(request.auth.uid); }
     function active() { return signed() && exists(userDoc()) && get(userDoc()).data.active == true; }
+    // حساب البوت اللي بيبعت إشعارات الموبايل من GitHub Actions
+    function isBot() { return signed() && request.auth.uid == 'EXHqcj0ic4VMuGVBd1rJZgXQMAA3'; }
+    function me() { return get(userDoc()).data; }
     function groupOpen(code) {
       return exists(/databases/$(database)/documents/groups/$(code))
         && get(/databases/$(database)/documents/groups/$(code)).data.open == true;
@@ -24,7 +27,8 @@ service cloud.firestore {
       allow list, update, delete: if isTeacher();
       // الطالب يقدر يحفظ رقم ولي الأمر، ويعمل رابط التقرير مرة واحدة بس
       allow update: if signed() && request.auth.uid == uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['parentPhone', 'ptoken'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['parentPhone', 'ptoken', 'lastSeen'])
+        && (!('lastSeen' in request.resource.data.diff(resource.data).affectedKeys()) || request.resource.data.lastSeen == request.time)
         && (!('ptoken' in request.resource.data.diff(resource.data).affectedKeys()) || !('ptoken' in resource.data))
         && (!('parentPhone' in request.resource.data) || (request.resource.data.parentPhone is string && request.resource.data.parentPhone.size() <= 15));
       allow create: if signed() && request.auth.uid == uid
@@ -90,10 +94,100 @@ service cloud.firestore {
       allow create: if active()
         && request.resource.data.uid == request.auth.uid
         && id == request.auth.uid + '_' + request.resource.data.key
-        && request.resource.data.score == null;
+        && request.resource.data.score == null
+        && request.resource.data.total is int && request.resource.data.total <= 100;
       allow update: if signed() && resource.data.uid == request.auth.uid && resource.data.score == null
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['score', 'total']);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['score', 'total'])
+        && request.resource.data.score is int && request.resource.data.score >= 0
+        && request.resource.data.total is int && request.resource.data.total <= 100
+        && request.resource.data.score <= request.resource.data.total;
       allow delete: if isTeacher();
+    }
+
+    // ===== النقاط وأوائل الأسبوع =====
+    // مستند لكل طالب في كل أسبوع (week_uid). النقط بتزيد بس بدرجة امتحان متسلّم الأسبوع ده، وكل امتحان مرة واحدة
+    function subOf(k) { return get(/databases/$(database)/documents/submissions/$(request.auth.uid + '_' + k)).data; }
+    function weekStart(w) { return timestamp.date(int(w.split('-')[0]), int(w.split('-')[1]), int(w.split('-')[2])); }
+    function inWeek(s, w) { return s.score is int && s.at >= weekStart(w) && s.at < weekStart(w) + duration.value(7, 'd'); }
+    match /lb/{id} {
+      allow get, list: if isTeacher() || active();
+      allow create: if active()
+        && request.resource.data.keys().hasOnly(['uid', 'week', 'name', 'group', 'pts', 'done', 'last'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.week is string && request.resource.data.week.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && id == request.resource.data.week + '_' + request.auth.uid
+        && request.resource.data.name == me().name && request.resource.data.group == me().group
+        && request.resource.data.last is string
+        && request.resource.data.done == [request.resource.data.last]
+        && inWeek(subOf(request.resource.data.last), request.resource.data.week)
+        && request.resource.data.pts == subOf(request.resource.data.last).score * 10;
+      allow update: if active() && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pts', 'done', 'last', 'name', 'group'])
+        && request.resource.data.name == me().name && request.resource.data.group == me().group
+        && request.resource.data.last is string
+        && !(request.resource.data.last in resource.data.done)
+        && request.resource.data.done == resource.data.done.concat([request.resource.data.last])
+        && request.resource.data.done.size() <= 300
+        && inWeek(subOf(request.resource.data.last), resource.data.week)
+        && request.resource.data.pts == resource.data.pts + subOf(request.resource.data.last).score * 10;
+      allow delete: if isTeacher();
+    }
+
+    // ===== أخطائي: الطالب بس يقرا ويكتب أخطاءه =====
+    match /mistakes/{uid} {
+      allow get, delete: if signed() && request.auth.uid == uid;
+      allow create, update: if signed() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['fixed', 'prac', 'at'])
+        && request.resource.data.get('fixed', {}).size() < 3000
+        && request.resource.data.get('prac', {}).size() < 3000;
+    }
+
+    // ===== أسئلة الطلاب تحت الدروس =====
+    // الطالب يشوف أسئلته، وأي سؤال المدرس رد عليه واختار "اعرضه للكل"
+    match /questions/{id} {
+      allow get, list: if isTeacher()
+        || (active() && (resource.data.uid == request.auth.uid || resource.data.shared == true));
+      allow create: if active()
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'group', 'lesson', 'text', 'answered', 'shared', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.name == me().name && request.resource.data.group == me().group
+        && request.resource.data.lesson is string && request.resource.data.lesson.size() < 12
+        && request.resource.data.text is string && request.resource.data.text.size() > 2 && request.resource.data.text.size() <= 1000
+        && request.resource.data.answered == false && request.resource.data.shared == false
+        && request.resource.data.at == request.time;
+      allow update: if isTeacher();
+      allow delete: if isTeacher() || (signed() && resource.data.uid == request.auth.uid && resource.data.answered == false);
+    }
+
+    // ===== الإشعارات =====
+    // aud: 'all' أو 'g:كود' أو 'u:uid' (من المدرس)، أو 'teacher' (طالب سأل سؤال)
+    match /notices/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['aud', 'title', 'body', 'url', 'sent', 'at'])
+        && request.resource.data.sent == false && request.resource.data.at == request.time
+        && request.resource.data.title is string && request.resource.data.title.size() <= 80
+        && request.resource.data.body is string && request.resource.data.body.size() <= 300
+        && request.resource.data.url is string && request.resource.data.url.size() <= 200
+        && (isTeacher() || (active() && request.resource.data.aud == 'teacher'));
+      allow get, list: if isTeacher() || isBot()
+        || (active() && (resource.data.aud == 'all'
+          || resource.data.aud == 'g:' + me().group
+          || resource.data.aud == 'u:' + request.auth.uid));
+      allow update: if isTeacher()
+        || (isBot() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sent', 'n', 'sentAt']));
+      allow delete: if isTeacher();
+    }
+
+    // ===== اشتراكات إشعارات الموبايل (جهاز لكل مستند) =====
+    // البوت بس يقرا القائمة كلها. عنوان الاشتراك لوحده مايبعتش حاجة من غير المفتاح السري
+    match /push/{id} {
+      allow create, update: if signed() && (active() || isTeacher())
+        && request.resource.data.keys().hasOnly(['uid', 'group', 'teacher', 'endpoint', 'p256dh', 'auth', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && (request.resource.data.teacher == false || isTeacher())
+        && request.resource.data.endpoint is string && request.resource.data.endpoint.size() < 1000;
+      allow get: if signed() && resource.data.uid == request.auth.uid;
+      allow list: if isBot() || isTeacher();
+      allow delete: if isBot() || isTeacher() || (signed() && resource.data.uid == request.auth.uid);
     }
   }
 }
