@@ -1,5 +1,6 @@
 # إشعارات الموبايل للطلاب (مجاني: GitHub Actions للمستودعات العامة)
 # كل 10 دقايق بيشوف لو المدرس بعت إشعار جديد من اللوحة، ويبعته لكل الموبايلات المشتركة
+# وكمان بينفّذ طلبات "باسورد جديد" للطلاب اللي نسيوا الباسورد (محتاج FIREBASE_SA)
 name: push-notifications
 on:
   schedule:
@@ -21,6 +22,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Reset forgotten student passwords
+        continue-on-error: true
+        working-directory: .github/push
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+        run: |
+          if [ -z "$FIREBASE_SA" ]; then echo "FIREBASE_SA not set yet; skipping."; exit 0; fi
+          npm install --no-audit --no-fund --silent --no-save firebase-admin@13
+          node reset.mjs
       - name: Send pending notifications
         working-directory: .github/push
         env:

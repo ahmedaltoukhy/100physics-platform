@@ -189,5 +189,15 @@ service cloud.firestore {
       allow list: if isBot() || isTeacher();
       allow delete: if isBot() || isTeacher() || (signed() && resource.data.uid == request.auth.uid);
     }
+
+    // ===== باسورد جديد لطالب نسي الباسورد =====
+    // المدرس بس يكتب الطلب ويقراه. GitHub Actions بيغيّر الباسورد بحساب الخدمة (Admin) ويمسح الطلب
+    match /pwreset/{uid} {
+      allow get, list, delete: if isTeacher();
+      allow create, update: if isTeacher()
+        && request.resource.data.keys().hasOnly(['pw', 'at'])
+        && request.resource.data.pw is string && request.resource.data.pw.size() >= 6 && request.resource.data.pw.size() <= 30
+        && request.resource.data.at == request.time;
+    }
   }
 }
