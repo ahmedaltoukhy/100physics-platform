@@ -22,4 +22,4 @@
 - الطالب يفعّلها من صفحة "درجاتي". على الآيفون لازم يسطّب المنصة الأول.
 - المدرس بيبعت الإشعار من اللوحة، والإشعار بيتسجل في `notices`.
 - `.github/workflows/push.yml` بيشتغل كل 10 دقايق (مجاني للمستودعات العامة) ويبعت الإشعارات بـ Web Push.
-- محتاج 3 أسرار في GitHub ← Settings ← Secrets and variables ← Actions: `BOT_EMAIL` و `BOT_PASSWORD` (حساب البوت في Firebase) و `VAPID_PRIVATE`. ورقم البوت (uid) مكتوب في `firestore.rules` مكان `BOT_UID_HERE`.
+- محتاج 3 أسرار في GitHub ← Settings ← Secrets and variables ← Actions: `BOT_EMAIL` و `BOT_PASSWORD` (حساب البوت في Firebase) و `VAPID_PRIVATE`. ورقم البوت (uid) مكتوب في `isBot()` في `firestore.rules`.

@@ -8,7 +8,7 @@ service cloud.firestore {
     function userDoc() { return /databases/$(database)/documents/users/$(request.auth.uid); }
     function active() { return signed() && exists(userDoc()) && get(userDoc()).data.active == true; }
     // حساب البوت اللي بيبعت إشعارات الموبايل من GitHub Actions
-    function isBot() { return signed() && request.auth.uid == 'BOT_UID_HERE'; }
+    function isBot() { return signed() && request.auth.uid == 'EXHqcj0ic4VMuGVBd1rJZgXQMAA3'; }
     function me() { return get(userDoc()).data; }
     function groupOpen(code) {
       return exists(/databases/$(database)/documents/groups/$(code))
