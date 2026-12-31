@@ -61,7 +61,7 @@ for (const n of notices) {
     const payload = JSON.stringify({ title: n.title, body: n.body || '', url: n.url ? new URL(n.url, SITE).href : SITE + 'me.html#notif', tag: n.name.split('/').pop() });
     await Promise.all(targets.filter((s) => !dead.has(s.name)).map(async (s) => {
       try {
-        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 86400, urgency: 'normal' });
+        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, n.url === 'live.html' ? { TTL: 3600, urgency: 'high' } : { TTL: 86400, urgency: 'normal' });
         ok++;
       } catch (e) {
         if (e.statusCode === 404 || e.statusCode === 410) dead.add(s.name);

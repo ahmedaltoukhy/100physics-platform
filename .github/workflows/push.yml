@@ -6,15 +6,15 @@ on:
   schedule:
     - cron: '*/10 * * * *'
   workflow_dispatch:
-concurrency:
-  group: push
-  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
   send:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    concurrency:
+      group: push
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,5 +39,32 @@ jobs:
           VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
         run: |
           if [ -z "$BOT_PASSWORD" ] || [ -z "$VAPID_PRIVATE" ]; then echo "Secrets not set yet; skipping."; exit 0; fi
+          npm install --no-audit --no-fund --silent web-push@3.6.7
+          node send.mjs
+
+  # GitHub بيشغّل الجدول كل ساعة تقريبًا مش كل 10 دقايق. فلو في حصة مباشرة محجوزة قريب،
+  # الجزء ده بيفضل مستني لحد ما تبدأ، ويبعت إشعار "الحصة بدأت" في ساعتها
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    concurrency:
+      group: push-live
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/push
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Wait for a scheduled live class and notify when it starts
+        working-directory: .github/push
+        env:
+          BOT_EMAIL: ${{ secrets.BOT_EMAIL }}
+          BOT_PASSWORD: ${{ secrets.BOT_PASSWORD }}
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
+        run: |
+          if [ -z "$BOT_PASSWORD" ] || [ -z "$VAPID_PRIVATE" ]; then echo "Secrets not set yet; skipping."; exit 0; fi
+          node live.mjs || exit 0
           npm install --no-audit --no-fund --silent web-push@3.6.7
           node send.mjs
