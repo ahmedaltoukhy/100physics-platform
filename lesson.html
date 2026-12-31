@@ -181,7 +181,7 @@
         send.disabled=true;msg.className='msgline';msg.textContent='جاري التسليم...';
         var doc={uid:USER.uid,key:key,lesson:LID,set:k,answers:ans,score:null,total:qs.length,name:PROF.name||'',group:PROF.group||'',at:firebase.firestore.FieldValue.serverTimestamp()};
         P100.db.collection('submissions').doc(sid).set(doc).then(function(){return P100.db.collection('submissions').doc(sid).get()})
-          .then(function(d){review(qs,d.data(),sid,key);examHome()})
+          .then(function(d){examHome();return review(qs,d.data(),sid,key)}) // القائمة الأول: بتعيد رسم مكان النتيجة
           .catch(function(e){send.disabled=false;msg.className='msgline err';msg.textContent='التسليم ماتمّش: '+e.message});
       };
       run.scrollIntoView({behavior:'smooth',block:'start'});
@@ -190,18 +190,20 @@
 
   function review(qs,sub,sid,key){
     var run=document.getElementById('run');
-    P100.db.collection('keys').doc(key).get().then(function(kd){
+    return P100.db.collection('keys').doc(key).get().then(function(kd){
       if(!kd.exists){run.innerHTML='<div class="notice warn">إجاباتك اتسجلت. الدرجة هتظهر أول ما الأستاذ يرفع نموذج الإجابة.</div>';return}
       var K=kd.data().answers||{},got=0;
       qs.forEach(function(q){if(K[q.id]&&sub.answers[q.id]===K[q.id].a)got++});
       var p=sub.score==null?P100.db.collection('submissions').doc(sid).update({score:got,total:qs.length}):Promise.resolve();
       return p.then(function(){
+        var st=box.querySelector('[data-s="'+key.split('_').pop()+'"]');if(st)st.textContent=' · '+got+'/'+qs.length;
         if(sub.score==null){P100.syncReport(USER,PROF,Object.assign({},sub,{score:got,total:qs.length,lessonTitle:LESSON.title}));P100.scored(USER,PROF)}
         run.innerHTML='<div class="score" style="margin-bottom:14px"><span>درجتك: <b>'+got+' / '+qs.length+'</b></span></div><div class="quiz">'+qs.map(function(q,i){
           var right=K[q.id]&&K[q.id].a, mine=sub.answers[q.id];
           return '<div class="q"><h3><span class="badge num">'+(i+1)+'</span>'+E(q.q)+'</h3>'+(q.img?'<img src="'+q.img+'" alt="">':'')+'<div class="opts">'+q.o.map(function(o,j){
             var c=L[j]===right?' ok':(L[j]===mine?' bad':'');return '<div class="opt'+c+'"><b>'+L[j]+'</b><span>'+E(o)+'</span></div>'}).join('')+'</div>'+
             (K[q.id]&&K[q.id].e?'<p class="expl">'+E(K[q.id].e)+'</p>':'')+'</div>'}).join('')+'</div>';
+        run.style.scrollMarginTop='130px';run.scrollIntoView({behavior:'smooth',block:'start'});
       });
     }).catch(function(e){run.innerHTML='<div class="notice warn">'+E(e.message)+'</div>'});
   }
