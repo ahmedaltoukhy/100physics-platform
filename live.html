@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>الحصة المباشرة · 100% PHYSICS</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1E3A8A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+<style>*,*::before,*::after{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}
+.card+.card{margin-top:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px}.row .field{margin:0;flex:1 1 200px;min-width:0}
+.live-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+.live-grid .vid{margin:0}
+.live-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.live-head h2{flex:1 1 240px;min-width:0;overflow-wrap:anywhere}
+.nowq{border:1.5px solid var(--orange);border-radius:10px;padding:10px 14px;margin-top:12px;background:color-mix(in srgb,var(--orange) 8%,var(--panel));overflow-wrap:anywhere}
+.qa-it{overflow-wrap:anywhere}
+.count{font-family:var(--f-num);font-size:1.8rem;color:var(--navy);direction:ltr;unicode-bidi:isolate}
+.steps li{margin-bottom:8px}
+details.card>summary{cursor:pointer;font-weight:700;color:var(--navy)}
+@media (max-width:860px){.live-grid{grid-template-columns:1fr}}</style>
+</head>
+<body>
+<div class="page" dir="rtl" lang="ar">
+<header class="top"><div class="wrap nav">
+  <a class="brand" href="index.html"><img src="logo-sm.png" alt=""><span><b>100% PHYSICS</b><small>إعداد الأستاذ/ أحمد الطوخي</small></span></a>
+  <ul id="navlinks"></ul>
+  <span id="userbox"></span>
+</div></header>
+<main class="wrap" style="padding-block:24px 48px">
+  <div id="view"><p class="empty">جاري التحميل...</p></div>
+
+  <div id="teach" hidden>
+    <section class="card" id="ctl">
+      <div class="live-head"><h2>الحصة المباشرة</h2><span id="tState"></span></div>
+      <div id="tNow"></div>
+      <form id="tForm">
+        <div class="field"><label for="lTitle">عنوان الحصة</label><input id="lTitle" maxlength="70" placeholder="مثال: مراجعة عزم القوة"></div>
+        <div class="row">
+          <div class="field"><label for="lAud">لمين</label><select id="lAud"><option value="all">كل الطلاب</option></select></div>
+          <div class="field"><label for="lLesson">الدرس (عشان التسجيل يتحط فيه)</label><select id="lLesson"><option value="">من غير درس</option></select></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="lUrl">لينك اللايف من يوتيوب</label><input id="lUrl" dir="ltr" inputmode="url" placeholder="https://youtube.com/live/..."></div>
+          <div class="field"><label for="lAt">ميعاد الحصة</label><input id="lAt" type="datetime-local" dir="ltr"></div>
+        </div>
+        <div class="row" style="margin:0"><button class="btn btn-main" type="button" id="bStart">ابدأ الحصة دلوقتي</button><button class="btn btn-teal" type="button" id="bSched">احجز الميعاد وبلّغ الطلاب</button><button class="btn btn-line" type="button" id="bSave" hidden>احفظ التعديل</button><button class="btn btn-line" type="button" id="bCancel" hidden>الغي الحصة</button></div>
+      </form>
+      <div id="tEnd" hidden style="margin-top:14px;border-top:1px solid var(--line);padding-top:14px">
+        <label style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><input type="checkbox" id="lKeep" checked> <span>سيب التسجيل للطلاب بعد الحصة</span></label>
+        <button class="btn btn-line" type="button" id="bEnd" style="color:var(--red)">انهي الحصة</button>
+      </div>
+      <p class="msgline" id="tMsg" role="status"></p>
+    </section>
+
+    <section class="card" id="tQ">
+      <h3>أسئلة الطلاب في الحصة <span class="num" id="tQn"></span></h3>
+      <p style="color:var(--muted);margin-bottom:12px">افتح الصفحة دي على موبايلك وإنت بتشرح. "بجاوب عليه" بيظهر السؤال لكل الطلاب تحت الفيديو.</p>
+      <div id="tQl"></div>
+    </section>
+
+    <details class="card">
+      <summary>إزاي أبث الحصة؟</summary>
+      <h3 class="qa-h">مرة واحدة بس</h3>
+      <ol class="steps">
+        <li>فعّل البث على قناتك من <a href="https://www.youtube.com/features" target="_blank" rel="noopener">صفحة مزايا القناة</a>، وفي نفس الصفحة لازم <b>المزايا المتقدمة (Advanced features)</b> تكون مفعّلة، لأن يوتيوب مش بيعرض اللايف جوه أي موقع من غيرها. لو مش مفعّلة، الطلاب هيفتحوا اللايف من زرار "افتح على يوتيوب".</li>
+        <li>سطّب OBS Studio على الكمبيوتر، ومن Settings ثم Stream اختار YouTube واربط قناتك أو حط الـ Stream key.</li>
+        <li>في OBS ضيف Screen Capture عشان الشاشة تظهر، واتأكد إن الميكروفون شغال.</li>
+      </ol>
+      <h3 class="qa-h">كل حصة</h3>
+      <ol class="steps">
+        <li>من <a href="https://studio.youtube.com" target="_blank" rel="noopener">YouTube Studio</a>: اضغط Create ثم Go live ثم Schedule stream. اختار <b>Unlisted</b>، وسيب <b>Allow embedding</b> متعلّم عليها، وانسخ لينك اللايف.</li>
+        <li>الصق اللينك هنا، واكتب العنوان والميعاد، واضغط "احجز الميعاد وبلّغ الطلاب".</li>
+        <li>ساعة الحصة: افتح <a href="board.html" target="_blank">السبورة</a>، وابدأ البث من OBS، واضغط Go live في يوتيوب، وبعدها اضغط هنا "ابدأ الحصة دلوقتي".</li>
+        <li>في الآخر: اقفل البث في يوتيوب و OBS، واضغط هنا "انهي الحصة".</li>
+      </ol>
+    </details>
+  </div>
+</main>
+</div>
+<script src="assets/config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="assets/app.js"></script>
+<script>
+(function(){
+  var E=P100.esc,$=function(id){return document.getElementById(id)},view=$('view');
+  P100.header();
+  if(!P100.ready){view.innerHTML='<div class="notice warn">المنصة مش متوصلة بقاعدة البيانات.</div>';return}
+  var db=P100.db,TS=firebase.firestore.FieldValue.serverTimestamp,REF=db.collection('live').doc('current'),U,PROF,stops=[];
+  function yt(id){return 'https://www.youtube.com/watch?v='+encodeURIComponent(id)}
+  function frame(id,auto){return '<div class="vid"><iframe src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?playsinline=1&rel=0'+(auto?'&autoplay=1':'')+'" title="فيديو الحصة" allow="autoplay; accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"></iframe></div>'+
+    '<p style="margin-top:8px;font-size:.9rem;color:var(--muted)">الفيديو مش شغال؟ <a href="'+yt(id)+'" target="_blank" rel="noopener">افتح على يوتيوب</a>، وسيب الصفحة دي مفتوحة عشان تسأل.</p>'}
+  function bySec(k,dir){return function(a,b){var x=a[k]?a[k].seconds:9e12,y=b[k]?b[k].seconds:9e12;return dir*(x-y)}}
+
+  P100.onUser(function(u,p){
+    stops.forEach(function(f){f()});stops=[];U=u;PROF=p;$('teach').hidden=true;view.hidden=false;
+    if(!u){view.innerHTML='<div class="notice">الحصة المباشرة لطلاب الأستاذ أحمد الطوخي. <a href="login.html?next=live.html">ادخل بحسابك</a> عشان تحضر.</div>';return}
+    if(p&&p.teacher){view.hidden=true;$('teach').hidden=false;teacher();return}
+    if(!p){view.innerHTML='<div class="notice warn">حسابك ناقصه بيانات. <a href="login.html?next=live.html">كمّل اسمك وكود المجموعة من هنا</a>.</div>';return}
+    if(!p.active){view.innerHTML='<div class="notice warn">حسابك موقوف أو لسه ماتفعّلش. كلّم الأستاذ.</div>';return}
+    student();
+  });
+
+  // ===== الطالب =====
+  function student(){
+    var key='',tick=null,stopQ=null;
+    function clear(){clearInterval(tick);if(stopQ){stopQ();stopQ=null}}
+    stops.push(clear);
+    function none(){view.innerHTML='<div class="card" style="text-align:center"><h2>مفيش حصة مباشرة دلوقتي</h2><p style="color:var(--muted);margin-block:8px 14px">أول ما الأستاذ يحجز حصة هتلاقي ميعادها هنا.</p><a class="btn btn-teal" href="me.html#notif">فعّل الإشعارات</a></div>'}
+    stops.push(REF.onSnapshot(function(d){
+      var x=d.exists?d.data():null,k=x?[x.sid,x.status,x.video,x.title,x.startsAt&&x.startsAt.seconds].join('|'):'none';
+      if(k!==key){ // الفيديو مايتعادش تحميله لما السؤال اللي بيتجاوب عليه يتغيّر
+        key=k;clear();
+        if(!x)none();
+        else if(x.status==='scheduled')soon(x);
+        else if(x.status==='live')on(x);
+        else if(x.status==='ended'&&x.video)view.innerHTML='<div class="live-head"><h2>'+E(x.title)+'</h2><span class="pill off">الحصة خلصت</span></div>'+frame(x.video)+'<p style="margin-top:6px;color:var(--muted)">ده تسجيل آخر حصة. لو لسه مش ظاهر، استنى شوية لحد ما يوتيوب يجهّزه.'+(x.lesson?' وهتلاقيه كمان في <a href="lesson.html?id='+encodeURIComponent(x.lesson)+'">صفحة الدرس</a>.':'')+'</p>';
+        else none();
+      }
+      var n=$('nowq');if(n){n.hidden=!(x&&x.now);n.innerHTML=x&&x.now?'<b>الأستاذ بيجاوب دلوقتي على سؤال '+E(x.now.name)+':</b><br>'+E(x.now.text):''}
+    },function(e){
+      clear();key='';
+      if(e.code==='permission-denied')none();
+      else view.innerHTML='<div class="notice warn">الحصة ماتحمّلتش. اتأكد من النت وحدّث الصفحة.</div>';
+    }));
+    function soon(x){
+      view.innerHTML='<div class="card" style="text-align:center"><span class="pill on">حصة جاية</span><h2 style="margin-block:8px">'+E(x.title)+'</h2><p>'+E(P100.liveTime(x.startsAt))+'</p><p class="count" id="cd"></p><p style="color:var(--muted);margin-top:8px">الصفحة هتفتح الحصة لوحدها أول ما الأستاذ يبدأ.</p></div>';
+      function t(){var s=x.startsAt?Math.floor(x.startsAt.seconds-Date.now()/1000):0,p=function(n){return ('0'+n).slice(-2)};
+        if(s<=0){$('cd').style.direction='rtl';$('cd').textContent='الحصة هتبدأ حالًا';return}
+        var d=Math.floor(s/86400);if(d){$('cd').style.direction='rtl';$('cd').textContent='فاضل '+(d===1?'يوم':d===2?'يومين':d+(d<11?' أيام':' يوم'));return}
+        $('cd').style.direction='ltr';$('cd').textContent=p(Math.floor(s/3600))+':'+p(Math.floor(s/60)%60)+':'+p(s%60)}
+      t();tick=setInterval(t,1000);
+    }
+    function on(x){
+      view.innerHTML='<div class="live-head"><span class="livedot">مباشر</span><h2>'+E(x.title)+'</h2></div><div class="live-grid"><div>'+frame(x.video,true)+'<div class="nowq" id="nowq" hidden></div></div>'+
+        '<div class="card"><form id="qf" class="qa-form" style="margin-bottom:12px"><label for="qt"><b>اسأل الأستاذ</b></label><textarea id="qt" rows="3" maxlength="300" placeholder="اكتب سؤالك"></textarea><button class="btn btn-main" type="submit">ابعت السؤال</button><p class="msgline" id="qm" role="status" style="margin:0"></p></form><h3 class="qa-h">أسئلتك</h3><div id="mine"></div></div></div>';
+      stopQ=db.collection('liveq').where('uid','==',U.uid).where('sid','==',x.sid).onSnapshot(function(s){
+        var a=[];s.forEach(function(d){a.push(d.data())});a.sort(bySec('at',-1));
+        $('mine').innerHTML=a.length?a.map(function(q){return '<div class="qa-it'+(q.done?'':' wait')+'"><p>'+E(q.text)+'</p><small>'+(q.done?'الأستاذ جاوب عليه':'وصل للأستاذ')+'</small></div>'}).join(''):'<p style="color:var(--muted)">لسه ماسألتش.</p>';
+      },function(){});
+      $('qf').onsubmit=function(e){
+        e.preventDefault();var t=$('qt').value.trim(),m=$('qm'),b=this.querySelector('button');
+        if(t.length<3){m.className='msgline err';m.textContent='اكتب السؤال الأول.';return}
+        b.disabled=true;m.className='msgline';m.textContent='جاري الإرسال...';
+        db.collection('liveq').add({uid:U.uid,name:PROF.name||'',group:PROF.group||'',sid:x.sid,text:t,done:false,at:TS()}).then(function(){
+          $('qt').value='';m.className='msgline ok';m.textContent='وصل للأستاذ.';setTimeout(function(){b.disabled=false},8000); // مهلة بسيطة بين كل سؤال والتاني
+        }).catch(function(){b.disabled=false;m.className='msgline err';m.textContent='السؤال ماوصلش، جرّب تاني.'});
+      };
+    }
+  }
+
+  // ===== المدرس =====
+  function teacher(){
+    var X=null,filled=null,QS=[],stopQ=null,qsid=null;
+    function msg(t,c){$('tMsg').className='msgline '+(c||'');$('tMsg').textContent=t}
+    function fail(e){msg('ماتمّش: '+(e.code==='permission-denied'?'قواعد قاعدة البيانات الجديدة لسه ماتنشرتش.':e.message),'err')}
+    var opts=Promise.all([P100.getJSON('data/lessons.json'),db.collection('groups').get()]).then(function(r){
+      $('lLesson').innerHTML='<option value="">من غير درس</option>'+r[0].lessons.map(function(l){return '<option value="'+l.id+'">'+l.id+' · '+E(l.title)+'</option>'}).join('');
+      var g='<option value="all">كل الطلاب</option>';r[1].forEach(function(d){g+='<option value="g:'+E(d.id)+'">مجموعة '+E(d.data().name)+'</option>'});$('lAud').innerHTML=g;
+    }).catch(fail);
+    stops.push(function(){if(stopQ)stopQ()});
+    opts.then(function(){stops.push(REF.onSnapshot(function(d){X=d.exists?d.data():null;draw()},fail))});
+
+    function local(ts){var d=new Date(ts.seconds*1000);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)}
+    function draw(){
+      var st=X?X.status:'',open=st==='live'||st==='scheduled';
+      $('tState').innerHTML=st==='live'?'<span class="livedot">شغالة دلوقتي</span>':st==='scheduled'?'<span class="pill on">محجوزة: '+E(P100.liveTime(X.startsAt))+'</span>':'<span class="pill off">مفيش حصة شغالة</span>';
+      $('bStart').hidden=st==='live';$('bSched').hidden=open;$('bSave').hidden=!open;$('bCancel').hidden=st!=='scheduled';$('tEnd').hidden=st!=='live';
+      $('lAt').parentNode.hidden=st==='live';
+      var fk=open?X.sid:'';
+      if(filled!==fk){filled=fk;
+        $('lTitle').value=open?X.title:'';$('lUrl').value=open&&X.video?yt(X.video):'';$('lAud').value=open?X.aud:'all';$('lLesson').value=open?X.lesson:'';$('lAt').value=open&&X.startsAt?local(X.startsAt):''}
+      var url=location.origin+location.pathname,txt=st==='live'?'الحصة المباشرة بدأت: '+X.title+'\nادخل من هنا: '+url:X&&open?'حصة مباشرة: '+X.title+'\nالميعاد: '+P100.liveTime(X.startsAt)+'\nمن هنا: '+url:'';
+      $('tNow').innerHTML=open?'<div class="notice" style="margin-bottom:14px">'+(st==='live'?'الإشعار ممكن يتأخر على موبايلات الطلاب، فابعت الرسالة دي على جروب الواتساب عشان يدخلوا على طول.':'الإشعار بالميعاد اتسجل. تقدر كمان تبعته على جروب الواتساب.')+' <a class="btn btn-teal" style="margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(txt)+'">ابعت على واتساب</a>'+(X.video?' <a class="btn btn-line" style="margin-top:8px" target="_blank" rel="noopener" href="'+yt(X.video)+'">شوف اللايف</a>':'')+'</div>':'';
+      var sid=X?X.sid:null;
+      if(sid!==qsid){qsid=sid;if(stopQ){stopQ();stopQ=null}QS=[];
+        if(sid)stopQ=db.collection('liveq').where('sid','==',sid).onSnapshot(function(s){QS=[];s.forEach(function(d){QS.push(Object.assign({id:d.id},d.data()))});drawQ()},fail)}
+      drawQ();
+    }
+    function drawQ(){
+      var w=QS.filter(function(q){return !q.done}).sort(bySec('at',1)),dn=QS.filter(function(q){return q.done}).sort(bySec('at',-1)),nid=X&&X.now&&X.now.id,lv=X&&X.status==='live';
+      $('tQn').textContent=w.length?'('+w.length+')':'';
+      $('tQl').innerHTML=QS.length?w.concat(dn).map(function(q){return '<div class="qa-it'+(q.done?'':' wait')+'"'+(q.id===nid?' style="box-shadow:0 0 0 2px var(--orange)"':'')+'><p><b>'+E(q.name)+'</b><br>'+E(q.text)+'</p><div class="row" style="margin:0">'+
+        (q.done?'<small>اتجاوب عليه</small>':(lv&&q.id!==nid?'<button class="btn btn-main" type="button" data-now="'+q.id+'">بجاوب عليه</button>':'')+'<button class="btn btn-line" type="button" data-done="'+q.id+'">خلص</button>')+'<button class="btn btn-line" type="button" data-rm="'+q.id+'">امسح</button></div></div>'}).join(''):'<p class="empty">لسه مفيش أسئلة.</p>';
+      each('now',function(id){var q=find(id);return REF.update({now:{id:id,name:(q.name||'').split(' ')[0],text:q.text}})});
+      each('done',function(id){return close(id,db.collection('liveq').doc(id).update({done:true}))});
+      each('rm',function(id){return close(id,db.collection('liveq').doc(id).delete())});
+    }
+    function find(id){return QS.filter(function(q){return q.id===id})[0]}
+    function close(id,p){return X.now&&X.now.id===id?Promise.all([p,REF.update({now:null})]):p}
+    function each(k,f){[].forEach.call($('tQl').querySelectorAll('[data-'+k+']'),function(b){b.onclick=function(){b.disabled=true;f(b.getAttribute('data-'+k)).catch(function(e){b.disabled=false;fail(e)})}})}
+
+    function read(needVideo){
+      var t=$('lTitle').value.trim(),raw=$('lUrl').value.trim(),v=P100.ytId(raw);
+      if(!t){msg('اكتب عنوان الحصة.','err');return null}
+      if(raw&&!v){msg('اللينك ده مش لينك يوتيوب صحيح.','err');return null}
+      if(needVideo&&!v){msg('الصق لينك اللايف من يوتيوب الأول.','err');return null}
+      return {title:t,video:v||'',aud:$('lAud').value,lesson:$('lLesson').value};
+    }
+    function when(){var v=$('lAt').value,d=v&&new Date(v);
+      if(!d||isNaN(d)||d<Date.now()){msg('اختار ميعاد لسه ماجاش.','err');return null}return firebase.firestore.Timestamp.fromDate(d)}
+    // الحصة والإشعار بيتكتبوا مع بعض. لو إشعار الحصة القديم لسه ماتبعتش بيتشال عشان مايوصلش متأخر
+    function dropNotice(b){
+      if(!X||!X.notice)return Promise.resolve();
+      return db.collection('notices').doc(X.notice).get().then(function(d){if(d.exists&&!d.data().sent)b.delete(d.ref);return d.exists&&d.data().sent},function(){});
+    }
+    function addNotice(b,aud,title,body){var r=db.collection('notices').doc();
+      b.set(r,{aud:aud,title:title.slice(0,80),body:body.slice(0,300),url:'live.html',sent:false,at:TS()});return r.id}
+    function run(btn,f){btn.disabled=true;msg('لحظة...');f().catch(fail).then(function(){btn.disabled=false})}
+
+    $('tForm').onsubmit=function(e){e.preventDefault()};
+    $('bSched').onclick=function(){
+      var f=read(false),at=f&&when();if(!at)return;
+      run(this,function(){var b=db.batch();
+        return dropNotice(b).then(function(){
+          var n=addNotice(b,f.aud,'حصة مباشرة: '+f.title,'الميعاد: '+P100.liveTime(at)+'. ادخل من صفحة الحصة المباشرة.');
+          b.set(REF,Object.assign(f,{sid:P100.token(12),status:'scheduled',startsAt:at,now:null,notice:n}));return b.commit()}).then(function(){msg('الحصة اتحجزت.','ok')})});
+    };
+    $('bStart').onclick=function(){
+      var f=read(true);if(!f)return;
+      run(this,function(){var b=db.batch(),old=X&&X.status==='scheduled'?X:null;
+        return dropNotice(b).then(function(){
+          var n=addNotice(b,f.aud,'الحصة المباشرة بدأت',f.title+'. ادخل دلوقتي.');
+          b.set(REF,Object.assign(f,{sid:old?old.sid:P100.token(12),status:'live',startsAt:old?old.startsAt:TS(),startedAt:TS(),now:null,notice:n}));return b.commit()}).then(function(){msg('الحصة ظهرت للطلاب.','ok')})});
+    };
+    $('bSave').onclick=function(){
+      var lv=X.status==='live',f=read(lv);if(!f)return;
+      if(!lv){var at=when();if(!at)return;f.startsAt=at}
+      var moved=!lv&&at.seconds!==X.startsAt.seconds;
+      run(this,function(){var b=db.batch();
+        return (moved?dropNotice(b):Promise.resolve()).then(function(){
+          if(moved)f.notice=addNotice(b,f.aud,'ميعاد جديد للحصة المباشرة',f.title+'. الميعاد: '+P100.liveTime(at)+'.');
+          b.update(REF,f);return b.commit()}).then(function(){msg(moved?'اتحفظ، والطلاب هيوصلهم الميعاد الجديد.':'اتحفظ.','ok')})});
+    };
+    function twice(btn,f){btn.onclick=function(){
+      if(!btn.dataset.armed){btn.dataset.armed=1;var t=btn.textContent;btn.textContent='متأكد؟ اضغط تاني';setTimeout(function(){delete btn.dataset.armed;btn.textContent=t},4000);return}
+      run(btn,f)}}
+    twice($('bCancel'),function(){var b=db.batch(),x=X;
+      return dropNotice(b).then(function(sent){
+        if(sent)addNotice(b,x.aud,'الحصة المباشرة اتلغت',x.title+'. هنبلّغكم بميعاد جديد.');
+        b.update(REF,{status:'ended',video:'',now:null,notice:null});return b.commit()}).then(function(){msg('الحصة اتلغت.','ok')})});
+    twice($('bEnd'),function(){var b=db.batch(),x=X,keep=$('lKeep').checked,vref=x.lesson?db.collection('videos').doc(x.lesson):null;
+      return Promise.all([dropNotice(b),keep&&vref?vref.get():null]).then(function(r){
+        if(!r[1])return null;
+        if(r[1].exists)return r[1].data().items||[];
+        return P100.getJSON('data/videos.json').then(function(d){return d[x.lesson]||[]}); // عشان الفيديوهات القديمة ماتضيعش
+      }).then(function(items){
+        if(items&&!items.some(function(v){return v.id===x.video}))b.set(vref,{items:items.concat([{id:x.video,t:'تسجيل الحصة: '+x.title}])});
+        b.update(REF,{status:'ended',endedAt:TS(),now:null,notice:null,video:keep?x.video:''});return b.commit();
+      }).then(function(){msg(keep&&x.lesson?'الحصة خلصت، والتسجيل اتحط في درس '+x.lesson+'.':keep?'الحصة خلصت، والتسجيل موجود في الصفحة دي.':'الحصة خلصت.','ok')})});
+  }
+})();
+</script>
+</body>
+</html>

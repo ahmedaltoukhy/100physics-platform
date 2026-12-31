@@ -64,7 +64,7 @@
     });
   }
 
-  var NAV = [['index.html#chapters', 'الفصول'], ['plan.html', 'خطة المذاكرة'], ['formulas.html', 'القوانين'], ['practice.html', 'تدريب حر'], ['mistakes.html', 'أخطائي'], ['mock.html', 'امتحانات تجريبية'], ['top.html', 'الأوائل'], ['board.html', 'السبورة']];
+  var NAV = [['index.html#chapters', 'الفصول'], ['plan.html', 'خطة المذاكرة'], ['formulas.html', 'القوانين'], ['practice.html', 'تدريب حر'], ['mistakes.html', 'أخطائي'], ['mock.html', 'امتحانات تجريبية'], ['top.html', 'الأوائل'], ['live.html', 'لايف'], ['board.html', 'السبورة']];
   function nav() {
     var ul = document.getElementById('navlinks');
     if (!ul) return;
@@ -92,6 +92,26 @@
     return Promise.resolve('manual');
   }
 
+  // ===== الحصة المباشرة: شريط فوق كل الصفحات لما تكون شغالة أو قرّبت =====
+  function liveTime(ts) {
+    if (!ts || !ts.seconds) return '';
+    return new Date(ts.seconds * 1000).toLocaleString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
+  }
+  function liveBar(p) {
+    var here = location.pathname.split('/').pop(), top = document.querySelector('header.top');
+    if (!top || !p || !p.active || here === 'live.html' || here === 'mock.html') return; // مايشتتش الطالب في الامتحان
+    db.collection('live').doc('current').get().then(function (d) {
+      var x = d.exists ? d.data() : null, now = Date.now() / 1000;
+      var on = x && x.status === 'live', soon = x && x.status === 'scheduled' && x.startsAt && x.startsAt.seconds - now < 86400 && x.startsAt.seconds - now > -3600;
+      if (!on && !soon) return;
+      var old = document.querySelector('.livebar'); if (old) old.remove();
+      var a = document.createElement('a');
+      a.className = 'livebar'; a.href = 'live.html';
+      a.innerHTML = (on ? '<span class="livedot">مباشر</span> ' : '') + '<b>' + esc(x.title) + '</b> ' + (on ? 'ادخل الحصة' : esc(liveTime(x.startsAt)));
+      top.insertAdjacentElement('afterend', a);
+    }).catch(function () {});
+  }
+
   function header() {
     nav();
     var box = document.getElementById('userbox');
@@ -101,6 +121,7 @@
         box.innerHTML = '<a class="btn btn-main" href="login.html">دخول الطالب</a>';
         return;
       }
+      liveBar(p);
       var name = p && p.name ? p.name.split(' ')[0] : 'حسابي';
       box.innerHTML = '<span class="user-chip">' +
         (p && p.teacher ? '<a class="btn btn-line" href="teacher.html">لوحة المدرس</a>' : '<a class="btn btn-line" href="me.html">' + esc(name) + ' · درجاتي</a>') +
@@ -127,7 +148,7 @@
 
   function ytId(u) {
     u = String(u || '').trim();
-    var m = u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/)([\w-]{11})/);
+    var m = u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/|live\/|studio\.youtube\.com\/video\/)([\w-]{11})/);
     if (m) return m[1];
     return /^[\w-]{11}$/.test(u) ? u : null;
   }
@@ -377,7 +398,7 @@
   window.P100 = {
     weekId: weekId, prevWeek: prevWeek, syncPoints: syncPoints, scored: scored, PTS: PTS, mistake: mistake,
     pushState: pushState, pushOn: pushOn, pushOff: pushOff, notify: notify, notices: notices, when: when,
-    install: install, nav: nav, pdfGet: pdfGet, pdfList: pdfList, pdfView: pdfView, ytId: ytId, videos: videos, syncReport: syncReport, token: token,
+    liveTime: liveTime, install: install, nav: nav, pdfGet: pdfGet, pdfList: pdfList, pdfView: pdfView, ytId: ytId, videos: videos, syncReport: syncReport, token: token,
     ready: ready, auth: auth, db: db, config: C,
     sha256: sha256, digits: digits, phoneEmail: phoneEmail, esc: esc, isTeacher: isTeacher,
     getJSON: getJSON, onUser: onUser, header: header, SETS: SETS, MOCKSET: MOCKSET, setOf: setOf,

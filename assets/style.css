@@ -258,3 +258,9 @@ a.lb{display:inline-block;background:var(--teal);color:#fff;border-radius:4px;pa
 .qa-it.wait{border-inline-start-color:var(--orange)}
 .qa-it p{margin:0 0 6px}.qa-a{color:var(--teal)}.qa-w{color:var(--orange);font-size:.9rem}
 .qa-it small{color:var(--muted);font-size:.8rem}
+
+/* الحصة المباشرة */
+.livedot{display:inline-flex;align-items:center;gap:6px;background:#A33023;color:#fff;border-radius:999px;padding:1px 12px;font-size:.85rem;font-weight:700;white-space:nowrap}
+.livedot::before{content:"";width:8px;height:8px;border-radius:50%;background:#fff;animation:livepulse 1.4s ease-in-out infinite}
+@keyframes livepulse{50%{opacity:.25}}
+.livebar{display:flex;gap:4px 10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px 16px;background:var(--soft);color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);text-align:center;overflow-wrap:anywhere}
